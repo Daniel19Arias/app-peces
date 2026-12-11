@@ -1,8 +1,11 @@
-import { limpiaCandidatas, validaPeticion } from '../src/logic/identify';
+import { construyePrompt, validaPeticion, validaRespuesta } from '../src/logic/identify';
+import { SPECIES } from '../src/data/species';
+import { PLANTS } from '../src/data/plants';
 
 /** Función serverless (Vercel). La clave de la API vive SOLO en la variable de entorno GEMINI_API_KEY (gratis) o ANTHROPIC_API_KEY. */
 const MODELO = process.env.IDENTIFY_MODEL || 'claude-haiku-5-5';
-const MODELO_GEMINI = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+/** Modelos Gemini a probar en orden (el primero que exista y tenga cuota gratis). Los «Pro» ya son de pago en el plan gratis. */
+const MODELOS_GEMINI = [process.env.GEMINI_MODEL, 'gemini-3.5-flash', 'gemini-2.5-flash'].filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
 const MAX_POR_HORA = 15;
 const intentos = new Map<string, number[]>();
 
@@ -17,16 +20,6 @@ function limitado(ip: string): boolean {
   if (intentos.size > 5000) intentos.clear();
   return lista.length > MAX_POR_HORA;
 }
-
-const PROMPT_PEZ = `Eres un experto ictiólogo y acuarista. Mira la foto e identifica el pez (de acuario).
-Responde SOLO con JSON, sin texto extra, con este formato:
-{"esPez": true|false, "candidatas": [{"nombreComun": "en español", "nombreCientifico": "Género especie", "confianza": 0-100}]}
-Da como máximo 3 candidatas ordenadas de más a menos probable; la suma de confianzas no debe pasar de 100. Si no hay un pez claro en la foto, pon esPez=false y candidatas=[]. No inventes: si dudas, baja la confianza.`;
-
-const PROMPT_PLANTA = `Eres un experto botánico y acuarista. Mira la foto e identifica la planta (de acuario o acuática).
-Responde SOLO con JSON, sin texto extra, con este formato:
-{"esPlanta": true|false, "candidatas": [{"nombreComun": "en español", "nombreCientifico": "Género especie", "confianza": 0-100}]}
-Da como máximo 3 candidatas ordenadas de más a menos probable; la suma de confianzas no debe pasar de 100. Si no hay una planta clara en la foto, pon esPlanta=false y candidatas=[]. No inventes: si dudas, baja la confianza.`;
 
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' } });
@@ -53,17 +46,22 @@ export async function POST(request: Request) {
   if (fallo) return json({ error: 'invalida', mensaje: fallo }, 400);
   const { imagen, tipo } = body as { imagen: string; tipo: string };
   const planta = (body as { categoria?: unknown }).categoria === 'planta';
-  const PROMPT = planta ? PROMPT_PLANTA : PROMPT_PEZ;
+  const permitidas = planta ? PLANTS : SPECIES;
+  const PROMPT = construyePrompt(planta ? 'planta' : 'pez', permitidas);
 
   try {
     let texto = '';
     if (gemini) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO_GEMINI}:generateContent`, {
-        method: 'POST',
-        headers: { 'x-goog-api-key': gemini, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: tipo, data: imagen } }, { text: PROMPT }] }], generationConfig: { maxOutputTokens: 500, temperature: 0.2 } }),
-      });
-      if (!r.ok) return json({ error: 'proveedor', mensaje: 'El servicio de visión no respondió bien. Inténtalo más tarde.' }, 502);
+      let r: Response | null = null;
+      for (const modelo of MODELOS_GEMINI) {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+          method: 'POST',
+          headers: { 'x-goog-api-key': gemini, 'content-type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: tipo, data: imagen } }, { text: PROMPT }] }], generationConfig: { maxOutputTokens: 2000, temperature: 0, responseMimeType: 'application/json' } }),
+        });
+        if (r.ok || ![403, 404, 429].includes(r.status)) break; // si el modelo no existe o no tiene cuota, prueba el siguiente
+      }
+      if (!r || !r.ok) return json({ error: 'proveedor', mensaje: 'El servicio de visión no respondió bien. Inténtalo más tarde.' }, 502);
       const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
       texto = data.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '';
     } else {
@@ -82,8 +80,8 @@ export async function POST(request: Request) {
     }
     const m = texto.match(/\{[\s\S]*\}/);
     const parsed = m ? JSON.parse(m[0]) : {};
-    const candidatas = (planta ? parsed.esPlanta : parsed.esPez) === false ? [] : limpiaCandidatas(parsed.candidatas);
-    return json({ candidatas });
+    const { identificado, candidatas } = validaRespuesta(parsed, permitidas);
+    return json({ identificado, candidatas });
   } catch {
     return json({ error: 'interno', mensaje: 'No se pudo analizar la foto.' }, 500);
   }

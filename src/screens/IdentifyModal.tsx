@@ -5,6 +5,7 @@ import { SPECIES } from '..';
 import { FishPhoto } from '../components/FishPhoto';
 import { DEMO, enlazaTodas, limpiaCandidatas, type Resultado } from '../logic/identify';
 import { Button, Card, Chip } from '../components/ui';
+import { ConfianzaAviso, etiquetaConfianza } from '../components/ConfianzaAviso';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
 import { SpeciesCard } from './SpeciesCard';
@@ -32,7 +33,7 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     nom: { fontSize: 16, fontWeight: '800', color: t.text },
     sci: { fontStyle: 'italic', color: t.muted, fontSize: 13 },
-    pct: { fontSize: 20, fontWeight: '900', color: t.primary },
+    pct: { fontSize: 15, fontWeight: '900', color: t.primary },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
   }));
 
@@ -122,9 +123,12 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
                 </View>
               )}
               {st.items.length === 0 ? (
-                <Card><Text style={s.txt}>No he visto un pez claro en la foto. Prueba con otra más cerca y con buena luz.</Text></Card>
+                <Card><Text style={s.txt}>No identificado: no estoy lo bastante seguro de qué pez es (o no es ninguna de las de la base de datos). Prefiero no adivinar. Prueba con otra foto más cerca, enfocada y con buena luz.</Text></Card>
               ) : (
-                <Text style={s.txt}>Estas son las más probables. Toca la que sea tu pez para confirmarla:</Text>
+                <>
+                  <ConfianzaAviso confianza={st.items[0].confianza} demo={st.demo} />
+                  <Text style={s.txt}>Estas son las más probables. Toca la que sea tu pez para confirmarla:</Text>
+                </>
               )}
               {st.items.map((it, i) => (
                 <Card key={i} tone={elegida === i ? 'accent' : 'plain'}>
@@ -134,7 +138,7 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
                       <Text style={s.nom}>{it.nombreComun}</Text>
                       <Text style={s.sci}>{it.nombreCientifico}</Text>
                     </View>
-                    <Text style={s.pct}>{it.confianza}%</Text>
+                    <Text style={s.pct}>{etiquetaConfianza(it.confianza)}</Text>
                   </View>
                   <View style={s.wrap}>
                     {it.species ? <Chip label="✔ En la base de datos" tone="ok" /> : <Chip label="No está en la base de datos" tone="aviso" />}
