@@ -92,3 +92,51 @@ export const DEMO: readonly Candidata[] = [
   { nombreComun: 'Tetra cardenal', nombreCientifico: 'Paracheirodon axelrodi', confianza: 21 },
   { nombreComun: 'Pez de ejemplo inexistente', nombreCientifico: 'Piscis demonstrativus', confianza: 7 },
 ];
+
+/** Por debajo de esta confianza (0–100) la mejor candidata se descarta y se responde «no identificado». */
+export const CONFIANZA_MIN = 35;
+/** Candidatas con menos confianza que esto ni se muestran. */
+export const CONFIANZA_RUIDO = 10;
+export type NivelConfianza = 'alta' | 'media' | 'baja';
+
+/** Nivel de confianza para mostrar en la UI: alta ≥ 75, media 50–74, baja < 50. */
+export const nivelConfianza = (c: number): NivelConfianza => (c >= 75 ? 'alta' : c >= 50 ? 'media' : 'baja');
+
+/** Prompt (en español) que lista las especies permitidas y pide «no identificado» si hay duda. */
+export function construyePrompt(categoria: 'pez' | 'planta', permitidas: readonly { nombreComun: string; nombreCientifico: string }[]): string {
+  const pez = categoria === 'pez';
+  const lista = permitidas.map((e) => `- ${e.nombreCientifico} (${e.nombreComun})`).join('\n');
+  return `Eres un experto ${pez ? 'ictiólogo' : 'botánico'} y acuarista. Mira la foto e identifica ${pez ? 'el pez' : 'la planta'}.
+SOLO puedes elegir entre estas especies de nuestra base de datos (usa el nombre científico EXACTO de la lista):
+${lista}
+
+Reglas estrictas:
+1. Si ${pez ? 'el pez' : 'la planta'} de la foto no es claramente ninguna de la lista, o la foto es borrosa, está lejos, es de un dibujo/pantalla, o hay dudas entre especies muy parecidas, responde identificado=false y candidatas=[]. Es mejor decir "no identificado" que acertar por suerte.
+2. No inventes especies ni nombres que no estén en la lista.
+3. "confianza" es tu certeza real de 0 a 100 (90+ solo si los rasgos distintivos se ven claramente). La suma de confianzas no debe pasar de 100.
+4. Máximo 3 candidatas, de más a menos probable.
+5. Si no hay ${pez ? 'un pez' : 'una planta'} claro en la foto, identificado=false.
+Responde SOLO con JSON: {"identificado": true|false, "candidatas": [{"nombreComun": "...", "nombreCientifico": "...", "confianza": 0-100}]}`;
+}
+
+/**
+ * Valida la respuesta del modelo: descarta lo que no esté en la base de datos (alucinaciones),
+ * quita ruido y, si la mejor candidata no llega al mínimo, responde «no identificado».
+ */
+export function validaRespuesta(
+  parsed: unknown,
+  permitidas: readonly { nombreComun: string; nombreCientifico: string }[],
+): { identificado: boolean; candidatas: Candidata[] } {
+  const p = (parsed && typeof parsed === 'object' ? parsed : {}) as { identificado?: unknown; candidatas?: unknown };
+  if (p.identificado === false) return { identificado: false, candidatas: [] };
+  const vistas = new Set<string>();
+  const ok = limpiaCandidatas(p.candidatas)
+    .map((c) => {
+      const e = enlaza(c, permitidas as readonly Species[]);
+      return e ? { nombreComun: e.nombreComun, nombreCientifico: e.nombreCientifico, confianza: c.confianza } : null;
+    })
+    .filter((c): c is Candidata => c !== null && c.confianza >= CONFIANZA_RUIDO)
+    .filter((c) => (vistas.has(c.nombreCientifico) ? false : (vistas.add(c.nombreCientifico), true)));
+  if (ok.length === 0 || ok[0].confianza < CONFIANZA_MIN) return { identificado: false, candidatas: [] };
+  return { identificado: true, candidatas: ok };
+}

@@ -61,3 +61,36 @@ describe('plantas', () => {
     expect(r[2].planta).toBeNull();
   });
 });
+
+import { construyePrompt, nivelConfianza, validaRespuesta, CONFIANZA_MIN } from '../logic/identify';
+
+describe('precisión: validaRespuesta y confianza', () => {
+  const neon = { nombreComun: 'Tetra neón', nombreCientifico: 'Paracheirodon innesi', confianza: 80 };
+  it('acepta candidatas de la base de datos y normaliza el nombre al de la base', () => {
+    const r = validaRespuesta({ identificado: true, candidatas: [{ ...neon, nombreCientifico: 'paracheirodon INNESI', nombreComun: 'otro' }] }, SPECIES);
+    expect(r.identificado).toBe(true);
+    expect(r.candidatas[0].nombreCientifico).toBe('Paracheirodon innesi');
+  });
+  it('descarta especies inventadas (fuera de la base de datos)', () => {
+    const r = validaRespuesta({ identificado: true, candidatas: [{ nombreComun: 'Pez fantasma', nombreCientifico: 'Piscis nullus', confianza: 90 }] }, SPECIES);
+    expect(r).toEqual({ identificado: false, candidatas: [] });
+  });
+  it('responde no identificado si el modelo lo dice o la confianza es baja', () => {
+    expect(validaRespuesta({ identificado: false, candidatas: [neon] }, SPECIES).identificado).toBe(false);
+    expect(validaRespuesta({ identificado: true, candidatas: [{ ...neon, confianza: CONFIANZA_MIN - 1 }] }, SPECIES).identificado).toBe(false);
+  });
+  it('quita duplicados y ruido, y tolera basura', () => {
+    const r = validaRespuesta({ identificado: true, candidatas: [neon, { ...neon, confianza: 20 }, { nombreComun: 'Tetra cardenal', nombreCientifico: 'Paracheirodon axelrodi', confianza: 5 }] }, SPECIES);
+    expect(r.candidatas).toHaveLength(1);
+    expect(validaRespuesta(null, SPECIES).identificado).toBe(false);
+    expect(validaRespuesta('x', SPECIES).candidatas).toEqual([]);
+  });
+  it('niveles de confianza', () => {
+    expect([90, 60, 30].map(nivelConfianza)).toEqual(['alta', 'media', 'baja']);
+  });
+  it('el prompt lista las especies permitidas y exige «no identificado» si hay duda', () => {
+    const p = construyePrompt('pez', SPECIES);
+    expect(p).toContain('Paracheirodon innesi');
+    expect(p).toContain('identificado=false');
+  });
+});
