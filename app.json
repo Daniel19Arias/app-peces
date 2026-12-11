@@ -23,6 +23,15 @@
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Peces usa tus fotos para identificar el pez.",
+          "cameraPermission": "Peces usa la cámara para identificar el pez."
+        }
+      ]
+    ]
   }
 }
