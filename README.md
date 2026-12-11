@@ -39,3 +39,10 @@ criadores) **sin consultar las fuentes en directo**, así que **todas están mar
 (`verificado` no está a `true` en ninguna). Cada ficha nueva incluye en `revisar` qué contrastar.
 En peces marinos el GH no aplica (rango 0–30) y la salinidad aún no se modela. Agua dulce y marina no se pueden mezclar.
 Para verificar una ficha: contrastarla con la fuente y poner `verificado: true` y `confianza: 'alta'`.
+
+## Cuenta en la nube (opcional)
+
+La app funciona sin internet (todo se guarda en el móvil). Para activar la copia en la nube:
+1. Crea un proyecto en Supabase y ejecuta `supabase/schema.sql` en el editor SQL.
+2. Define `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` (clave pública/anon) al compilar.
+Sin estas variables la app oculta el inicio de sesión y sigue 100 % local.

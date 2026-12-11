@@ -11,3 +11,5 @@ export * from './diagnosis';
 export * from './cycling';
 export * from './addFishCheck';
 export * from './zoom';
+export * from './alerts';
+export * from './sync';

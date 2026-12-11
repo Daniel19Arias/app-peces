@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { PLANTS, plantFit } from '..';
 import { PlantPhoto } from '../components/FishPhoto';
 import { DEMO_PLANTAS, enlazaTodasPlantas, limpiaCandidatas, type ResultadoPlanta } from '../logic/identify';
 import { Button, Card, Chip } from '../components/ui';
+import { ImageViewer } from '../components/ImageViewer';
 import { ConfianzaAviso, etiquetaConfianza } from '../components/ConfianzaAviso';
 import { useStyles } from '../theme';
 import type { Plant } from '../types';
@@ -39,6 +40,7 @@ function FitBox({ p, tank }: { p: Plant; tank: TankState }) {
 export default function IdentifyPlantModal({ visible, onClose, tank }: { visible: boolean; onClose: () => void; tank: TankState }) {
   const [st, setSt] = useState<Estado>({ fase: 'inicio' });
   const [elegida, setElegida] = useState<number | null>(null);
+  const [grande, setGrande] = useState(false);
   const s = useStyles((t) => ({
     safe: { flex: 1, backgroundColor: t.bg },
     top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
@@ -55,7 +57,7 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
     wrap: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
   }));
 
-  const cierra = () => { setSt({ fase: 'inicio' }); setElegida(null); onClose(); };
+  const cierra = () => { setGrande(false); setSt({ fase: 'inicio' }); setElegida(null); onClose(); };
   const muestraDemo = (uri?: string) => { setElegida(null); setSt({ fase: 'resultado', uri, demo: true, items: enlazaTodasPlantas(DEMO_PLANTAS, PLANTS) }); };
 
   async function analiza(r: ImagePicker.ImagePickerResult) {
@@ -97,7 +99,11 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
           <Button label="Cerrar" kind="ghost" small onPress={cierra} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-          {uri ? <Image source={{ uri }} style={s.foto} resizeMode="cover" /> : null}
+          {uri ? (
+            <Pressable onPress={() => setGrande(true)} accessibilityRole="imagebutton" accessibilityLabel="Abrir mi foto en grande">
+              <Image source={{ uri }} style={s.foto} resizeMode="cover" />
+            </Pressable>
+          ) : null}
 
           {st.fase === 'inicio' && (
             <>
@@ -161,7 +167,8 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
                   <View style={s.wrap}>
                     {it.planta ? <Chip label="✔ En la base de datos" tone="ok" /> : <Chip label="No está en la base de datos" tone="aviso" />}
                   </View>
-                  <View style={{ marginTop: 10 }}>
+                  <View style={{ marginTop: 10, flexDirection: 'row', columnGap: 8 }}>
+                    {uri && !st.demo ? <Button label="🔍 Ver mi foto" small kind="ghost" onPress={() => setGrande(true)} /> : null}
                     <Button label={elegida === i ? '✔ Confirmado' : 'Es este'} small kind={elegida === i ? 'primary' : 'ghost'} onPress={() => setElegida(i)} />
                   </View>
                 </Card>
@@ -185,6 +192,7 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
           )}
         </ScrollView>
       </SafeAreaView>
+      <ImageViewer foto={grande && uri ? { url: uri, titulo: 'Tu foto' } : null} onClose={() => setGrande(false)} />
     </Modal>
   );
 }
