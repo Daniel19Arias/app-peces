@@ -3,6 +3,8 @@ import { nuevoId } from './diary';
 import type { Entry, ParamId } from './diary';
 import { cicladoVacio, limpiaCiclado } from './cycling';
 import type { Ciclado } from './cycling';
+import { limpiaFotos } from './album';
+import type { Foto } from './album';
 import { limpiaRecordatorios } from './reminders';
 import type { Recordatorio } from './reminders';
 
@@ -24,6 +26,8 @@ export interface Aquarium {
   recordatorios: Recordatorio[];
   /** Guía de ciclado de un acuario nuevo. */
   ciclado: Ciclado;
+  /** Álbum de fotos (las imágenes se guardan aparte). */
+  fotos: Foto[];
 }
 
 export interface Saved { version: 1; activoId: string; acuarios: Aquarium[] }
@@ -33,7 +37,7 @@ export function crearAcuario(nombre: string, tipo: TipoAgua = 'dulce'): Aquarium
   return {
     id: nuevoId(), nombre, tipo,
     litros: marino ? 200 : 60, temperatura: 25, ph: marino ? 8.2 : 7, gh: marino ? 10 : 8,
-    peces: [], plantas: [], registros: [], recordatorios: [], ciclado: cicladoVacio(),
+    peces: [], plantas: [], registros: [], recordatorios: [], ciclado: cicladoVacio(), fotos: [],
   };
 }
 
@@ -64,6 +68,7 @@ function limpiaAcuario(x: any): Aquarium | null {
       : [],
     recordatorios: limpiaRecordatorios(x.recordatorios),
     ciclado: limpiaCiclado(x.ciclado),
+    fotos: limpiaFotos(x.fotos),
   };
 }
 

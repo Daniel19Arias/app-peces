@@ -1,4 +1,5 @@
 import { construyePrompt, validaPeticion, validaRespuesta } from '../src/logic/identify';
+import { construyePromptTira, validaTira } from '../src/logic/strip';
 import { SPECIES } from '../src/data/species';
 import { PLANTS } from '../src/data/plants';
 
@@ -45,9 +46,11 @@ export async function POST(request: Request) {
   const fallo = validaPeticion(body);
   if (fallo) return json({ error: 'invalida', mensaje: fallo }, 400);
   const { imagen, tipo } = body as { imagen: string; tipo: string };
-  const planta = (body as { categoria?: unknown }).categoria === 'planta';
+  const categoria = (body as { categoria?: unknown }).categoria;
+  const tira = categoria === 'tira';
+  const planta = categoria === 'planta';
   const permitidas = planta ? PLANTS : SPECIES;
-  const PROMPT = construyePrompt(planta ? 'planta' : 'pez', permitidas);
+  const PROMPT = tira ? construyePromptTira() : construyePrompt(planta ? 'planta' : 'pez', permitidas);
 
   try {
     let texto = '';
@@ -80,6 +83,7 @@ export async function POST(request: Request) {
     }
     const m = texto.match(/\{[\s\S]*\}/);
     const parsed = m ? JSON.parse(m[0]) : {};
+    if (tira) return json(validaTira(parsed));
     const { identificado, candidatas } = validaRespuesta(parsed, permitidas);
     return json({ identificado, candidatas });
   } catch {
