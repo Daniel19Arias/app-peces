@@ -1,5 +1,6 @@
 import type { Species } from '../types';
 import { FILAS_VERIF } from './verificacionLote';
+import { FUENTE_TALLA, TALLAS_MARINAS } from './tallasMarinas';
 
 /**
  * Fichas contrastadas con una fuente fiable. Se aplican POR ENCIMA de los datos
@@ -94,7 +95,10 @@ export function aplicarVerificacion(s: Species): Species {
   let v = VERIFICACIONES[s.id];
   if (!v) {
     const f = FILAS_VERIF.find((r) => r[0] === s.id);
-    if (!f) return s;
+    if (!f) {
+      const t = TALLAS_MARINAS.find((r) => r[0] === s.id);
+      return t ? { ...s, tallaAdultaCm: t[2], tallaFuente: `${FUENTE_TALLA}${t[1]}.html`, fechaVerificacion: FECHA_VERIFICACION } : s;
+    }
     const sl = f[8] / 10;
     const ajustes: Partial<Species> = {
       temperatura: [f[2], f[3]], ph: [f[4], f[5]], gh: [f[6], f[7]],

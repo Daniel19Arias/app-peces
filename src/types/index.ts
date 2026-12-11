@@ -46,6 +46,8 @@ export interface Species {
   verificado?: boolean;
   /** URL de la fuente con la que se contrastó la ficha (solo si `verificado`). */
   fuente?: string;
+  /** URL donde se contrastó SOLO la talla máxima (ficha aún sin verificar en el resto). */
+  tallaFuente?: string;
   /** Fecha (AAAA-MM-DD) del contraste con la fuente. */
   fechaVerificacion?: string;
   /** Notas de compatibilidad y cuidado (español). */
