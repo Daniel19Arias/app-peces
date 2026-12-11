@@ -5,3 +5,7 @@ export * from './plantCheck';
 export * from './diary';
 export * from './aquariums';
 export * from './identify';
+export * from './reminders';
+export * from './calculator';
+export * from './diagnosis';
+export * from './cycling';

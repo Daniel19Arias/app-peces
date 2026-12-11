@@ -1,6 +1,10 @@
 import type { TankFish, TipoAgua } from '../types';
 import { nuevoId } from './diary';
 import type { Entry, ParamId } from './diary';
+import { cicladoVacio, limpiaCiclado } from './cycling';
+import type { Ciclado } from './cycling';
+import { limpiaRecordatorios } from './reminders';
+import type { Recordatorio } from './reminders';
 
 /** Un acuario guardado con todo lo suyo. */
 export interface Aquarium {
@@ -16,6 +20,10 @@ export interface Aquarium {
   plantas: string[];
   /** Diario de parámetros. */
   registros: Entry[];
+  /** Avisos de cuidados (cambio de agua, filtro, comida…). */
+  recordatorios: Recordatorio[];
+  /** Guía de ciclado de un acuario nuevo. */
+  ciclado: Ciclado;
 }
 
 export interface Saved { version: 1; activoId: string; acuarios: Aquarium[] }
@@ -25,7 +33,7 @@ export function crearAcuario(nombre: string, tipo: TipoAgua = 'dulce'): Aquarium
   return {
     id: nuevoId(), nombre, tipo,
     litros: marino ? 200 : 60, temperatura: 25, ph: marino ? 8.2 : 7, gh: marino ? 10 : 8,
-    peces: [], plantas: [], registros: [],
+    peces: [], plantas: [], registros: [], recordatorios: [], ciclado: cicladoVacio(),
   };
 }
 
@@ -54,6 +62,8 @@ function limpiaAcuario(x: any): Aquarium | null {
             return { id: e.id, fecha: e.fecha, valores };
           })
       : [],
+    recordatorios: limpiaRecordatorios(x.recordatorios),
+    ciclado: limpiaCiclado(x.ciclado),
   };
 }
 
