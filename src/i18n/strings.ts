@@ -12,7 +12,7 @@ export const es = {
   'header.sub': 'Comprueba si tus peces pueden vivir juntos',
   'lang.toggle': 'Cambiar idioma a inglés',
   'theme.toggle': 'Cambiar entre modo claro y oscuro',
-  'care.avisos': '🔔 Avisos', 'care.calculadora': '🧮 Calculadora', 'care.diagnostico': '🩺 Diagnóstico', 'care.ciclado': '🌱 Ciclado',
+  'care.avisos': '🔔 Avisos', 'care.calculadora': '🧮 Calculadora', 'care.diagnostico': '🩺 Diagnóstico', 'care.ciclado': '🌱 Ciclado', 'care.calendario': '📅 Calendario', 'care.compra': '🛒 Compra', 'care.logros': '🏅 Logros',
   // Especies
   'sp.identify': '📷 Identificar un pez por foto',
   'sp.search': 'Buscar entre {n} especies…',
@@ -64,7 +64,7 @@ export const en: Record<Clave, string> = {
   'header.sub': 'Check whether your fish can live together',
   'lang.toggle': 'Cambiar idioma a español',
   'theme.toggle': 'Switch between light and dark mode',
-  'care.avisos': '🔔 Reminders', 'care.calculadora': '🧮 Calculator', 'care.diagnostico': '🩺 Diagnosis', 'care.ciclado': '🌱 Cycling',
+  'care.avisos': '🔔 Reminders', 'care.calculadora': '🧮 Calculator', 'care.diagnostico': '🩺 Diagnosis', 'care.ciclado': '🌱 Cycling', 'care.calendario': '📅 Calendar', 'care.compra': '🛒 Shopping', 'care.logros': '🏅 Achievements',
   'sp.identify': '📷 Identify a fish by photo',
   'sp.search': 'Search {n} species…',
   'sp.dulce': '💧 Freshwater', 'sp.marina': '🌊 Marine', 'sp.todas': 'All',
