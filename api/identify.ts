@@ -1,7 +1,8 @@
 import { limpiaCandidatas, validaPeticion } from '../src/logic/identify';
 
-/** Función serverless (Vercel). La clave de la API vive SOLO en la variable de entorno ANTHROPIC_API_KEY. */
+/** Función serverless (Vercel). La clave de la API vive SOLO en la variable de entorno GEMINI_API_KEY (gratis) o ANTHROPIC_API_KEY. */
 const MODELO = process.env.IDENTIFY_MODEL || 'claude-haiku-5-5';
+const MODELO_GEMINI = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const MAX_POR_HORA = 15;
 const intentos = new Map<string, number[]>();
 
@@ -27,8 +28,9 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: Request) {
+  const gemini = process.env.GEMINI_API_KEY;
   const clave = process.env.ANTHROPIC_API_KEY;
-  if (!clave) return json({ error: 'no_configurado', mensaje: 'El servicio de identificación aún no está configurado.' }, 503);
+  if (!gemini && !clave) return json({ error: 'no_configurado', mensaje: 'El servicio de identificación aún no está configurado.' }, 503);
 
   const ip = (request.headers.get('x-forwarded-for') ?? 'desconocida').split(',')[0].trim();
   if (limitado(ip)) return json({ error: 'demasiadas', mensaje: 'Demasiados intentos. Prueba de nuevo en un rato.' }, 429);
@@ -47,18 +49,30 @@ export async function POST(request: Request) {
   const { imagen, tipo } = body as { imagen: string; tipo: string };
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: MODELO,
-        max_tokens: 500,
-        messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: tipo, data: imagen } }, { type: 'text', text: PROMPT }] }],
-      }),
-    });
-    if (!r.ok) return json({ error: 'proveedor', mensaje: 'El servicio de visión no respondió bien. Inténtalo más tarde.' }, 502);
-    const data = (await r.json()) as { content?: { type: string; text?: string }[] };
-    const texto = data.content?.find((c) => c.type === 'text')?.text ?? '';
+    let texto = '';
+    if (gemini) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO_GEMINI}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': gemini, 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: tipo, data: imagen } }, { text: PROMPT }] }], generationConfig: { maxOutputTokens: 500, temperature: 0.2 } }),
+      });
+      if (!r.ok) return json({ error: 'proveedor', mensaje: 'El servicio de visión no respondió bien. Inténtalo más tarde.' }, 502);
+      const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      texto = data.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '';
+    } else {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': clave!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: MODELO,
+          max_tokens: 500,
+          messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: tipo, data: imagen } }, { type: 'text', text: PROMPT }] }],
+        }),
+      });
+      if (!r.ok) return json({ error: 'proveedor', mensaje: 'El servicio de visión no respondió bien. Inténtalo más tarde.' }, 502);
+      const data = (await r.json()) as { content?: { type: string; text?: string }[] };
+      texto = data.content?.find((c) => c.type === 'text')?.text ?? '';
+    }
     const m = texto.match(/\{[\s\S]*\}/);
     const parsed = m ? JSON.parse(m[0]) : {};
     const candidatas = parsed.esPez === false ? [] : limpiaCandidatas(parsed.candidatas);
