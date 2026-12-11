@@ -53,3 +53,10 @@ y últimos valores de pH, temperatura, nitritos y nitratos. Al añadir el módul
 - **Álbum** (Diario): cada foto se guarda aparte en AsyncStorage (`app-peces:foto:<id>`, calidad baja, máx. ~1,5 MB) y su ficha con fecha en el acuario.
 - **Exportar** (Diario): resumen en texto con el menú de compartir del móvil; en web, informe imprimible («Guardar como PDF»).
   Un PDF nativo o un enlace público necesitan `expo-print` (build nativo) o la cuenta en la nube, respectivamente.
+
+## Cuenta en la nube (opcional)
+
+La app funciona sin internet (todo se guarda en el móvil). Para activar la copia en la nube:
+1. Crea un proyecto en Supabase y ejecuta `supabase/schema.sql` en el editor SQL.
+2. Define `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` (clave pública/anon) al compilar.
+Sin estas variables la app oculta el inicio de sesión y sigue 100 % local.

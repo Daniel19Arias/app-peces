@@ -23,3 +23,5 @@ export * from './shopping';
 export * from './achievements';
 export * from './photoDiagnosis';
 export * from './speciesFilter';
+export * from './alerts';
+export * from './sync';

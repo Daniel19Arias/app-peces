@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { aCompartido, crearApiSupabase, importarCompartido } from '../logic';
 import type { ComunidadApi, PublicacionComunidad } from '../logic';
-import { useSesionNube } from '../sesionNube';
+import { sesionParaComunidad } from '../cloud';
+import { setSesionNube, useSesionNube } from '../sesionNube';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
 import { Button, Card, Chip, SectionTitle } from './ui';
@@ -10,6 +11,8 @@ import { Button, Card, Chip, SectionTitle } from './ui';
 /** Comunidad: comparte tu acuario y copia los de otros. Solo aparece con sesión en la nube. */
 export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: ComunidadApi }) {
   const sesion = useSesionNube();
+  // Al abrir y cada vez que cambia el estado de la nube, se actualiza la sesión de la comunidad.
+  useEffect(() => { sesionParaComunidad().then(setSesionNube).catch(() => {}); }, [tank.nubeEstado]);
   const api = useMemo(() => apiProp ?? (sesion ? crearApiSupabase(sesion) : null), [apiProp, sesion]);
   const [lista, setLista] = useState<PublicacionComunidad[]>([]);
   const [publicados, setPublicados] = useState<string[]>([]);

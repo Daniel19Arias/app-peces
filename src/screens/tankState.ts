@@ -3,6 +3,9 @@ import { anadirHecho, checkTank, crearAcuario, marcarHecho, moverItem, nuevoId, 
 import type { Aquarium, Ciclado, Colocado, Entry, Foto, ItemCompra, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
 import { borrarFoto, cargar, guardar } from '../storage';
+import { sincroniza } from '../cloud';
+import type { ResultadoSync } from '../cloud';
+import { AppState } from 'react-native';
 import { exito, toque } from '../haptics';
 import type { Species, Tank, TankFish, TipoAgua } from '../types';
 
@@ -15,6 +18,8 @@ export function useTankState() {
   const [activoId, setActivoId] = useState<string>(() => acuarios[0].id);
   const [cargado, setCargado] = useState(false);
   const inicial = useRef(true);
+  const [nubeEstado, setNubeEstado] = useState<ResultadoSync['estado']>('sin-sesion');
+  const ultimo = useRef<{ activoId: string; acuarios: Aquarium[] }>({ activoId: '', acuarios: [] });
 
   // Cargar lo guardado al abrir la app.
   useEffect(() => {
@@ -34,6 +39,30 @@ export function useTankState() {
     const h = setTimeout(() => guardar({ version: 1, activoId, acuarios }), 300);
     return () => clearTimeout(h);
   }, [acuarios, activoId, cargado]);
+
+  ultimo.current = { activoId, acuarios };
+
+  // Sincronizar con la nube (si hay cuenta). Sin internet no pasa nada: se reintenta al guardar o al volver a la app.
+  const sync = useCallback(async () => {
+    const r = await sincroniza({ version: 1, ...ultimo.current });
+    setNubeEstado(r.estado);
+    if (r.estado === 'actualizado') {
+      inicial.current = true; // lo traído de la nube ya está guardado: que no cuente como cambio local
+      setAcuarios(r.saved.acuarios); setActivoId(r.saved.activoId);
+      guardar(r.saved);
+    }
+  }, []);
+  useEffect(() => {
+    if (!cargado) return;
+    sync();
+    const sub = AppState.addEventListener('change', (e) => { if (e === 'active') sync(); });
+    return () => sub.remove();
+  }, [cargado, sync]);
+  useEffect(() => {
+    if (!cargado || inicial.current) return;
+    const h = setTimeout(sync, 4000);
+    return () => clearTimeout(h);
+  }, [acuarios, cargado, sync]);
 
   // Mantener los avisos locales al día: se reprograman al abrir y al cambiar (no pide permisos aquí).
   useEffect(() => {
@@ -128,7 +157,7 @@ export function useTankState() {
     ciclado: activo.ciclado,
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
-    acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo,
+    acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo, nubeEstado, sincronizar: sync,
     importarAcuario: (a: Aquarium) => { setAcuarios((l) => [...l, a]); setActivoId(a.id); },
     renombrar: (n: string) => edita(() => ({ nombre: n })),
     cambiarAcuario: (id: string) => setActivoId(id),
