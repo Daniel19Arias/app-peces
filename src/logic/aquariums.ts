@@ -1,0 +1,74 @@
+import type { TankFish, TipoAgua } from '../types';
+import { nuevoId } from './diary';
+import type { Entry, ParamId } from './diary';
+
+/** Un acuario guardado con todo lo suyo. */
+export interface Aquarium {
+  id: string;
+  nombre: string;
+  tipo: TipoAgua;
+  litros: number;
+  temperatura: number;
+  ph: number;
+  gh: number;
+  peces: TankFish[];
+  /** Ids de plantas añadidas. */
+  plantas: string[];
+  /** Diario de parámetros. */
+  registros: Entry[];
+}
+
+export interface Saved { version: 1; activoId: string; acuarios: Aquarium[] }
+
+export function crearAcuario(nombre: string, tipo: TipoAgua = 'dulce'): Aquarium {
+  const marino = tipo === 'marina';
+  return {
+    id: nuevoId(), nombre, tipo,
+    litros: marino ? 200 : 60, temperatura: 25, ph: marino ? 8.2 : 7, gh: marino ? 10 : 8,
+    peces: [], plantas: [], registros: [],
+  };
+}
+
+const num = (v: unknown, def: number) => (typeof v === 'number' && Number.isFinite(v) ? v : def);
+const PARAM_IDS: ParamId[] = ['temperatura', 'ph', 'gh', 'amoniaco', 'nitritos', 'nitratos'];
+
+function limpiaAcuario(x: any): Aquarium | null {
+  if (!x || typeof x !== 'object' || typeof x.id !== 'string') return null;
+  const tipo: TipoAgua = x.tipo === 'marina' ? 'marina' : 'dulce';
+  const base = crearAcuario(typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre : 'Mi acuario', tipo);
+  return {
+    ...base,
+    id: x.id,
+    litros: num(x.litros, base.litros), temperatura: num(x.temperatura, base.temperatura),
+    ph: num(x.ph, base.ph), gh: num(x.gh, base.gh),
+    peces: Array.isArray(x.peces)
+      ? x.peces.filter((p: any) => p && typeof p.speciesId === 'string').map((p: any) => ({ speciesId: p.speciesId, cantidad: Math.max(1, Math.round(num(p.cantidad, 1))) }))
+      : [],
+    plantas: Array.isArray(x.plantas) ? x.plantas.filter((p: unknown): p is string => typeof p === 'string') : [],
+    registros: Array.isArray(x.registros)
+      ? x.registros
+          .filter((e: any) => e && typeof e.id === 'string' && typeof e.fecha === 'number' && e.valores && typeof e.valores === 'object')
+          .map((e: any) => {
+            const valores: Entry['valores'] = {};
+            for (const k of PARAM_IDS) if (typeof e.valores[k] === 'number' && Number.isFinite(e.valores[k])) valores[k] = e.valores[k];
+            return { id: e.id, fecha: e.fecha, valores };
+          })
+      : [],
+  };
+}
+
+/** Lee lo guardado; devuelve `null` si no hay nada válido (se empieza con un acuario nuevo). */
+export function leerGuardado(raw: string | null): Saved | null {
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw);
+    const acuarios = (Array.isArray(j?.acuarios) ? j.acuarios : []).map(limpiaAcuario).filter(Boolean) as Aquarium[];
+    if (!acuarios.length) return null;
+    const activoId = acuarios.some((a) => a.id === j.activoId) ? j.activoId : acuarios[0].id;
+    return { version: 1, activoId, acuarios };
+  } catch {
+    return null;
+  }
+}
+
+export const serializar = (s: Saved) => JSON.stringify(s);

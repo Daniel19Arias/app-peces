@@ -1,32 +1,114 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import type { ReactNode } from 'react';
 import type { Severity } from '../types';
+import { useStyles, useTheme } from '../theme';
+import { FadeIn, Squish } from './Motion';
 
-export const COLORS = {
-  bg: '#F2F8FB',
-  card: '#FFFFFF',
-  primary: '#0A7EA4',
-  text: '#12303D',
-  muted: '#5F7A87',
-  border: '#D5E4EB',
-  ok: { bg: '#E3F6EA', fg: '#17693A', icon: '✅' },
-  aviso: { bg: '#FFF3D6', fg: '#8A5A00', icon: '⚠️' },
-  incompatible: { bg: '#FDE3E3', fg: '#9B1C1C', icon: '⛔' },
-} as const;
-
-export function severityStyle(s: Severity) {
-  return s === 'compatible' ? COLORS.ok : COLORS[s];
+export function useSeverityStyle() {
+  const t = useTheme();
+  return (s: Severity) => (s === 'compatible' ? t.ok : t[s]);
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+export function Card({ children, tone }: { children: ReactNode; tone?: 'plain' | 'accent' }) {
+  const s = useStyles((t) => ({
+    card: {
+      backgroundColor: t.surface, borderRadius: 22, padding: 16, marginBottom: 14,
+      borderWidth: 1, borderColor: t.border,
+      shadowColor: t.shadow, shadowOpacity: t.dark ? 0.4 : 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+    },
+    accent: { borderLeftWidth: 5, borderLeftColor: t.primary },
+  }));
+  return <FadeIn><View style={[s.card, tone === 'accent' && s.accent]}>{children}</View></FadeIn>;
 }
 
-export function Button({ label, onPress, kind = 'primary' }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' }) {
+export function Button({ label, onPress, kind = 'primary', small }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost'; small?: boolean }) {
+  const s = useStyles((t) => ({
+    btn: { backgroundColor: t.primary, paddingVertical: small ? 8 : 12, paddingHorizontal: 16, borderRadius: 14, alignItems: 'center' },
+    ghost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: t.primary },
+    text: { color: t.onPrimary, fontWeight: '700', fontSize: small ? 13 : 15 },
+    textGhost: { color: t.primary },
+  }));
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.btn, kind === 'ghost' && styles.btnGhost, pressed && { opacity: 0.7 }]}>
-      <Text style={[styles.btnText, kind === 'ghost' && { color: COLORS.primary }]}>{label}</Text>
+    <Squish accessibilityRole="button" onPress={onPress} style={[s.btn, kind === 'ghost' && s.ghost]}>
+      <Text style={[s.text, kind === 'ghost' && s.textGhost]}>{label}</Text>
+    </Squish>
+  );
+}
+
+export function Chip({ label, selected, onPress, tone }: { label: string; selected?: boolean; onPress?: () => void; tone?: 'ok' | 'aviso' | 'incompatible' | 'muted' }) {
+  const t = useTheme();
+  const s = useStyles((p) => ({
+    chip: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: p.surfaceAlt, borderWidth: 1, borderColor: p.border, marginRight: 6, marginBottom: 6 },
+    on: { backgroundColor: p.primary, borderColor: p.primary },
+    text: { color: p.text, fontSize: 13, fontWeight: '600' },
+    textOn: { color: p.onPrimary },
+  }));
+  const toned = tone && tone !== 'muted' ? t[tone] : undefined;
+  return (
+    <Pressable disabled={!onPress} onPress={onPress} style={[s.chip, selected && s.on, toned && { backgroundColor: toned.bg, borderColor: toned.bg }]}>
+      <Text style={[s.text, selected && s.textOn, toned && { color: toned.fg }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
+  const s = useStyles((t) => ({
+    wrap: { flexDirection: 'row', backgroundColor: t.surfaceAlt, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: t.border },
+    item: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+    on: { backgroundColor: t.primary },
+    text: { color: t.muted, fontWeight: '700', fontSize: 14 },
+    textOn: { color: t.onPrimary },
+  }));
+  return (
+    <View style={s.wrap}>
+      {options.map((o) => (
+        <Pressable key={o.value} style={[s.item, value === o.value && s.on]} onPress={() => onChange(o.value)}>
+          <Text style={[s.text, value === o.value && s.textOn]}>{o.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function SearchBar({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
+  const t = useTheme();
+  const s = useStyles((p) => ({
+    wrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: p.surface, borderRadius: 16, borderWidth: 1, borderColor: p.border, paddingHorizontal: 14, marginBottom: 10 },
+    input: { flex: 1, paddingVertical: 12, fontSize: 16, color: p.text },
+  }));
+  return (
+    <View style={s.wrap}>
+      <Text style={{ marginRight: 8 }}>🔍</Text>
+      <TextInput style={s.input} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={t.muted} autoCapitalize="none" autoCorrect={false} />
+    </View>
+  );
+}
+
+export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
+  const s = useStyles((t) => ({
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
+    h: { fontSize: 19, fontWeight: '800', color: t.text, letterSpacing: -0.3 },
+  }));
+  return <View style={s.row}><Text style={s.h}>{children}</Text>{right}</View>;
+}
+
+/** Pareja etiqueta/valor para fichas de especie y planta. */
+export function Fact({ label, value }: { label: string; value: string }) {
+  const s = useStyles((t) => ({
+    box: { backgroundColor: t.surfaceAlt, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, marginRight: 8, marginBottom: 8, minWidth: 88 },
+    l: { color: t.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+    v: { color: t.text, fontSize: 14, fontWeight: '700', marginTop: 2 },
+  }));
+  return <View style={s.box}><Text style={s.l}>{label}</Text><Text style={s.v}>{value}</Text></View>;
+}
+
+export function UnverifiedNote({ revisar }: { revisar?: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ backgroundColor: t.aviso.bg, borderRadius: 12, padding: 10, marginTop: 4 }}>
+      <Text style={{ color: t.aviso.fg, fontSize: 12.5, fontWeight: '700' }}>⚠️ Dato sin verificar</Text>
+      {revisar ? <Text style={{ color: t.aviso.fg, fontSize: 12.5, marginTop: 2 }}>{revisar}</Text> : null}
+    </View>
   );
 }
 
@@ -34,32 +116,23 @@ export function Stepper({ label, value, unit, step, min, max, onChange, decimals
   label: string; value: number; unit: string; step: number; min: number; max: number;
   onChange: (v: number) => void; decimals?: number;
 }) {
+  const s = useStyles((t) => ({
+    box: { flex: 1, minWidth: 150, marginBottom: 10, backgroundColor: t.surfaceAlt, borderRadius: 16, padding: 10 },
+    label: { color: t.muted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    btn: { width: 38, height: 38, borderRadius: 19, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    btnText: { fontSize: 22, color: t.primary, fontWeight: '800', lineHeight: 26 },
+    value: { fontSize: 17, fontWeight: '800', color: t.text },
+  }));
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100)));
   return (
-    <View style={styles.stepper}>
-      <Text style={styles.stepLabel}>{label}</Text>
-      <View style={styles.stepRow}>
-        <Pressable accessibilityLabel={`Menos ${label}`} style={styles.stepBtn} onPress={() => set(value - step)}>
-          <Text style={styles.stepBtnText}>−</Text>
-        </Pressable>
-        <Text style={styles.stepValue}>{value.toFixed(decimals)} {unit}</Text>
-        <Pressable accessibilityLabel={`Más ${label}`} style={styles.stepBtn} onPress={() => set(value + step)}>
-          <Text style={styles.stepBtnText}>+</Text>
-        </Pressable>
+    <View style={s.box}>
+      <Text style={s.label}>{label}</Text>
+      <View style={s.row}>
+        <Pressable accessibilityLabel={`Menos ${label}`} style={s.btn} onPress={() => set(value - step)}><Text style={s.btnText}>−</Text></Pressable>
+        <Text style={s.value}>{value.toFixed(decimals)}{unit ? ` ${unit}` : ''}</Text>
+        <Pressable accessibilityLabel={`Más ${label}`} style={s.btn} onPress={() => set(value + step)}><Text style={s.btnText}>+</Text></Pressable>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { backgroundColor: COLORS.card, borderRadius: 16, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: COLORS.border },
-  btn: { backgroundColor: COLORS.primary, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, alignItems: 'center' },
-  btnGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: COLORS.primary },
-  btnText: { color: '#fff', fontWeight: '600' },
-  stepper: { flex: 1, minWidth: 140, marginBottom: 8 },
-  stepLabel: { color: COLORS.muted, fontSize: 13, marginBottom: 4 },
-  stepRow: { flexDirection: 'row', alignItems: 'center' },
-  stepBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#E4F1F7', alignItems: 'center', justifyContent: 'center' },
-  stepBtnText: { fontSize: 22, color: COLORS.primary, fontWeight: '700', lineHeight: 26 },
-  stepValue: { minWidth: 78, textAlign: 'center', fontSize: 16, fontWeight: '600', color: COLORS.text },
-});

@@ -1,0 +1,156 @@
+import type { Species } from '../types';
+import { fresh, marine, type FreshRow, type MarineRow } from './compact';
+
+/**
+ * Especies añadidas en la ampliación de la base de datos. Todas SIN VERIFICAR
+ * (rangos orientativos habituales; ver README). Formato compacto: ver ./compact.ts
+ */
+const DULCE: FreshRow[] = [
+  // ── Carácidos y afines
+  ['tetra-rosaceo', 'Tetra rosáceo', 'Hyphessobrycon rosaceus', 24, 28, 5.0, 7.5, 4, 12, 4, 'p', 8, 60, 'mo', '', 'Banco pacífico con aletas rosadas y negras.'],
+  ['tetra-llama', 'Tetra llama', 'Hyphessobrycon flammeus', 22, 27, 5.5, 7.5, 5, 15, 4, 'p', 8, 60, 'mo', '', 'Resistente y muy buen pez de banco para principiantes.'],
+  ['corazon-sangrante', 'Tetra corazón sangrante', 'Hyphessobrycon erythrostigma', 23, 28, 5.5, 7.5, 4, 12, 6.5, 'p', 6, 100, 'mo', '', 'Más grande que otros tetras; mancha roja en el costado.'],
+  ['luz-de-gas', 'Tetra luz de gas', 'Hemigrammus erythrozonus', 23, 28, 5.5, 7.5, 4, 12, 4, 'p', 8, 60, 'mo', '', 'Banda dorada brillante; pacífico.'],
+  ['cabeza-linterna', 'Tetra cabeza de linterna', 'Hemigrammus ocellifer', 23, 28, 5.5, 7.5, 4, 12, 4.5, 'p', 8, 60, 'mo', '', 'Pacífico; nada en el nivel medio-alto.'],
+  ['buenos-aires', 'Tetra de Buenos Aires', 'Hemigrammus caudovittatus', 18, 26, 6.0, 8.0, 5, 20, 8, 's', 6, 120, 'mo', 'F', 'Activo y mordedor de aletas; devora plantas blandas.'],
+  ['pinguino', 'Tetra pingüino', 'Thayeria boehlkei', 23, 28, 5.5, 7.5, 2, 12, 6.5, 'p', 6, 80, 'mo', '', 'Nada inclinado con la cabeza hacia arriba; pacífico.'],
+  ['sangre-anisitsi', 'Tetra aleta de sangre', 'Aphyocharax anisitsi', 20, 28, 6.0, 8.0, 5, 20, 5.5, 'p', 8, 80, 'so', '', 'Muy resistente y nadador; salta, tapar el acuario.'],
+  ['pez-lapiz', 'Pez lápiz de Beckford', 'Nannostomus beckfordi', 24, 28, 5.0, 7.0, 2, 10, 6.5, 'p', 6, 60, 'so', '', 'Tímido; prefiere plantas flotantes y poca corriente.'],
+  ['hacha-marmol', 'Pez hacha de mármol', 'Carnegiella strigata', 23, 28, 5.0, 7.0, 2, 10, 4.5, 'p', 6, 80, 'si', '', 'Salta mucho; acuario tapado y plantas flotantes.'],
+  // ── Ciprínidos y lochas
+  ['danio-gigante', 'Danio gigante', 'Devario aequipinnatus', 18, 25, 6.0, 8.0, 5, 18, 15, 'p', 6, 200, 'so', '', 'Muy activo; necesita espacio de natación.'],
+  ['rasbora-espiga', 'Rasbora espiga (tijera)', 'Rasbora trilineata', 22, 26, 6.0, 7.5, 5, 12, 15, 'p', 6, 150, 'so', '', 'Activo y saltarín; acuario largo y tapado.'],
+  ['rasbora-brigittae', 'Rasbora mosquito', 'Boraras brigittae', 21, 27, 4.0, 7.0, 1, 5, 2, 'p', 10, 30, 'mo', '', 'Diminuta y tímida; no con peces grandes.'],
+  ['barbo-cinco-bandas', 'Barbo de cinco bandas', 'Desmopuntius pentazona', 22, 26, 5.0, 7.0, 2, 10, 5, 'p', 8, 80, 'mo', '', 'Banco; prefiere agua blanda y plantada.'],
+  ['barbo-dorado', 'Barbo dorado', 'Barbodes semifasciolatus', 18, 24, 6.0, 8.0, 5, 19, 7, 'p', 6, 100, 'mo', 'F', 'Resistente, tolera agua más fresca; puede mordisquear aletas.'],
+  ['barbo-filamentos', 'Barbo de filamentos', 'Dawkinsia filamentosa', 22, 26, 6.0, 7.5, 5, 15, 15, 'p', 6, 250, 'mo', '', 'Grande y activo; mejor con peces de tamaño parecido.'],
+  ['tiburon-bala', 'Tiburón bala', 'Balantiocheilos melanopterus', 22, 28, 6.0, 8.0, 5, 12, 35, 'p', 5, 1000, 'mo', '', 'Se vende pequeño pero crece mucho; necesita acuario enorme.'],
+  ['tiburon-arcoiris', 'Tiburón arcoíris', 'Epalzeorhynchos frenatum', 22, 26, 6.5, 7.5, 5, 15, 15, 's', 1, 200, 'fo', 'ST', 'Territorial con otros peces de forma parecida.'],
+  ['tiburon-bicolor', 'Tiburón bicolor', 'Epalzeorhynchos bicolor', 22, 26, 6.5, 7.5, 5, 15, 12, 'a', 1, 150, 'fo', 'ST', 'Muy territorial; uno por acuario.'],
+  ['locha-cebra', 'Botia cebra', 'Botia striata', 22, 28, 6.0, 7.5, 5, 12, 10, 's', 5, 200, 'fo', '', 'Sociable en grupo; puede molestar a peces lentos.'],
+  ['botia-cadena', 'Botia enana (sidthimunki)', 'Yasuhikotakia sidthimunki', 24, 28, 6.0, 7.5, 5, 12, 5, 'p', 6, 100, 'fo', '', 'Pequeña y juguetona; imprescindible en grupo.'],
+  ['locha-dojo', 'Locha dojo (de estanque)', 'Misgurnus anguillicaudatus', 10, 25, 6.0, 8.0, 5, 15, 25, 'p', 3, 200, 'fo', '', 'Tolera agua fría; excava y salta.'],
+  ['come-algas-siames', 'Come-algas siamés', 'Crossocheilus oblongus', 22, 28, 6.0, 7.5, 5, 12, 15, 'p', 3, 200, 'fh', 'T', 'Come algas filamentosas; puede ser territorial entre ellos.'],
+  ['medaka', 'Medaka (arroz japonés)', 'Oryzias latipes', 15, 28, 6.5, 8.0, 5, 20, 4, 'p', 6, 40, 'so', '', 'Tolera frío; ideal para acuarios sin calefactor.'],
+  ['nube-montana', 'Pez nube de montaña', 'Tanichthys albonubes', 16, 24, 6.0, 8.0, 5, 19, 4, 'p', 8, 40, 'mo', '', 'Muy resistente; le gusta agua fresca.'],
+  ['koi', 'Koi', 'Cyprinus rubrofuscus', 10, 26, 6.5, 8.5, 5, 20, 70, 'p', 3, 1000, 'to', '', 'Pez de estanque; no apto para acuario doméstico.'],
+  // ── Arcoíris y otros
+  ['arcoiris-neon', 'Pez arcoíris neón', 'Melanotaenia praecox', 23, 28, 6.5, 8.0, 8, 15, 6, 'p', 6, 100, 'mo', '', 'Activo, necesita grupos; muy colorido.'],
+  ['arcoiris-rojo', 'Pez arcoíris rojo', 'Glossolepis incisus', 22, 28, 7.0, 8.0, 8, 18, 12, 'p', 6, 200, 'mo', '', 'Los machos adultos son rojos intensos.'],
+  ['pez-cristal-indio', 'Pez de cristal indio', 'Parambassis ranga', 20, 28, 7.0, 8.5, 8, 20, 7, 'p', 6, 100, 'mo', '', 'Translúcido; le gusta el agua algo dura.'],
+  ['nothobranchius', 'Nothobranchius de Günther', 'Nothobranchius guentheri', 20, 26, 6.5, 7.5, 5, 15, 6, 's', 3, 40, 'so', 'T', 'Killi anual de vida corta; los machos se pelean.'],
+  // ── Vivíparos
+  ['molly-vela', 'Molly vela', 'Poecilia velifera', 24, 28, 7.5, 8.5, 10, 25, 15, 'p', 4, 300, 'mo', 'L', 'Necesita agua dura y alcalina; tolera algo de sal.'],
+  ['platy-variatus', 'Platy variado', 'Xiphophorus variatus', 18, 26, 7.0, 8.0, 10, 20, 7, 'p', 4, 80, 'mo', '', 'Más resistente al frío que el platy común.'],
+  ['limia-negra', 'Limia negra', 'Limia nigrofasciata', 22, 28, 7.0, 8.5, 10, 25, 6, 'p', 6, 80, 'mo', '', 'Vivíparo parecido al guppy; agua dura.'],
+  ['mosquito-pigmeo', 'Pez mosquito pigmeo', 'Heterandria formosa', 20, 26, 7.0, 8.0, 10, 20, 3, 'p', 6, 20, 'so', '', 'Uno de los vertebrados más pequeños; muy tranquilo.'],
+  ['goodeido-mariposa', 'Goodeido mariposa', 'Ameca splendens', 18, 25, 7.0, 8.5, 10, 20, 12, 's', 6, 200, 'mo', '', 'Los machos persiguen mucho a las hembras; más hembras que machos.'],
+  // ── Laberínticos
+  ['gurami-besador', 'Gurami besador', 'Helostoma temminckii', 22, 28, 6.0, 8.0, 5, 20, 25, 's', 3, 400, 'so', '', 'Crece mucho; los «besos» son pruebas de fuerza.'],
+  ['gurami-chocolate', 'Gurami chocolate', 'Sphaerichthys osphromenoides', 24, 28, 4.0, 6.5, 1, 5, 6, 'p', 6, 80, 'so', '', 'Delicado, necesita agua muy blanda y ácida.'],
+  ['gurami-gruñidor', 'Gurami gruñidor enano', 'Trichopsis pumila', 22, 28, 6.0, 7.5, 5, 12, 3.5, 'p', 6, 40, 'so', '', 'Emite pequeños sonidos; muy tímido.'],
+  ['betta-imbellis', 'Betta imbellis', 'Betta imbellis', 22, 28, 5.0, 7.5, 2, 12, 5, 's', 1, 40, 'sc', 'T', 'Más tranquilo que el betta común; machos territoriales.'],
+  ['gurami-gigante', 'Gurami gigante', 'Osphronemus goramy', 22, 28, 6.0, 8.0, 5, 20, 60, 's', 1, 1500, 'to', '', 'Solo para estanques o acuarios enormes.'],
+  ['paraiso', 'Pez paraíso', 'Macropodus opercularis', 16, 26, 6.0, 8.0, 5, 19, 10, 's', 1, 100, 'sc', 'LT', 'Tolera frío; los machos se pelean.'],
+  // ── Siluriformes
+  ['cory-pimienta', 'Corydora pimienta', 'Corydoras paleatus', 18, 26, 6.0, 8.0, 5, 19, 7, 'p', 6, 80, 'fo', '', 'Resistente; admite agua fresca.'],
+  ['cory-julii', 'Corydora julii', 'Corydoras trilineatus', 20, 26, 6.0, 7.5, 2, 15, 6, 'p', 6, 80, 'fo', '', 'Suele confundirse con otras corydoras rayadas.'],
+  ['cory-sterbai', 'Corydora de Sterba', 'Corydoras sterbai', 23, 28, 6.0, 7.5, 2, 12, 7, 'p', 6, 80, 'fo', '', 'Soporta temperaturas altas (buena con discos).'],
+  ['cory-habrosus', 'Corydora sal y pimienta', 'Corydoras habrosus', 22, 27, 6.0, 7.5, 2, 12, 3.5, 'p', 6, 40, 'fo', '', 'Muy pequeña; ideal para nano acuarios.'],
+  ['pleco-comun', 'Pleco común', 'Hypostomus plecostomus', 22, 28, 6.5, 8.0, 5, 20, 45, 'p', 1, 500, 'fh', 'T', 'Crece mucho; no es buen «limpiacristales» para acuarios pequeños.'],
+  ['pleco-cebra', 'Pleco cebra', 'Hypancistrus zebra', 26, 30, 6.0, 7.5, 3, 10, 8, 'p', 3, 100, 'fo', '', 'Muy valorado; exige agua cálida y oxigenada.'],
+  ['whiptail', 'Loricárido látigo', 'Rineloricaria fallax', 22, 27, 6.0, 7.5, 3, 15, 15, 'p', 3, 150, 'fo', '', 'Pacífico y tranquilo; sensible a la calidad del agua.'],
+  ['pictus', 'Bagre pictus', 'Pimelodus pictus', 22, 28, 6.0, 7.8, 5, 15, 13, 's', 3, 250, 'mo', 'D', 'Activo de noche; se come peces pequeños.'],
+  ['synodontis-cuco', 'Synodontis cuco', 'Synodontis multipunctatus', 23, 27, 7.5, 9.0, 10, 20, 15, 's', 3, 300, 'fo', '', 'Parásito de cría de cíclidos del Tanganica en la naturaleza.'],
+  // ── Cíclidos africanos
+  ['azul-electrico', 'Cíclido azul eléctrico', 'Sciaenochromis fryeri', 23, 28, 7.5, 8.5, 10, 20, 16, 's', 3, 300, 'mc', 'DT', 'Malawi; depredador de peces pequeños.'],
+  ['saulosi', 'Cíclido saulosi', 'Chindongo saulosi', 24, 28, 7.5, 8.5, 10, 20, 8, 's', 6, 200, 'fo', 'T', 'Malawi; un macho por cada 4-5 hembras.'],
+  ['demasoni', 'Cíclido demasoni', 'Pseudotropheus demasoni', 24, 28, 7.5, 8.5, 10, 20, 9, 'a', 8, 200, 'fo', 'T', 'Muy agresivo para su tamaño; mejor en grupo grande.'],
+  ['zebra-malawi', 'Cíclido cebra de Malawi', 'Maylandia zebra', 24, 28, 7.5, 8.5, 10, 20, 12, 's', 6, 250, 'fo', 'T', 'Mbuna típico; rocas y escondites.'],
+  ['aulonocara', 'Cíclido pavo real', 'Aulonocara nyassae', 24, 28, 7.5, 8.5, 10, 20, 13, 's', 4, 250, 'mc', 'T', 'Malawi de arena; machos muy coloridos.'],
+  ['frontosa', 'Cíclido frontosa', 'Cyphotilapia frontosa', 24, 27, 7.8, 9.0, 10, 20, 35, 's', 4, 600, 'mc', 'D', 'Tanganica; grande y longevo; necesita grupo.'],
+  ['julidochromis', 'Julidochromis ornatus', 'Julidochromis ornatus', 24, 27, 7.8, 9.0, 10, 20, 8, 's', 2, 100, 'fo', 'T', 'Tanganica; forma parejas y se esconde en grietas.'],
+  ['brichardi', 'Princesa de Burundi', 'Neolamprologus brichardi', 24, 27, 7.5, 9.0, 10, 20, 10, 's', 6, 150, 'mo', 'LT', 'Tanganica; cría en grupo familiar.'],
+  ['cichlid-concha', 'Cíclido de concha', 'Neolamprologus multifasciatus', 24, 27, 7.5, 9.0, 10, 20, 5, 's', 6, 60, 'fo', 'T', 'El cíclido más pequeño; vive en conchas de caracol.'],
+  ['altolamprologus', 'Altolamprologus calvus', 'Altolamprologus calvus', 24, 27, 7.8, 9.0, 10, 20, 15, 's', 2, 200, 'fc', 'DT', 'Tanganica; caza alevines y gambas.'],
+  ['tropheus', 'Tropheus moorii', 'Tropheus moorii', 24, 27, 7.8, 9.0, 10, 20, 12, 's', 10, 400, 'fh', 'T', 'Tanganica; muy agresivo en grupos pequeños; dieta vegetal.'],
+  // ── Cíclidos americanos
+  ['geofago', 'Geofago brasileño (perla)', 'Geophagus brasiliensis', 20, 26, 6.0, 7.5, 5, 15, 25, 's', 3, 400, 'fo', 'T', 'Remueve la arena buscando comida.'],
+  ['texas', 'Cíclido de Texas', 'Herichthys cyanoguttatus', 20, 28, 7.0, 8.0, 8, 20, 30, 'a', 1, 400, 'mc', 'DT', 'Grande y territorial; solo con peces robustos.'],
+  ['mesonauta', 'Cíclido bandera', 'Mesonauta festivus', 24, 28, 5.5, 7.5, 5, 15, 15, 's', 1, 250, 'mo', 'T', 'Parecido a un escalar pero más robusto.'],
+  ['acara-azul', 'Acará azul', 'Andinoacara pulcher', 20, 26, 6.0, 7.5, 5, 15, 15, 's', 2, 200, 'mo', 'T', 'Robusto, tolera mucho; algo territorial al criar.'],
+  ['acara-curviceps', 'Acará de manchas azules', 'Laetacara curviceps', 22, 28, 6.0, 7.5, 5, 15, 8, 'p', 2, 100, 'fo', 'T', 'Pacífico para un cíclido; cría fácil.'],
+  ['ram-boliviano', 'Ram boliviano', 'Mikrogeophagus altispinosus', 22, 27, 6.0, 7.5, 5, 15, 8, 'p', 2, 80, 'fo', '', 'Más robusto y tolerante que el ramirezi.'],
+  ['nannacara', 'Cíclido enano dorado', 'Nannacara anomala', 22, 26, 6.0, 7.5, 5, 15, 6, 'p', 3, 60, 'fo', 'T', 'Enano; un macho con varias hembras.'],
+  ['apisto-agassizii', 'Apistogramma agassizii', 'Apistogramma agassizii', 23, 27, 5.0, 7.0, 1, 10, 7, 'p', 3, 60, 'fo', 'T', 'Harén: un macho y 2-3 hembras.'],
+  ['apisto-borellii', 'Apistogramma borellii', 'Apistogramma borellii', 22, 26, 5.5, 7.5, 2, 10, 7, 'p', 3, 60, 'fo', 'T', 'Tolera mejor el agua dura que otros apistos.'],
+  ['pelvicachromis-taeniatus', 'Pelvicachromis taeniatus', 'Pelvicachromis taeniatus', 24, 27, 5.0, 7.0, 3, 10, 9, 'p', 2, 80, 'fo', 'T', 'Pareja cuidadora de crías; cuevas imprescindibles.'],
+  ['jewel', 'Cíclido joya', 'Hemichromis bimaculatus', 22, 28, 6.5, 7.8, 5, 20, 13, 'a', 2, 200, 'mc', 'T', 'Colores intensos al criar; muy agresivo.'],
+  ['jaguar', 'Cíclido jaguar', 'Parachromis managuensis', 22, 28, 6.5, 8.0, 8, 20, 40, 'a', 1, 800, 'mc', 'DST', 'Depredador grande; solo o con peces enormes.'],
+  ['midas', 'Cíclido midas', 'Amphilophus citrinellus', 22, 28, 6.5, 8.0, 8, 20, 30, 'a', 1, 500, 'mc', 'DT', 'Grande y agresivo; excava el sustrato.'],
+  // ── Otros
+  ['pez-elefante', 'Pez elefante', 'Gnathonemus petersii', 23, 28, 6.0, 7.5, 5, 15, 22, 'p', 4, 300, 'fi', '', 'Tímido y nocturno; sustrato fino y sin cobre.'],
+  ['pez-mariposa', 'Pez mariposa africano', 'Pantodon buchholzi', 24, 30, 6.0, 7.5, 5, 12, 12, 's', 1, 150, 'sc', 'D', 'Acecha en superficie; salta, tapar el acuario.'],
+  ['bichir', 'Bichir de Senegal', 'Polypterus senegalus', 22, 28, 6.0, 8.0, 5, 20, 35, 's', 1, 300, 'fc', 'D', 'Respira aire; devora peces que quepan en su boca.'],
+];
+
+const MARINO: MarineRow[] = [
+  // ── Payasos y damiselas
+  ['payaso-ocellaris', 'Pez payaso ocellaris', 'Amphiprion ocellaris', 11, 'p', 2, 150, 'mo', 'T', 'Vive en pareja; puede asociarse con anémonas.'],
+  ['payaso-percula', 'Pez payaso percula', 'Amphiprion percula', 8, 'p', 2, 100, 'mo', 'T', 'Muy parecido al ocellaris, algo más pequeño.'],
+  ['payaso-tomate', 'Pez payaso tomate', 'Amphiprion frenatus', 14, 's', 2, 200, 'mo', 'T', 'Más agresivo con otros payasos.'],
+  ['payaso-clark', 'Pez payaso de Clark', 'Amphiprion clarkii', 14, 's', 2, 200, 'mo', 'T', 'Resistente pero territorial.'],
+  ['payaso-rosado', 'Pez payaso rosado', 'Amphiprion perideraion', 10, 'p', 2, 150, 'mo', 'T', 'Más tranquilo; en pareja.'],
+  ['payaso-skunk', 'Pez payaso skunk', 'Amphiprion akallopisos', 10, 'p', 2, 150, 'mo', 'T', 'Franja blanca dorsal; pacífico.'],
+  ['chromis-verde', 'Cromis verde', 'Chromis viridis', 8, 'p', 5, 150, 'mo', '', 'Banco; mejor en grupos de 5 o más.'],
+  ['damisela-azul', 'Damisela azul', 'Chrysiptera cyanea', 7, 's', 1, 100, 'mo', 'T', 'Resistente pero territorial.'],
+  ['damisela-cola-amarilla', 'Damisela cola amarilla', 'Chrysiptera parasema', 6.5, 's', 1, 100, 'mo', 'T', 'Colorida y resistente.'],
+  ['dascilo-3-manchas', 'Dascilo de tres manchas', 'Dascyllus trimaculatus', 14, 'a', 1, 300, 'mo', 'T', 'Se vuelve muy agresivo al crecer.'],
+  ['dascilo-aruanus', 'Damisela dominó', 'Dascyllus aruanus', 8, 's', 1, 150, 'mo', 'T', 'Se refugia entre corales ramificados.'],
+  // ── Cirujanos
+  ['cirujano-azul', 'Cirujano azul (Dory)', 'Paracanthurus hepatus', 30, 's', 1, 500, 'mh', '', 'Necesita mucho espacio de natación; propenso a puntos blancos.'],
+  ['cirujano-amarillo', 'Cirujano amarillo', 'Zebrasoma flavescens', 20, 's', 1, 400, 'mh', 'T', 'Come algas; territorial con otros cirujanos.'],
+  ['cirujano-vela', 'Cirujano vela', 'Zebrasoma veliferum', 40, 's', 1, 700, 'mh', 'LT', 'Muy grande; acuarios de gran volumen.'],
+  ['cirujano-kole', 'Cirujano kole', 'Ctenochaetus strigosus', 18, 's', 1, 400, 'fh', '', 'Excelente comedor de algas y diatomeas.'],
+  ['cirujano-polvo', 'Cirujano azul polvo', 'Acanthurus leucosternon', 23, 'a', 1, 600, 'mh', 'T', 'Muy agresivo y propenso a enfermedades.'],
+  // ── Ángeles y mariposa
+  ['angel-bicolor', 'Pez ángel bicolor', 'Centropyge bicolor', 15, 's', 1, 300, 'mo', 'T', 'Enano; puede mordisquear corales blandos.'],
+  ['angel-llama', 'Pez ángel llama', 'Centropyge loricula', 10, 's', 1, 250, 'mo', 'T', 'Muy popular; algo delicado al principio.'],
+  ['angel-cherub', 'Pez ángel cherubín', 'Centropyge argi', 8, 's', 1, 200, 'mo', 'T', 'Pequeño; más tranquilo que otros enanos.'],
+  ['angel-emperador', 'Pez ángel emperador', 'Pomacanthus imperator', 40, 's', 1, 1500, 'mo', 'T', 'Gigante; solo para acuarios públicos o muy grandes.'],
+  ['heniochus', 'Pez bandera', 'Heniochus acuminatus', 25, 'p', 1, 500, 'mo', 'L', 'Resistente para su familia; nada en banco de jóvenes.'],
+  // ── Bassletes, dottybacks y gobios
+  ['gramma', 'Gramma real', 'Gramma loreto', 8, 'p', 1, 150, 'mo', 'T', 'Se esconde en grietas; con otros grammas es territorial.'],
+  ['dottyback-orquidea', 'Dottyback orquídea', 'Pseudochromis fridmani', 7, 's', 1, 150, 'mc', 'T', 'Colorido; agresivo con peces de aspecto parecido.'],
+  ['dottyback-real', 'Dottyback real', 'Pseudochromis paccagnellae', 7, 's', 1, 150, 'mc', 'T', 'Territorial; vigilarlo con peces pequeños.'],
+  ['gobio-neon', 'Gobio neón', 'Elacatinus oceanops', 5, 'p', 1, 60, 'fc', '', 'Limpiador de otros peces; apto para acuarios pequeños.'],
+  ['gobio-fuego', 'Gobio de fuego', 'Nemateleotris magnifica', 8, 'p', 1, 150, 'mc', '', 'Salta si se asusta; acuario tapado.'],
+  ['dartfish-purpura', 'Dartfish púrpura', 'Nemateleotris decora', 10, 'p', 1, 200, 'mc', '', 'Pacífico; tapar el acuario porque salta.'],
+  ['gobio-sleeper', 'Gobio centinela dorado', 'Valenciennea strigata', 15, 'p', 1, 250, 'fc', '', 'Remueve la arena; mejor en acuarios maduros.'],
+  ['stonogobiops', 'Gobio de franja (Stonogobiops)', 'Stonogobiops nematodes', 6, 'p', 2, 100, 'fc', '', 'Convive con gambas excavadoras.'],
+  // ── Cardenales, blénidos y otros
+  ['cardenal-banggai', 'Cardenal de Banggai', 'Pterapogon kauderni', 8, 'p', 2, 100, 'mc', '', 'Especie en peligro; elegir solo ejemplares criados en cautividad.'],
+  ['cardenal-pijama', 'Cardenal pijama', 'Sphaeramia nematoptera', 8, 'p', 3, 150, 'mc', '', 'Pacífico; activo al anochecer.'],
+  ['blenio-bicolor', 'Blenio bicolor', 'Ecsenius bicolor', 10, 'p', 1, 100, 'fo', '', 'Simpático y resistente; come algas.'],
+  ['blenio-algas', 'Blenio comealgas', 'Salarias fasciatus', 14, 's', 1, 200, 'fh', 'T', 'Limpia algas; necesita roca viva.'],
+  ['pez-mandarin', 'Pez mandarín', 'Synchiropus splendidus', 6, 'p', 1, 200, 'fc', '', 'Come copépodos; solo en acuarios muy maduros.', 'Muy difícil de alimentar; los litros mínimos dependen de la cantidad de roca viva.'],
+  ['jawfish', 'Pez mandíbula de cabeza amarilla', 'Opistognathus aurifrons', 10, 'p', 1, 150, 'fc', '', 'Excava madrigueras; necesita sustrato profundo.'],
+  ['caballito-mar', 'Caballito de mar', 'Hippocampus erectus', 15, 'p', 2, 200, 'mc', '', 'Cuidados especiales: comida congelada y sin peces rápidos.', 'Requiere acuario específico para caballitos; no compatible con muchos peces.'],
+  // ── Lábridos
+  ['labrido-amarillo', 'Lábrido amarillo (coris)', 'Halichoeres chrysus', 12, 'p', 1, 200, 'mc', '', 'Se entierra en la arena por la noche.'],
+  ['labrido-seis-lineas', 'Lábrido de seis líneas', 'Pseudocheilinus hexataenia', 10, 's', 1, 150, 'mc', 'T', 'Come gusanos plaga; puede acosar a peces pequeños.'],
+  ['labrido-luna', 'Lábrido luna', 'Thalassoma lunare', 25, 's', 1, 500, 'mc', 'D', 'Activo y saltarín; come gambas y peces pequeños.'],
+  ['labrido-hada', 'Lábrido hada de borde rojo', 'Cirrhilabrus rubrimarginatus', 10, 's', 1, 250, 'mc', '', 'Macho vistoso; salta, acuario tapado.'],
+  // ── Depredadores y especiales
+  ['hawkfish-enano', 'Pez halcón enano', 'Cirrhitichthys falco', 7, 's', 1, 150, 'fc', 'D', 'Se posa en rocas; come gambas pequeñas.'],
+  ['hawkfish-forster', 'Pez halcón de Forster', 'Paracirrhites forsteri', 20, 'a', 1, 500, 'fc', 'DT', 'Depredador de peces y gambas más pequeños.'],
+  ['pez-leon', 'Pez león volador', 'Pterois volitans', 38, 's', 1, 700, 'mc', 'D', 'Espinas venenosas; devora peces pequeños.'],
+  ['leon-enano', 'Pez león enano', 'Dendrochirus zebra', 18, 's', 1, 400, 'mc', 'D', 'Espinas venenosas; come gambas y peces pequeños.'],
+  ['picasso', 'Pez ballesta Picasso', 'Rhinecanthus aculeatus', 25, 'a', 1, 500, 'mc', 'DT', 'Agresivo y destructivo; solo con peces robustos.'],
+  ['ballesta-payaso', 'Pez ballesta payaso', 'Balistoides conspicillum', 50, 'a', 1, 1500, 'mc', 'DT', 'Muy grande y muy agresivo.'],
+  ['pez-cofre', 'Pez cofre amarillo', 'Ostracion cubicus', 45, 's', 1, 1000, 'mo', '', 'Libera toxinas al estresarse; crece mucho.'],
+  ['globo-valentini', 'Globo de Valentini', 'Canthigaster valentini', 10, 's', 1, 200, 'mo', '', 'Puede mordisquear invertebrados y aletas.'],
+  ['zorro', 'Pez zorro (foxface)', 'Siganus vulpinus', 24, 's', 1, 500, 'mh', '', 'Espinas venenosas; come algas.'],
+];
+
+export const SPECIES_EXTRA: readonly Species[] = [...DULCE.map(fresh), ...MARINO.map(marine)];

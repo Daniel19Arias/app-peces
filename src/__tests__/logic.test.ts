@@ -107,3 +107,14 @@ describe('checkTank', () => {
     expect(r.issues[0].code).toBe('especie-desconocida');
   });
 });
+
+describe('agua dulce y marina', () => {
+  it('no se pueden mezclar', () => {
+    const r = checkPair(sp('neon'), sp('payaso-ocellaris'));
+    expect(r.severity).toBe('incompatible');
+    expect(r.issues[0].code).toBe('agua-mixta');
+  });
+  it('payaso y chromis marinos son compatibles', () => {
+    expect(checkPair(sp('payaso-ocellaris'), sp('chromis-verde')).severity).not.toBe('incompatible');
+  });
+});
