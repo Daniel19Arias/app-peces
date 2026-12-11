@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { checkTank, crearAcuario, nuevoId } from '../logic';
-import type { Aquarium, Entry } from '../logic';
+import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logic';
+import type { Aquarium, Ciclado, Entry, Recordatorio } from '../logic';
+import { cancelar, programar } from '../notifications';
 import { cargar, guardar } from '../storage';
 import type { Species, Tank, TankFish, TipoAgua } from '../types';
 
@@ -32,6 +33,15 @@ export function useTankState() {
     const h = setTimeout(() => guardar({ version: 1, activoId, acuarios }), 300);
     return () => clearTimeout(h);
   }, [acuarios, activoId, cargado]);
+
+  // Mantener los avisos locales al día: se reprograman al abrir y al cambiar (no pide permisos aquí).
+  useEffect(() => {
+    if (!cargado) return;
+    const h = setTimeout(() => {
+      for (const a of acuarios) for (const r of a.recordatorios) programar(r, a.nombre).catch(() => {});
+    }, 600);
+    return () => clearTimeout(h);
+  }, [acuarios, cargado]);
 
   const activo = acuarios.find((a) => a.id === activoId) ?? acuarios[0];
 
@@ -75,6 +85,19 @@ export function useTankState() {
     anadirRegistro: (e: Omit<Entry, 'id'>) => edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })),
     quitarRegistro: (id: string) => edita((a) => ({ registros: a.registros.filter((r) => r.id !== id) })),
     setRegistros: (r: Entry[]) => edita(() => ({ registros: r })),
+    // Recordatorios
+    recordatorios: activo.recordatorios,
+    anadirRecordatorio: (r: Recordatorio) => edita((a) => ({ recordatorios: [...a.recordatorios, r] })),
+    editarRecordatorio: (r: Recordatorio) => edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === r.id ? r : x)) })),
+    quitarRecordatorio: (r: Recordatorio) => {
+      cancelar(r).catch(() => {});
+      edita((a) => ({ recordatorios: a.recordatorios.filter((x) => x.id !== r.id) }));
+    },
+    recordatorioHecho: (id: string) => edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, Date.now()) : x)) })),
+    recordatorioPosponer: (id: string) => edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? posponer(x, Date.now()) : x)) })),
+    // Ciclado
+    ciclado: activo.ciclado,
+    setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
     acuarios, activoId, nombre: activo.nombre, cargado,
     renombrar: (n: string) => edita(() => ({ nombre: n })),
@@ -85,6 +108,7 @@ export function useTankState() {
       setActivoId(a.id);
     },
     borrarAcuario: () => {
+      activo.recordatorios.forEach((r) => cancelar(r).catch(() => {}));
       if (acuarios.length <= 1) {
         const a = crearAcuario('Mi acuario');
         setAcuarios([a]); setActivoId(a.id);
