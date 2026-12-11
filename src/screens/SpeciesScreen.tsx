@@ -63,7 +63,7 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
           <Text style={s.count}>{lista.length} resultados</Text>
         </View>
       }
-      renderItem={({ item }) => <SpeciesCard sp={item} added={usados.has(item.id)} onAdd={() => tank.anadir(item)} />}
+      renderItem={({ item }) => <SpeciesCard sp={item} added={usados.has(item.id)} onAdd={() => tank.anadir(item)} tank={tank} />}
       ListEmptyComponent={<Text style={s.empty}>Sin resultados. Prueba con otro nombre.</Text>}
     />
     </>

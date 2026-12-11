@@ -145,7 +145,7 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
               {elegido && (elegido.species ? (
                 <>
                   <Text style={[s.title, { marginVertical: 8 }]}>Ficha de la especie</Text>
-                  <SpeciesCard sp={elegido.species} added={tank.peces.some((p) => p.speciesId === elegido.species!.id)} onAdd={() => tank.anadir(elegido.species!)} />
+                  <SpeciesCard sp={elegido.species} added={tank.peces.some((p) => p.speciesId === elegido.species!.id)} onAdd={() => tank.anadir(elegido.species!)} tank={tank} />
                 </>
               ) : (
                 <Card>

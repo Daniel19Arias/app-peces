@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { Species } from '../types';
+import type { TankState } from './tankState';
+import { CompatTestModal } from './CompatTestModal';
 import { Button, Card, Chip, Fact, UnverifiedNote } from '../components/ui';
 import { useStyles } from '../theme';
 
@@ -9,8 +11,9 @@ export const NIVEL = { superficie: 'Superficie', medio: 'Zona media', fondo: 'Fo
 export const DIETA = { omnivoro: 'Omnívoro', herbivoro: 'Herbívoro', carnivoro: 'Carnívoro', insectivoro: 'Insectívoro' } as const;
 const TONO = { pacifico: 'ok', semiagresivo: 'aviso', agresivo: 'incompatible' } as const;
 
-export function SpeciesCard({ sp, added, onAdd }: { sp: Species; added: boolean; onAdd: () => void }) {
+export function SpeciesCard({ sp, added, onAdd, tank }: { sp: Species; added: boolean; onAdd: () => void; tank: TankState }) {
   const [open, setOpen] = useState(false);
+  const [test, setTest] = useState(false);
   const s = useStyles((t) => ({
     head: { flexDirection: 'row', alignItems: 'center' },
     icon: { width: 46, height: 46, borderRadius: 23, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
@@ -57,8 +60,11 @@ export function SpeciesCard({ sp, added, onAdd }: { sp: Species; added: boolean;
         </View>
       )}
       <View style={{ marginTop: 12 }}>
-        {added ? <Chip label="✔ En tu acuario" tone="ok" /> : <Button label="+ Añadir a mi acuario" onPress={onAdd} small />}
+        {added ? <Chip label="✔ En tu acuario" tone="ok" /> : <Button label="+ Añadir a mi acuario" onPress={() => setTest(true)} small />}
+        <View style={{ height: 8 }} />
+        <Button label="¿Cabe en mi acuario?" kind="ghost" onPress={() => setTest(true)} small />
       </View>
+      <CompatTestModal visible={test} sp={sp} tank={tank} added={added} onClose={() => setTest(false)} onConfirm={onAdd} />
     </Card>
   );
 }
