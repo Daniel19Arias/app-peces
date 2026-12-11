@@ -45,3 +45,19 @@ describe('enlace con la base de datos', () => {
     expect(r[2].species).toBeNull();
   });
 });
+
+import { PLANTS } from '../data/plants';
+import { DEMO_PLANTAS, enlazaPlanta, enlazaTodasPlantas } from '../logic/identify';
+
+describe('plantas', () => {
+  it('enlaza por nombre científico y no inventa', () => {
+    expect(enlazaPlanta({ nombreComun: '?', nombreCientifico: 'microsorum PTEROPUS', confianza: 50 }, PLANTS)?.id).toBe('helecho-java');
+    expect(enlazaPlanta({ nombreComun: 'Nada', nombreCientifico: 'Nullus plantus', confianza: 50 }, PLANTS)).toBeNull();
+  });
+  it('el demo enlaza las dos primeras y deja la tercera sin ficha', () => {
+    const r = enlazaTodasPlantas(DEMO_PLANTAS, PLANTS);
+    expect(r[0].planta).not.toBeNull();
+    expect(r[1].planta).not.toBeNull();
+    expect(r[2].planta).toBeNull();
+  });
+});

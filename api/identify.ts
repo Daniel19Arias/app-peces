@@ -18,10 +18,15 @@ function limitado(ip: string): boolean {
   return lista.length > MAX_POR_HORA;
 }
 
-const PROMPT = `Eres un experto ictiólogo y acuarista. Mira la foto e identifica el pez (de acuario).
+const PROMPT_PEZ = `Eres un experto ictiólogo y acuarista. Mira la foto e identifica el pez (de acuario).
 Responde SOLO con JSON, sin texto extra, con este formato:
 {"esPez": true|false, "candidatas": [{"nombreComun": "en español", "nombreCientifico": "Género especie", "confianza": 0-100}]}
 Da como máximo 3 candidatas ordenadas de más a menos probable; la suma de confianzas no debe pasar de 100. Si no hay un pez claro en la foto, pon esPez=false y candidatas=[]. No inventes: si dudas, baja la confianza.`;
+
+const PROMPT_PLANTA = `Eres un experto botánico y acuarista. Mira la foto e identifica la planta (de acuario o acuática).
+Responde SOLO con JSON, sin texto extra, con este formato:
+{"esPlanta": true|false, "candidatas": [{"nombreComun": "en español", "nombreCientifico": "Género especie", "confianza": 0-100}]}
+Da como máximo 3 candidatas ordenadas de más a menos probable; la suma de confianzas no debe pasar de 100. Si no hay una planta clara en la foto, pon esPlanta=false y candidatas=[]. No inventes: si dudas, baja la confianza.`;
 
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' } });
@@ -47,6 +52,8 @@ export async function POST(request: Request) {
   const fallo = validaPeticion(body);
   if (fallo) return json({ error: 'invalida', mensaje: fallo }, 400);
   const { imagen, tipo } = body as { imagen: string; tipo: string };
+  const planta = (body as { categoria?: unknown }).categoria === 'planta';
+  const PROMPT = planta ? PROMPT_PLANTA : PROMPT_PEZ;
 
   try {
     let texto = '';
@@ -75,7 +82,7 @@ export async function POST(request: Request) {
     }
     const m = texto.match(/\{[\s\S]*\}/);
     const parsed = m ? JSON.parse(m[0]) : {};
-    const candidatas = parsed.esPez === false ? [] : limpiaCandidatas(parsed.candidatas);
+    const candidatas = (planta ? parsed.esPlanta : parsed.esPez) === false ? [] : limpiaCandidatas(parsed.candidatas);
     return json({ candidatas });
   } catch {
     return json({ error: 'interno', mensaje: 'No se pudo analizar la foto.' }, 500);
