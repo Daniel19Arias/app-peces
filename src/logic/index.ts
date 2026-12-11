@@ -10,3 +10,4 @@ export * from './calculator';
 export * from './diagnosis';
 export * from './cycling';
 export * from './addFishCheck';
+export * from './zoom';
