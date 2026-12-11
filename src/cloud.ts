@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fusiona, esVacio, leerGuardado } from './logic';
-import type { Copia, Saved } from './logic';
+import type { Copia, Saved, SesionNube } from './logic';
+import { setSesionNube } from './sesionNube';
 
 const URL_BASE = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
 const CLAVE = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -64,7 +65,7 @@ export async function entrar(email: string, pass: string, crear: boolean): Promi
   } catch { return { ok: false, error: 'Sin conexión. Necesitas internet para entrar la primera vez.' }; }
 }
 
-export async function salir() { await guardarSesion(null); }
+export async function salir() { await guardarSesion(null); setSesionNube(null); }
 
 async function sesionValida(): Promise<Sesion | null> {
   const s = await leerSesion();
@@ -137,3 +138,10 @@ export async function sincroniza(local: Saved): Promise<ResultadoSync> {
 }
 
 export const sesionActual = leerSesion;
+
+/** Sesión para la comunidad (renueva el token si hace falta). `null` sin nube o sin sesión. */
+export async function sesionParaComunidad(): Promise<SesionNube | null> {
+  if (!nubeConfigurada()) return null;
+  const s = await sesionValida();
+  return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: s.email.split('@')[0] } : null;
+}

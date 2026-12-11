@@ -15,6 +15,8 @@ export * from './strip';
 export * from './album';
 export * from './widget';
 export * from './exportar';
+export * from './mapa';
+export * from './comunidad';
 export * from './calendar';
 export * from './equipment';
 export * from './shopping';
