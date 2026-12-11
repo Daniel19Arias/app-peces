@@ -6,14 +6,16 @@ import { AquariumBackdrop } from './src/components/Aquarium';
 import { FadeIn, Pop, Squish } from './src/components/Motion';
 import PlantsScreen from './src/screens/PlantsScreen';
 import SpeciesScreen from './src/screens/SpeciesScreen';
+import DiaryScreen from './src/screens/DiaryScreen';
 import TankScreen from './src/screens/TankScreen';
 import { useTankState } from './src/screens/tankState';
 
-type Tab = 'acuario' | 'peces' | 'plantas';
+type Tab = 'acuario' | 'peces' | 'plantas' | 'diario';
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'acuario', label: 'Mi acuario', icon: '🫧' },
   { id: 'peces', label: 'Especies', icon: '🐠' },
   { id: 'plantas', label: 'Plantas', icon: '🌿' },
+  { id: 'diario', label: 'Diario', icon: '📈' },
 ];
 
 function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) {
@@ -52,6 +54,7 @@ function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) 
           {tab === 'acuario' && <TankScreen tank={tank} goTo={setTab} />}
           {tab === 'peces' && <SpeciesScreen tank={tank} />}
           {tab === 'plantas' && <PlantsScreen tank={tank} />}
+          {tab === 'diario' && <DiaryScreen tank={tank} />}
         </FadeIn>
       </View>
       <View style={s.bar}>

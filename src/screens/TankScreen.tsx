@@ -2,6 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { PLANTS, getSpecies, plantFit } from '..';
 import type { TankFish } from '../types';
 import { FadeIn } from '../components/Motion';
+import { AquariumSwitcher } from '../components/AquariumSwitcher';
 import { Button, Card, Chip, SectionTitle, Segmented, Stepper, useSeverityStyle } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
@@ -61,6 +62,9 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
   return (
     <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       <Card>
+        <AquariumSwitcher tank={tank} />
+      </Card>
+      <Card>
         <SectionTitle>Tu acuario</SectionTitle>
         <Segmented
           value={tank.tipo}
@@ -112,6 +116,16 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
           ))}
           <Button label="+ Añadir más peces" kind="ghost" onPress={() => goTo('peces')} />
         </>
+      )}
+
+      {tank.plantas.length > 0 && (
+        <View style={{ marginTop: 18 }}>
+          <SectionTitle>🌱 Plantas en tu acuario</SectionTitle>
+          <Text style={s.hint}>Toca una para quitarla.</Text>
+          <View style={s.row}>
+            {tank.plantas.map((id) => <Chip key={id} label={`${PLANTS.find((p) => p.id === id)?.nombreComun ?? id} ✕`} tone="ok" onPress={() => tank.alternarPlanta(id)} />)}
+          </View>
+        </View>
       )}
 
       {plantasBuenas.length > 0 && (

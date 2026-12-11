@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { PLANTS, plantFit } from '..';
 import type { Luz, Plant } from '../types';
-import { Card, Chip, Fact, SearchBar, UnverifiedNote } from '../components/ui';
+import { Button, Card, Chip, Fact, SearchBar, UnverifiedNote } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
 
@@ -37,6 +37,14 @@ function PlantCard({ p, tank }: { p: Plant; tank: TankState }) {
         <Chip label={`Luz ${p.luz}`} tone="muted" />
         <Chip label={`Dificultad ${p.dificultad}`} tone="muted" />
         {!p.verificado && <Chip label="Sin verificar" tone="aviso" />}
+      </View>
+      <View style={{ marginTop: 4 }}>
+        <Button
+          label={tank.plantas.includes(p.id) ? '✔ En tu acuario (quitar)' : '+ Añadir a mi acuario'}
+          kind={tank.plantas.includes(p.id) ? 'primary' : 'ghost'}
+          small
+          onPress={() => tank.alternarPlanta(p.id)}
+        />
       </View>
       {open && (
         <View>
