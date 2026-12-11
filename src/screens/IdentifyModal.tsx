@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, Modal, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { SPECIES } from '..';
+import { FishPhoto } from '../components/FishPhoto';
 import { DEMO, enlazaTodas, limpiaCandidatas, type Resultado } from '../logic/identify';
 import { Button, Card, Chip } from '../components/ui';
 import { useStyles } from '../theme';
@@ -128,6 +129,7 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
               {st.items.map((it, i) => (
                 <Card key={i} tone={elegida === i ? 'accent' : 'plain'}>
                   <View style={s.row}>
+                    {it.species && <View style={{ marginRight: 10 }}><FishPhoto sp={it.species} size={52} radius={12} /></View>}
                     <View style={{ flex: 1, paddingRight: 8 }}>
                       <Text style={s.nom}>{it.nombreComun}</Text>
                       <Text style={s.sci}>{it.nombreCientifico}</Text>
