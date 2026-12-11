@@ -56,6 +56,12 @@ export function SpeciesCard({ sp, added, onAdd, tank }: { sp: Species; added: bo
           </View>
           <Text style={s.notes}>{sp.notas}</Text>
           <FotoCredito id={sp.id} />
+          {!sp.verificado && sp.tallaFuente ? (
+            <Pressable onPress={() => Linking.openURL(sp.tallaFuente!)} accessibilityRole="link" style={{ marginBottom: 6 }}>
+              <Text style={{ fontSize: 12.5, fontWeight: '700' }}>📏 Talla verificada en FishBase ({sp.fechaVerificacion})</Text>
+              <Text style={{ fontSize: 12, textDecorationLine: 'underline' }}>{sp.tallaFuente.replace('https://', '')}</Text>
+            </Pressable>
+          ) : null}
           {sp.verificado && sp.fuente ? (
             <Pressable onPress={() => Linking.openURL(sp.fuente!)} accessibilityRole="link">
               <Text style={{ fontSize: 12.5, color: '#2e7d32', fontWeight: '700' }}>✅ Verificado ({sp.fechaVerificacion})</Text>
