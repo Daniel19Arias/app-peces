@@ -11,3 +11,7 @@ export * from './diagnosis';
 export * from './cycling';
 export * from './addFishCheck';
 export * from './zoom';
+export * from './strip';
+export * from './album';
+export * from './widget';
+export * from './exportar';

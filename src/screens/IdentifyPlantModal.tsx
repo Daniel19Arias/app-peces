@@ -15,6 +15,7 @@ const URL_IDENTIFICAR = process.env.EXPO_PUBLIC_IDENTIFY_URL || 'https://app-pec
 
 type Estado =
   | { fase: 'inicio' }
+  | { fase: 'previa'; uri: string; base64: string; mime: string }
   | { fase: 'analizando'; uri: string }
   | { fase: 'resultado'; uri?: string; demo: boolean; items: ResultadoPlanta[] }
   | { fase: 'error'; uri?: string; mensaje: string; sinServicio?: boolean };
@@ -58,17 +59,23 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
   const cierra = () => { setSt({ fase: 'inicio' }); setElegida(null); onClose(); };
   const muestraDemo = (uri?: string) => { setElegida(null); setSt({ fase: 'resultado', uri, demo: true, items: enlazaTodasPlantas(DEMO_PLANTAS, PLANTS) }); };
 
-  async function analiza(r: ImagePicker.ImagePickerResult) {
+  /** Tras elegir/hacer la foto se muestra primero para que el usuario la revise; solo se envía al pulsar «Analizar». */
+  function previa(r: ImagePicker.ImagePickerResult) {
     if (r.canceled || !r.assets[0]) return;
     const a = r.assets[0];
     if (!a.base64) return setSt({ fase: 'error', uri: a.uri, mensaje: 'No se pudo leer la foto. Prueba con otra.' });
+    setElegida(null);
+    setSt({ fase: 'previa', uri: a.uri, base64: a.base64, mime: a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg' });
+  }
+
+  async function analiza(a: { uri: string; base64: string; mime: string }) {
     setElegida(null);
     setSt({ fase: 'analizando', uri: a.uri });
     try {
       const res = await fetch(URL_IDENTIFICAR, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ imagen: a.base64, categoria: 'planta', tipo: a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg' }),
+        body: JSON.stringify({ imagen: a.base64, categoria: 'planta', tipo: a.mime }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setSt({ fase: 'error', uri: a.uri, mensaje: data.mensaje || 'No se pudo identificar la planta.', sinServicio: res.status === 503 || res.status === 404 });
@@ -82,9 +89,9 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
   async function camara() {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) return setSt({ fase: 'error', mensaje: 'Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.' });
-    analiza(await ImagePicker.launchCameraAsync({ ...opts, allowsEditing: true, aspect: [4, 3] }));
+    previa(await ImagePicker.launchCameraAsync({ ...opts, allowsEditing: true, aspect: [4, 3] }));
   }
-  const galeria = async () => analiza(await ImagePicker.launchImageLibraryAsync(opts));
+  const galeria = async () => previa(await ImagePicker.launchImageLibraryAsync(opts));
 
   const uri = st.fase === 'inicio' ? undefined : st.uri;
   const elegido = st.fase === 'resultado' && elegida !== null ? st.items[elegida] : null;
@@ -108,6 +115,15 @@ export default function IdentifyPlantModal({ visible, onClose, tank }: { visible
               <View style={{ height: 10 }} />
               <Button label="Ver ejemplo (modo demo)" kind="ghost" small onPress={() => muestraDemo()} />
               <Text style={[s.muted, { marginTop: 14 }]}>La foto se envía de forma segura para analizarla y no se guarda. El resultado es orientativo: confirma siempre que sea tu planta.</Text>
+            </>
+          )}
+
+          {st.fase === 'previa' && (
+            <>
+              <Text style={s.txt}>Revisa la foto. Si es la correcta, pulsa «Analizar»; si no, elige otra.</Text>
+              <Button label="🔍 Analizar esta foto" onPress={() => analiza(st)} />
+              <View style={{ height: 10 }} />
+              <Button label="Elegir otra foto" kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
             </>
           )}
 

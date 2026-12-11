@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logic';
-import type { Aquarium, Ciclado, Entry, Recordatorio } from '../logic';
+import type { Aquarium, Ciclado, Entry, Foto, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
-import { cargar, guardar } from '../storage';
+import { borrarFoto, cargar, guardar } from '../storage';
 import { exito, toque } from '../haptics';
 import type { Species, Tank, TankFish, TipoAgua } from '../types';
 
@@ -86,6 +86,10 @@ export function useTankState() {
     anadirRegistro: (e: Omit<Entry, 'id'>) => { exito(); edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })); },
     quitarRegistro: (id: string) => edita((a) => ({ registros: a.registros.filter((r) => r.id !== id) })),
     setRegistros: (r: Entry[]) => edita(() => ({ registros: r })),
+    // Álbum (la imagen ya está guardada con `guardarFoto`; aquí solo la ficha)
+    fotos: activo.fotos,
+    anadirFoto: (f: Foto) => { exito(); edita((a) => ({ fotos: [...a.fotos, f] })); },
+    quitarFoto: (id: string) => { borrarFoto(id).catch(() => {}); edita((a) => ({ fotos: a.fotos.filter((f) => f.id !== id) })); },
     // Recordatorios
     recordatorios: activo.recordatorios,
     anadirRecordatorio: (r: Recordatorio) => edita((a) => ({ recordatorios: [...a.recordatorios, r] })),
@@ -100,7 +104,7 @@ export function useTankState() {
     ciclado: activo.ciclado,
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
-    acuarios, activoId, nombre: activo.nombre, cargado,
+    acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo,
     renombrar: (n: string) => edita(() => ({ nombre: n })),
     cambiarAcuario: (id: string) => setActivoId(id),
     nuevoAcuario: (tipo: TipoAgua = 'dulce') => {
@@ -110,6 +114,7 @@ export function useTankState() {
     },
     borrarAcuario: () => {
       activo.recordatorios.forEach((r) => cancelar(r).catch(() => {}));
+      activo.fotos.forEach((f) => borrarFoto(f.id).catch(() => {}));
       if (acuarios.length <= 1) {
         const a = crearAcuario('Mi acuario');
         setAcuarios([a]); setActivoId(a.id);

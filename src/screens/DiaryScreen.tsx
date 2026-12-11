@@ -6,6 +6,9 @@ import { LineChart } from '../components/LineChart';
 import { Button, Card, Chip, SectionTitle, Segmented, Stepper } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import StripModal from './StripModal';
+import { AlbumCard } from './AlbumCard';
+import { ExportCard } from './ExportCard';
 
 const DIA = 86_400_000;
 const FLECHA = { sube: '↗ subiendo', baja: '↘ bajando', estable: '→ estable' } as const;
@@ -16,6 +19,7 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]['id']>('30d');
   const [sel, setSel] = useState<number | null>(null);
   const [form, setForm] = useState(false);
+  const [tira, setTira] = useState(false);
   const [vals, setVals] = useState<Record<ParamId, number>>(() => inicial(tank));
   const [hace, setHace] = useState(0);
   const info = paramInfo(param);
@@ -116,7 +120,11 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
       <Card>
         <SectionTitle>📝 Nueva medición</SectionTitle>
         {!form ? (
-          <Button label="+ Apuntar medición de hoy" onPress={abrirForm} />
+          <>
+            <Button label="+ Apuntar medición de hoy" onPress={abrirForm} />
+            <View style={{ height: 8 }} />
+            <Button label="🧪 Leer tira reactiva con la cámara" kind="ghost" onPress={() => setTira(true)} />
+          </>
         ) : (
           <View>
             <View style={s.row}>
@@ -149,6 +157,10 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
           ))}
         </Card>
       )}
+
+      <AlbumCard tank={tank} />
+      <ExportCard tank={tank} />
+      <StripModal visible={tira} onClose={() => setTira(false)} tank={tank} />
     </ScrollView>
   );
 }
