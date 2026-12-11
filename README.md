@@ -40,6 +40,20 @@ criadores) **sin consultar las fuentes en directo**, así que **todas están mar
 En peces marinos el GH no aplica (rango 0–30) y la salinidad aún no se modela. Agua dulce y marina no se pueden mezclar.
 Para verificar una ficha: contrastarla con la fuente y poner `verificado: true` y `confianza: 'alta'`.
 
+## Widget de pantalla de inicio (preparado, falta el build nativo)
+Un widget no se puede hacer solo con JavaScript/Expo Go ni con actualizaciones OTA: necesita un build nativo nuevo (EAS)
+con un módulo de widgets (p. ej. `react-native-android-widget` en Android o un target WidgetKit en iOS).
+Los datos ya están listos y probados en `src/logic/widget.ts` (`datosWidget`): próxima tarea (con aviso de vencida)
+y últimos valores de pH, temperatura, nitritos y nitratos. Al añadir el módulo nativo, el widget solo tiene que llamar a
+`datosWidget(acuarioActivo, Date.now())` y dibujar el resultado.
+
+## Tira reactiva, álbum y exportar
+- **Tira reactiva** (Diario → «Leer tira reactiva»): `POST /api/identify` con `categoria: 'tira'` (mismo Gemini/Claude que la identificación).
+  Se valida el JSON (`src/logic/strip.ts`); el usuario revisa y corrige cada valor y elige cuáles guardar. Nada se guarda sin confirmar.
+- **Álbum** (Diario): cada foto se guarda aparte en AsyncStorage (`app-peces:foto:<id>`, calidad baja, máx. ~1,5 MB) y su ficha con fecha en el acuario.
+- **Exportar** (Diario): resumen en texto con el menú de compartir del móvil; en web, informe imprimible («Guardar como PDF»).
+  Un PDF nativo o un enlace público necesitan `expo-print` (build nativo) o la cuenta en la nube, respectivamente.
+
 ## Cuenta en la nube (opcional)
 
 La app funciona sin internet (todo se guarda en el móvil). Para activar la copia en la nube:

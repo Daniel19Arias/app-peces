@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logic';
-import type { Aquarium, Ciclado, Entry, Recordatorio } from '../logic';
+import { anadirHecho, checkTank, crearAcuario, marcarHecho, moverItem, nuevoId, posponer, registrarHecho } from '../logic';
+import type { Aquarium, Ciclado, Entry, Foto, ItemCompra, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
-import { cargar, guardar } from '../storage';
+import { borrarFoto, cargar, guardar } from '../storage';
 import { sincroniza } from '../cloud';
 import type { ResultadoSync } from '../cloud';
 import { AppState } from 'react-native';
@@ -115,6 +115,12 @@ export function useTankState() {
     anadirRegistro: (e: Omit<Entry, 'id'>) => { exito(); edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })); },
     quitarRegistro: (id: string) => edita((a) => ({ registros: a.registros.filter((r) => r.id !== id) })),
     setRegistros: (r: Entry[]) => edita(() => ({ registros: r })),
+    // Álbum (la imagen ya está guardada con `guardarFoto`; aquí solo la ficha)
+    fotos: activo.fotos,
+    anadirFoto: (f: Foto) => { exito(); edita((a) => ({ fotos: [...a.fotos, f] })); },
+    editarFoto: (f: Foto) => edita((a) => ({ fotos: a.fotos.map((x) => (x.id === f.id ? f : x)) })),
+    quitarFotos: (ids: string[]) => { ids.forEach((id) => borrarFoto(id).catch(() => {})); edita((a) => ({ fotos: a.fotos.filter((f) => !ids.includes(f.id)) })); },
+    quitarFoto: (id: string) => { borrarFoto(id).catch(() => {}); edita((a) => ({ fotos: a.fotos.filter((f) => f.id !== id) })); },
     // Recordatorios
     recordatorios: activo.recordatorios,
     anadirRecordatorio: (r: Recordatorio) => edita((a) => ({ recordatorios: [...a.recordatorios, r] })),
@@ -123,13 +129,32 @@ export function useTankState() {
       cancelar(r).catch(() => {});
       edita((a) => ({ recordatorios: a.recordatorios.filter((x) => x.id !== r.id) }));
     },
-    recordatorioHecho: (id: string) => { exito(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, Date.now()) : x)) })); },
+    recordatorioHecho: (id: string) => {
+      exito();
+      edita((a) => {
+        const ahora = Date.now();
+        const r = a.recordatorios.find((x) => x.id === id);
+        return {
+          recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, ahora) : x)),
+          hechos: r ? anadirHecho(a.hechos, registrarHecho(r, ahora)) : a.hechos,
+        };
+      });
+    },
+    // Historial de tareas hechas
+    hechos: activo.hechos,
+    quitarHecho: (id: string) => edita((a) => ({ hechos: a.hechos.filter((h) => h.id !== id) })),
+    // Lista de deseos y de compra
+    compras: activo.compras,
+    anadirCompra: (i: ItemCompra) => edita((a) => ({ compras: [...a.compras, i] })),
+    editarCompra: (i: ItemCompra) => edita((a) => ({ compras: a.compras.map((x) => (x.id === i.id ? i : x)) })),
+    moverCompra: (id: string) => edita((a) => ({ compras: a.compras.map((x) => (x.id === id ? moverItem(x) : x)) })),
+    quitarCompra: (id: string) => edita((a) => ({ compras: a.compras.filter((x) => x.id !== id) })),
     recordatorioPosponer: (id: string) => { toque(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? posponer(x, Date.now()) : x)) })); },
     // Ciclado
     ciclado: activo.ciclado,
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
-    acuarios, activoId, nombre: activo.nombre, cargado, nubeEstado, sincronizar: sync,
+    acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo, nubeEstado, sincronizar: sync,
     renombrar: (n: string) => edita(() => ({ nombre: n })),
     cambiarAcuario: (id: string) => setActivoId(id),
     nuevoAcuario: (tipo: TipoAgua = 'dulce') => {
@@ -139,6 +164,7 @@ export function useTankState() {
     },
     borrarAcuario: () => {
       activo.recordatorios.forEach((r) => cancelar(r).catch(() => {}));
+      activo.fotos.forEach((f) => borrarFoto(f.id).catch(() => {}));
       if (acuarios.length <= 1) {
         const a = crearAcuario('Mi acuario');
         setAcuarios([a]); setActivoId(a.id);

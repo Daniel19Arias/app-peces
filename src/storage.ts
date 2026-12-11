@@ -41,3 +41,34 @@ export async function marcarOnboardingVisto(): Promise<void> {
     /* sin guardado, se volverá a mostrar la próxima vez */
   }
 }
+
+// Las imágenes del álbum se guardan una a una (como data URI) para no engordar el JSON de los acuarios.
+const KEY_FOTO = 'app-peces:foto:';
+/** Máximo de caracteres de un data URI (Android limita el tamaño de cada valor de AsyncStorage). */
+export const MAX_FOTO_CHARS = 1_500_000;
+
+export async function guardarFoto(id: string, dataUri: string): Promise<boolean> {
+  if (dataUri.length > MAX_FOTO_CHARS) return false;
+  try {
+    await AsyncStorage.setItem(KEY_FOTO + id, dataUri);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function cargarFoto(id: string): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(KEY_FOTO + id);
+  } catch {
+    return null;
+  }
+}
+
+export async function borrarFoto(id: string): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(KEY_FOTO + id);
+  } catch {
+    /* nada que borrar */
+  }
+}
