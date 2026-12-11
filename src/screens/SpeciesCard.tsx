@@ -4,6 +4,7 @@ import type { Species } from '../types';
 import type { TankState } from './tankState';
 import { CompatTestModal } from './CompatTestModal';
 import { Button, Card, Chip, Fact, UnverifiedNote } from '../components/ui';
+import { FishPhoto, FotoCredito } from '../components/FishPhoto';
 import { useStyles } from '../theme';
 
 export const TEMPERAMENTO = { pacifico: 'Pacífico', semiagresivo: 'Semiagresivo', agresivo: 'Agresivo' } as const;
@@ -28,7 +29,7 @@ export function SpeciesCard({ sp, added, onAdd, tank }: { sp: Species; added: bo
     <Card>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={`Detalles de ${sp.nombreComun}`}>
         <View style={s.head}>
-          <View style={s.icon}><Text style={{ fontSize: 24 }}>{sp.agua === 'marina' ? '🐠' : '🐟'}</Text></View>
+          <View style={{ marginRight: 12 }}><FishPhoto sp={sp} size={56} radius={14} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.name}>{sp.nombreComun}</Text>
             <Text style={s.sci}>{sp.nombreCientifico}</Text>
@@ -54,6 +55,7 @@ export function SpeciesCard({ sp, added, onAdd, tank }: { sp: Species; added: bo
             {sp.dieta && <Fact label="Dieta" value={DIETA[sp.dieta]} />}
           </View>
           <Text style={s.notes}>{sp.notas}</Text>
+          <FotoCredito id={sp.id} />
           {sp.verificado && sp.fuente ? (
             <Pressable onPress={() => Linking.openURL(sp.fuente!)} accessibilityRole="link">
               <Text style={{ fontSize: 12.5, color: '#2e7d32', fontWeight: '700' }}>✅ Verificado ({sp.fechaVerificacion})</Text>

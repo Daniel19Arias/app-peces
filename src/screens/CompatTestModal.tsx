@@ -4,6 +4,7 @@ import { NOMBRE_CATEGORIA, testAnadirPez } from '../logic';
 import type { Species } from '../types';
 import { FadeIn, Pop } from '../components/Motion';
 import { Button, Card, Chip, useSeverityStyle } from '../components/ui';
+import { FishPhoto } from '../components/FishPhoto';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
 
@@ -38,7 +39,8 @@ export function CompatTestModal({
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={s.safe}>
         <View style={s.top}>
-          <Text style={s.title}>¿Cabe {sp.nombreComun} en «{tank.nombre}»?</Text>
+          <View style={{ marginRight: 10 }}><FishPhoto sp={sp} size={44} radius={12} /></View>
+          <Text style={[s.title, { flex: 1 }]}>¿Cabe {sp.nombreComun} en «{tank.nombre}»?</Text>
           <Button label="Cerrar" kind="ghost" small onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, maxWidth: 720, width: '100%', alignSelf: 'center' }}>

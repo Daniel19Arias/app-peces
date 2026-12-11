@@ -62,3 +62,19 @@ describe('plantas', () => {
     expect(plantFit({ temperatura: 34, ph: 7, gh: 8 }, anubias)).toBe('no-apta');
   });
 });
+
+import { fotoDe, TOTAL_CON_FOTO } from '../data/imagenes';
+describe('fotos de especies', () => {
+  it('casi todas las especies tienen foto con autor, licencia abierta y enlace', () => {
+    expect(TOTAL_CON_FOTO).toBeGreaterThanOrEqual(170);
+    for (const s of SPECIES) {
+      const f = fotoDe(s.id);
+      if (!f) continue;
+      expect(f.url).toMatch(/^https:\/\/upload\.wikimedia\.org|^https:\/\/thumb\.wikimedia\.org/);
+      expect(f.autor.length).toBeGreaterThan(0);
+      expect(f.licencia).toMatch(/CC0|Public domain|CC BY|Attribution|free use/i);
+      expect(f.licencia).not.toMatch(/NC|ND/);
+      expect(f.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org/);
+    }
+  });
+});
