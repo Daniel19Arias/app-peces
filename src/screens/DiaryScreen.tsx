@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PARAMS, PERIODOS, entradasEjemplo, estadoValor, fechaHora, paramInfo, rangoIdeal, resumen, serie } from '../logic';
 import type { Entry, ParamId } from '../logic';
+import { AlertasCard } from '../components/AlertasCard';
 import { LineChart } from '../components/LineChart';
 import { Button, Card, Chip, SectionTitle, Segmented, Stepper } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
@@ -66,6 +67,7 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
 
   return (
     <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
+      <AlertasCard tank={tank} />
       <Card>
         <SectionTitle>📈 Diario de «{tank.nombre}»</SectionTitle>
         <View style={s.row}>

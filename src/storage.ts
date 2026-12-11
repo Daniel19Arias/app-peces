@@ -15,6 +15,9 @@ export async function cargar(): Promise<Saved | null> {
 export async function guardar(s: Saved): Promise<void> {
   try {
     await AsyncStorage.setItem(KEY, serializar(s));
+    // Marca que hay cambios pendientes de subir a la nube (ver cloud.ts).
+    const m = JSON.parse((await AsyncStorage.getItem('app-peces:sync:v1')) || '{}');
+    await AsyncStorage.setItem('app-peces:sync:v1', JSON.stringify({ sincronizado: Number(m.sincronizado) || 0, modificado: Date.now() }));
   } catch {
     /* si falla el guardado, la app sigue funcionando en memoria */
   }
