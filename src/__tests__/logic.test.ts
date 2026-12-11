@@ -23,7 +23,7 @@ describe('checkWaterForSpecies', () => {
     expect(r.map((i) => i.severity)).toEqual(['incompatible', 'incompatible']);
   });
   it('los límites son inclusivos', () => {
-    expect(checkWaterForSpecies({ temperatura: 26, ph: 7.0, gh: 10 }, neon)).toEqual([]);
+    expect(checkWaterForSpecies({ temperatura: 25, ph: 7.5, gh: 12 }, neon)).toEqual([]);
   });
 });
 
@@ -48,8 +48,9 @@ describe('checkPair', () => {
     expect(r.severity).toBe('incompatible');
     expect(r.issues.some((i) => i.code === 'rango-temperatura-sin-solape')).toBe(true);
   });
-  it('agua blanda vs dura: neón y molly incompatibles', () => {
-    expect(checkPair(sp('neon'), sp('molly')).severity).toBe('incompatible');
+  it('agua blanda vs dura: neón y molly no son compatibles', () => {
+    // Con los rangos verificados del neón (GH 1–12, pH hasta 7,5) solo rozan el molly: aviso.
+    expect(checkPair(sp('neon'), sp('molly')).severity).not.toBe('compatible');
   });
   it('es simétrica', () => {
     const a = checkPair(sp('escalar'), sp('guppy'));

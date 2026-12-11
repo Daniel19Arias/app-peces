@@ -1,6 +1,7 @@
 import type { Species } from '../types';
 import { decode } from './compact';
 import { SPECIES_EXTRA } from './speciesExtra';
+import { aplicarVerificacion } from './verificacion';
 
 /**
  * Especies de acuario (55 iniciales de agua dulce + ampliación en speciesExtra.ts).
@@ -396,7 +397,7 @@ const NIVEL_DIETA: Record<string, string> = {
 export const SPECIES: readonly Species[] = [
   ...BASE_SPECIES.map((s) => ({ agua: 'dulce' as const, ...(NIVEL_DIETA[s.id] ? decode(NIVEL_DIETA[s.id]) : {}), ...s })),
   ...SPECIES_EXTRA,
-];
+].map(aplicarVerificacion);
 
 export const getSpecies = (id: string): Species | undefined =>
   SPECIES.find((s) => s.id === id);
