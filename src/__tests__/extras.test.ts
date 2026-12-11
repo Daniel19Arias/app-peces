@@ -1,4 +1,4 @@
-import { agrupaPorMes, construyePromptTira, crearAcuario, crearFoto, datosWidget, informeHtml, leerGuardado, limpiaFotos, resumenTexto, serializar, validaTira, valoresAGuardar, crearRecordatorio } from '../logic';
+import { agrupaPorMes, construyePromptTira, crearAcuario, crearFoto, datosWidget, editaFoto, filtraFotos, FILTRO_INICIAL, parejaComparar, informeHtml, leerGuardado, limpiaFotos, resumenTexto, serializar, validaTira, valoresAGuardar, crearRecordatorio } from '../logic';
 
 const ahora = new Date(2026, 11, 11, 12).getTime();
 
@@ -73,5 +73,38 @@ describe('exportar', () => {
     const a = crearAcuario('Sala');
     a.registros = [{ id: '1', fecha: ahora, valores: { ph: 7.2 } }];
     expect(resumenTexto(a, ahora)).toContain('pH 7.2');
+  });
+});
+
+describe('álbum: filtros, edición y comparar', () => {
+  const ahora = new Date(2026, 11, 10).getTime();
+  const dia = 86_400_000;
+  const a = { ...crearFoto(ahora - 100 * dia, 'filtro nuevo'), titulo: 'Tras limpieza' };
+  const b = crearFoto(ahora - 10 * dia, 'brotes');
+  const c = crearFoto(ahora - 1 * dia);
+  const todas = [a, b, c];
+  it('ordena y filtra por rango', () => {
+    expect(filtraFotos(todas, FILTRO_INICIAL, ahora).map((f) => f.id)).toEqual([c.id, b.id, a.id]);
+    expect(filtraFotos(todas, { ...FILTRO_INICIAL, orden: 'antiguas' }, ahora)[0].id).toBe(a.id);
+    expect(filtraFotos(todas, { ...FILTRO_INICIAL, rango: '30d' }, ahora)).toHaveLength(2);
+    expect(filtraFotos(todas, { ...FILTRO_INICIAL, rango: 'anio' }, ahora)).toHaveLength(3);
+  });
+  it('busca en título y nota sin modificar la lista', () => {
+    expect(filtraFotos(todas, { ...FILTRO_INICIAL, texto: 'LIMPIEZA' }, ahora)).toEqual([a]);
+    expect(filtraFotos(todas, { ...FILTRO_INICIAL, texto: 'brot' }, ahora)).toEqual([b]);
+    expect(todas.map((f) => f.id)).toEqual([a.id, b.id, c.id]);
+  });
+  it('edita título y nota con límites, y los limpia al leer', () => {
+    const e = editaFoto(c, '  Nuevo  ', 'x'.repeat(500));
+    expect(e.titulo).toBe('Nuevo');
+    expect(e.nota).toHaveLength(140);
+    expect(editaFoto(e, '', '').titulo).toBeUndefined();
+    expect(limpiaFotos([e])[0].titulo).toBe('Nuevo');
+  });
+  it('compara dos fotos sin importar el orden', () => {
+    const p = parejaComparar(c, a);
+    expect(p.antes.id).toBe(a.id);
+    expect(p.despues.id).toBe(c.id);
+    expect(p.dias).toBe(99);
   });
 });
