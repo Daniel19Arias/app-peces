@@ -2,6 +2,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import type { ReactNode } from 'react';
 import type { Severity } from '../types';
 import { useStyles, useTheme } from '../theme';
+import { FadeIn, Squish } from './Motion';
 
 export function useSeverityStyle() {
   const t = useTheme();
@@ -17,7 +18,7 @@ export function Card({ children, tone }: { children: ReactNode; tone?: 'plain' |
     },
     accent: { borderLeftWidth: 5, borderLeftColor: t.primary },
   }));
-  return <View style={[s.card, tone === 'accent' && s.accent]}>{children}</View>;
+  return <FadeIn><View style={[s.card, tone === 'accent' && s.accent]}>{children}</View></FadeIn>;
 }
 
 export function Button({ label, onPress, kind = 'primary', small }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost'; small?: boolean }) {
@@ -28,9 +29,9 @@ export function Button({ label, onPress, kind = 'primary', small }: { label: str
     textGhost: { color: t.primary },
   }));
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.btn, kind === 'ghost' && s.ghost, pressed && { opacity: 0.7 }]}>
+    <Squish accessibilityRole="button" onPress={onPress} style={[s.btn, kind === 'ghost' && s.ghost]}>
       <Text style={[s.text, kind === 'ghost' && s.textGhost]}>{label}</Text>
-    </Pressable>
+    </Squish>
   );
 }
 

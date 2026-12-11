@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from 'react-native';
 import { PLANTS, getSpecies, plantFit } from '..';
 import type { TankFish } from '../types';
+import { FadeIn } from '../components/Motion';
 import { Button, Card, Chip, SectionTitle, Segmented, Stepper, useSeverityStyle } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
@@ -74,6 +75,7 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
         </View>
       </Card>
 
+      <FadeIn key={tank.informe.severity + vacio}>
       <View style={[s.banner, { backgroundColor: sev.bg }]}>
         <Text style={[s.bannerTitle, { color: sev.fg }]}>
           {sev.icon} {vacio ? 'Añade peces para comprobar el acuario' : tank.informe.severity === 'compatible' ? 'Todo compatible' : tank.informe.severity === 'aviso' ? 'Hay avisos' : 'Hay incompatibilidades'}
@@ -87,6 +89,7 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
           );
         })}
       </View>
+      </FadeIn>
 
       {vacio ? (
         <Card>
