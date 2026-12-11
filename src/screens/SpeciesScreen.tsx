@@ -6,6 +6,8 @@ import { Chip, SearchBar, Segmented } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
 import { SpeciesCard } from './SpeciesCard';
+import IdentifyModal from './IdentifyModal';
+import { Button } from '../components/ui';
 
 type FiltroAgua = 'dulce' | 'marina' | 'todas';
 
@@ -15,6 +17,7 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
   const [q, setQ] = useState('');
   const [agua, setAgua] = useState<FiltroAgua>(tank.tipo);
   const [temp, setTemp] = useState<Temperament | 'todos'>('todos');
+  const [foto, setFoto] = useState(false);
   const s = useStyles((t) => ({
     head: { paddingBottom: 4 },
     count: { color: t.muted, fontSize: 13, marginBottom: 8, marginTop: 2 },
@@ -35,6 +38,8 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
   const usados = new Set(tank.peces.map((p) => p.speciesId));
 
   return (
+    <>
+    <IdentifyModal visible={foto} onClose={() => setFoto(false)} tank={tank} />
     <FlatList
       data={lista}
       keyExtractor={(x) => x.id}
@@ -43,6 +48,7 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
       initialNumToRender={12}
       ListHeaderComponent={
         <View style={s.head}>
+          <View style={{ marginBottom: 10 }}><Button label="📷 Identificar un pez por foto" onPress={() => setFoto(true)} /></View>
           <SearchBar value={q} onChangeText={setQ} placeholder={`Buscar entre ${SPECIES.length} especies…`} />
           <Segmented<FiltroAgua>
             value={agua}
@@ -60,5 +66,6 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
       renderItem={({ item }) => <SpeciesCard sp={item} added={usados.has(item.id)} onAdd={() => tank.anadir(item)} />}
       ListEmptyComponent={<Text style={s.empty}>Sin resultados. Prueba con otro nombre.</Text>}
     />
+    </>
   );
 }
