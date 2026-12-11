@@ -3,6 +3,7 @@ import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logi
 import type { Aquarium, Ciclado, Entry, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
 import { cargar, guardar } from '../storage';
+import { exito, toque } from '../haptics';
 import type { Species, Tank, TankFish, TipoAgua } from '../types';
 
 type Upd<T> = T | ((prev: T) => T);
@@ -82,7 +83,7 @@ export function useTankState() {
     alternarPlanta: (id: string) => edita((a) => ({ plantas: a.plantas.includes(id) ? a.plantas.filter((x) => x !== id) : [...a.plantas, id] })),
     // Diario
     registros: activo.registros,
-    anadirRegistro: (e: Omit<Entry, 'id'>) => edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })),
+    anadirRegistro: (e: Omit<Entry, 'id'>) => { exito(); edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })); },
     quitarRegistro: (id: string) => edita((a) => ({ registros: a.registros.filter((r) => r.id !== id) })),
     setRegistros: (r: Entry[]) => edita(() => ({ registros: r })),
     // Recordatorios
@@ -93,8 +94,8 @@ export function useTankState() {
       cancelar(r).catch(() => {});
       edita((a) => ({ recordatorios: a.recordatorios.filter((x) => x.id !== r.id) }));
     },
-    recordatorioHecho: (id: string) => edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, Date.now()) : x)) })),
-    recordatorioPosponer: (id: string) => edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? posponer(x, Date.now()) : x)) })),
+    recordatorioHecho: (id: string) => { exito(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, Date.now()) : x)) })); },
+    recordatorioPosponer: (id: string) => { toque(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? posponer(x, Date.now()) : x)) })); },
     // Ciclado
     ciclado: activo.ciclado,
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
