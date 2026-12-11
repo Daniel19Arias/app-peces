@@ -2,7 +2,7 @@ name: EAS Update
 
 on:
   push:
-    branches: [feat/diseno-y-datos, main]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
