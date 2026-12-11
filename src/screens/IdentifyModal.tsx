@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Modal, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { SPECIES } from '..';
 import { FishPhoto } from '../components/FishPhoto';
 import { DEMO, enlazaTodas, limpiaCandidatas, type Resultado } from '../logic/identify';
 import { Button, Card, Chip } from '../components/ui';
+import { ImageViewer, type FotoVisor } from '../components/ImageViewer';
 import { ConfianzaAviso, etiquetaConfianza } from '../components/ConfianzaAviso';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
@@ -14,6 +15,7 @@ const URL_IDENTIFICAR = process.env.EXPO_PUBLIC_IDENTIFY_URL || 'https://app-pec
 
 type Estado =
   | { fase: 'inicio' }
+  | { fase: 'vista'; uri: string; base64: string; tipo: string }
   | { fase: 'analizando'; uri: string }
   | { fase: 'resultado'; uri?: string; demo: boolean; items: Resultado[] }
   | { fase: 'error'; uri?: string; mensaje: string; sinServicio?: boolean };
@@ -21,6 +23,7 @@ type Estado =
 export default function IdentifyModal({ visible, onClose, tank }: { visible: boolean; onClose: () => void; tank: TankState }) {
   const [st, setSt] = useState<Estado>({ fase: 'inicio' });
   const [elegida, setElegida] = useState<number | null>(null);
+  const [visor, setVisor] = useState<FotoVisor | null>(null);
   const s = useStyles((t) => ({
     safe: { flex: 1, backgroundColor: t.bg },
     top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
@@ -40,17 +43,23 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
   const cierra = () => { setSt({ fase: 'inicio' }); setElegida(null); onClose(); };
   const muestraDemo = (uri?: string) => { setElegida(null); setSt({ fase: 'resultado', uri, demo: true, items: enlazaTodas(DEMO, SPECIES) }); };
 
-  async function analiza(r: ImagePicker.ImagePickerResult) {
+  // Tras hacer o elegir la foto, se muestra para que el usuario la revise antes de enviarla.
+  function revisa(r: ImagePicker.ImagePickerResult) {
     if (r.canceled || !r.assets[0]) return;
     const a = r.assets[0];
     if (!a.base64) return setSt({ fase: 'error', uri: a.uri, mensaje: 'No se pudo leer la foto. Prueba con otra.' });
+    setElegida(null);
+    setSt({ fase: 'vista', uri: a.uri, base64: a.base64, tipo: a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg' });
+  }
+
+  async function analiza(a: { uri: string; base64: string; tipo: string }) {
     setElegida(null);
     setSt({ fase: 'analizando', uri: a.uri });
     try {
       const res = await fetch(URL_IDENTIFICAR, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ imagen: a.base64, tipo: a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg' }),
+        body: JSON.stringify({ imagen: a.base64, tipo: a.tipo }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setSt({ fase: 'error', uri: a.uri, mensaje: data.mensaje || 'No se pudo identificar el pez.', sinServicio: res.status === 503 || res.status === 404 });
@@ -64,9 +73,9 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
   async function camara() {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) return setSt({ fase: 'error', mensaje: 'Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.' });
-    analiza(await ImagePicker.launchCameraAsync({ ...opts, allowsEditing: true, aspect: [4, 3] }));
+    revisa(await ImagePicker.launchCameraAsync({ ...opts, allowsEditing: true, aspect: [4, 3] }));
   }
-  const galeria = async () => analiza(await ImagePicker.launchImageLibraryAsync(opts));
+  const galeria = async () => revisa(await ImagePicker.launchImageLibraryAsync(opts));
 
   const uri = st.fase === 'inicio' ? undefined : st.uri;
   const elegido = st.fase === 'resultado' && elegida !== null ? st.items[elegida] : null;
@@ -79,7 +88,21 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
           <Button label="Cerrar" kind="ghost" small onPress={cierra} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
-          {uri ? <Image source={{ uri }} style={s.foto} resizeMode="cover" /> : null}
+          {uri ? (
+            <Pressable onPress={() => setVisor({ url: uri, titulo: 'Tu foto' })} accessibilityLabel="Abrir la foto a pantalla completa">
+              <Image source={{ uri }} style={s.foto} resizeMode="cover" />
+              <Text style={[s.muted, { marginTop: -6, marginBottom: 10, textAlign: 'center' }]}>🔍 Toca la foto para verla en grande</Text>
+            </Pressable>
+          ) : null}
+
+          {st.fase === 'vista' && (
+            <>
+              <Text style={s.txt}>Revisa la foto: ¿se ve bien el pez? Si no, elige otra antes de analizarla.</Text>
+              <Button label="🔎 Analizar esta foto" onPress={() => analiza(st)} />
+              <View style={{ height: 10 }} />
+              <Button label="Elegir otra foto" kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
+            </>
+          )}
 
           {st.fase === 'inicio' && (
             <>
@@ -166,6 +189,7 @@ export default function IdentifyModal({ visible, onClose, tank }: { visible: boo
           )}
         </ScrollView>
       </SafeAreaView>
+      <ImageViewer foto={visor} onClose={() => setVisor(null)} />
     </Modal>
   );
 }
