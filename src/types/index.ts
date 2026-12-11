@@ -5,6 +5,11 @@ export type Temperament = 'pacifico' | 'semiagresivo' | 'agresivo';
 
 export type Confidence = 'alta' | 'media';
 
+export type TipoAgua = 'dulce' | 'marina';
+/** Zona del acuario donde suele nadar el pez. */
+export type Nivel = 'superficie' | 'medio' | 'fondo' | 'todos';
+export type Dieta = 'omnivoro' | 'herbivoro' | 'carnivoro' | 'insectivoro';
+
 export interface Species {
   id: string;
   nombreComun: string;
@@ -32,6 +37,13 @@ export interface Species {
   solitario?: boolean;
   /** Territorial: puede pelear con congéneres si no hay espacio/escondites. */
   territorial?: boolean;
+  /** Agua dulce (por defecto) o marina. En marinas el GH no aplica (rango amplio). */
+  agua?: TipoAgua;
+  /** Zona del acuario en la que suele nadar. */
+  nivel?: Nivel;
+  dieta?: Dieta;
+  /** `true` solo si alguien ha contrastado la ficha con una fuente fiable. Por defecto: sin verificar. */
+  verificado?: boolean;
   /** Notas de compatibilidad y cuidado (español). */
   notas: string;
   /** 'media' = algunos valores varían según la fuente; revisar. */
@@ -63,4 +75,30 @@ export interface Tank {
   litros: number;
   agua: WaterParams;
   peces: TankFish[];
+}
+
+export type Luz = 'baja' | 'media' | 'alta';
+export type Crecimiento = 'lento' | 'medio' | 'rapido';
+export type Posicion = 'primer plano' | 'medio' | 'fondo' | 'flotante' | 'epifita';
+export type Dificultad = 'facil' | 'media' | 'dificil';
+
+export interface Plant {
+  id: string;
+  nombreComun: string;
+  nombreCientifico: string;
+  temperatura: Range;
+  ph: Range;
+  gh: Range;
+  luz: Luz;
+  crecimiento: Crecimiento;
+  posicion: Posicion;
+  dificultad: Dificultad;
+  /** Altura adulta aproximada en cm. */
+  alturaCm: number;
+  /** Necesita CO₂ añadido para prosperar. */
+  co2: boolean;
+  notas: string;
+  confianza: Confidence;
+  revisar?: string;
+  verificado?: boolean;
 }

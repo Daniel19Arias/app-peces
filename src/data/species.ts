@@ -1,7 +1,9 @@
 import type { Species } from '../types';
+import { decode } from './compact';
+import { SPECIES_EXTRA } from './speciesExtra';
 
 /**
- * Tabla inicial de especies de agua dulce de acuario.
+ * Especies de acuario (55 iniciales de agua dulce + ampliación en speciesExtra.ts).
  *
  * IMPORTANTE: valores recopilados de rangos habituales en la literatura
  * acuarística (p. ej. Seriously Fish, FishBase, guías de criadores) y
@@ -10,7 +12,7 @@ import type { Species } from '../types';
  * Las entradas con `confianza: 'media'` indican el valor más dudoso en `revisar`.
  * La dureza (gh) está en °dGH (1 °dGH ≈ 17,9 ppm).
  */
-export const SPECIES: readonly Species[] = [
+const BASE_SPECIES: readonly Species[] = [
   // ───────── Carácidos ─────────
   {
     id: 'neon', nombreComun: 'Tetra neón', nombreCientifico: 'Paracheirodon innesi',
@@ -375,6 +377,26 @@ export const SPECIES: readonly Species[] = [
     revisar: 'Talla muy variable (variedades "fancy" son más pequeñas y toleran peor el frío).',
   },
 ] as const;
+
+/** Zona (s/m/f/t) y dieta (o/h/c/i) de las 55 especies iniciales. */
+const NIVEL_DIETA: Record<string, string> = {
+  neon: 'mo', cardenal: 'mo', 'neon-verde': 'mo', 'tetra-negro': 'mo', limon: 'mo', serpae: 'mo',
+  rummynose: 'mo', diamante: 'mo', congo: 'mo', emperador: 'mo', ember: 'mo', pristella: 'mo',
+  hacha: 'si', 'rasbora-arlequin': 'mo', 'rasbora-galaxia': 'mo', 'danio-cebra': 'so', 'danio-perlado': 'so',
+  'barbo-tigre': 'mo', 'barbo-cereza': 'mo', 'barbo-rosado': 'mo', 'barbo-rubi': 'mo',
+  guppy: 'so', platy: 'mo', molly: 'mo', espada: 'mo', endler: 'so', betta: 'sc',
+  'gurami-enano': 'so', 'gurami-miel': 'so', 'gurami-perla': 'so', 'gurami-azul': 'so',
+  'cory-bronce': 'fo', 'cory-panda': 'fo', 'cory-pigmeo': 'fo', 'cory-moteada': 'fo',
+  ancistrus: 'fh', otocinclus: 'fh', kuhli: 'fo', 'botia-payaso': 'fo', 'pez-cristal': 'mo', synodontis: 'fo',
+  escalar: 'mo', disco: 'mo', ramirezi: 'fo', apisto: 'fo', kribensis: 'fo', severum: 'mo', oscar: 'mc',
+  convicto: 'fo', 'jack-dempsey': 'mc', 'yellow-lab': 'fo', 'arcoiris-boeseman': 'mo', 'globo-enano': 'mc',
+  'killi-australe': 'si', dorado: 'to',
+};
+
+export const SPECIES: readonly Species[] = [
+  ...BASE_SPECIES.map((s) => ({ agua: 'dulce' as const, ...(NIVEL_DIETA[s.id] ? decode(NIVEL_DIETA[s.id]) : {}), ...s })),
+  ...SPECIES_EXTRA,
+];
 
 export const getSpecies = (id: string): Species | undefined =>
   SPECIES.find((s) => s.id === id);

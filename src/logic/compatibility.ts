@@ -32,6 +32,18 @@ export function checkPair(a: Species, b: Species): PairResult {
   const issues: Issue[] = [];
   const par = `${a.nombreComun} y ${b.nombreComun}`;
 
+  // 0. Agua dulce y marina no se pueden mezclar
+  if ((a.agua ?? 'dulce') !== (b.agua ?? 'dulce')) {
+    return {
+      severity: 'incompatible',
+      issues: [{
+        severity: 'incompatible',
+        code: 'agua-mixta',
+        message: `${par}: uno es de agua dulce y el otro marino; no pueden vivir en el mismo acuario.`,
+      }],
+    };
+  }
+
   // 1. Parámetros del agua
   const rangos = [
     { clave: 'temperatura', nombre: 'temperatura', min: SOLAPE_MIN_TEMP, unidad: '°C' },

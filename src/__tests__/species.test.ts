@@ -1,8 +1,10 @@
 import { SPECIES, getSpecies } from '../data/species';
+import { PLANTS } from '../data/plants';
+import { plantFit } from '../logic';
 
 describe('tabla de especies', () => {
-  it('tiene al menos 50 especies con ids únicos', () => {
-    expect(SPECIES.length).toBeGreaterThanOrEqual(50);
+  it('tiene al menos 150 especies con ids únicos', () => {
+    expect(SPECIES.length).toBeGreaterThanOrEqual(150);
     expect(new Set(SPECIES.map((s) => s.id)).size).toBe(SPECIES.length);
   });
 
@@ -21,5 +23,38 @@ describe('tabla de especies', () => {
   it('getSpecies encuentra por id', () => {
     expect(getSpecies('neon')?.nombreCientifico).toBe('Paracheirodon innesi');
     expect(getSpecies('no-existe')).toBeUndefined();
+  });
+});
+
+describe('ampliación de datos', () => {
+  it('hay especies marinas y de agua dulce', () => {
+    expect(SPECIES.filter((s) => s.agua === 'marina').length).toBeGreaterThanOrEqual(40);
+    expect(SPECIES.filter((s) => s.agua === 'dulce').length).toBeGreaterThanOrEqual(100);
+  });
+  it('todas tienen zona del acuario y dieta', () => {
+    for (const s of SPECIES) {
+      expect(s.nivel).toBeTruthy();
+      expect(s.dieta).toBeTruthy();
+    }
+  });
+  it('ninguna ficha se marca como verificada sin revisión real', () => {
+    expect(SPECIES.every((s) => !s.verificado)).toBe(true);
+  });
+});
+
+describe('plantas', () => {
+  it('tiene al menos 30 plantas con ids únicos y datos coherentes', () => {
+    expect(PLANTS.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(PLANTS.map((p) => p.id)).size).toBe(PLANTS.length);
+    for (const p of PLANTS) {
+      for (const r of [p.temperatura, p.ph, p.gh]) expect(r[0]).toBeLessThan(r[1]);
+      if (p.confianza === 'media') expect(p.revisar).toBeTruthy();
+    }
+  });
+  it('plantFit distingue ideal / aceptable / no apta', () => {
+    const anubias = PLANTS.find((p) => p.id === 'anubias')!;
+    expect(plantFit({ temperatura: 25, ph: 7, gh: 8 }, anubias)).toBe('ideal');
+    expect(plantFit({ temperatura: 30, ph: 7, gh: 8 }, anubias)).toBe('aceptable');
+    expect(plantFit({ temperatura: 34, ph: 7, gh: 8 }, anubias)).toBe('no-apta');
   });
 });
