@@ -11,6 +11,8 @@ import CareScreen from './src/screens/CareScreen';
 import TankScreen from './src/screens/TankScreen';
 import { useTankState } from './src/screens/tankState';
 import { Splash } from './src/components/Splash';
+import { Onboarding } from './src/components/Onboarding';
+import { marcarOnboardingVisto, onboardingVisto } from './src/storage';
 import { autoActualizar, cargarUpdates } from './src/updates';
 import { toque } from './src/haptics';
 
@@ -26,6 +28,9 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) {
   const [tab, setTab] = useState<Tab>('acuario');
   const tank = useTankState();
+  const [bienvenida, setBienvenida] = useState(false);
+  useEffect(() => { onboardingVisto().then((v) => { if (!v) setBienvenida(true); }); }, []);
+  const cerrarBienvenida = useCallback(() => { setBienvenida(false); marcarOnboardingVisto(); }, []);
   const s = useStyles((t) => ({
     safe: { flex: 1, backgroundColor: t.header },
     body: { flex: 1, backgroundColor: t.bg },
@@ -73,6 +78,7 @@ function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) 
           </View>
         ))}
       </View>
+      {bienvenida && <Onboarding tipo={tank.tipo} setTipo={tank.setTipo} onDone={cerrarBienvenida} />}
     </SafeAreaView>
   );
 }
