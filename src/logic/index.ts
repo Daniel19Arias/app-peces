@@ -15,3 +15,7 @@ export * from './strip';
 export * from './album';
 export * from './widget';
 export * from './exportar';
+export * from './calendar';
+export * from './equipment';
+export * from './shopping';
+export * from './achievements';
