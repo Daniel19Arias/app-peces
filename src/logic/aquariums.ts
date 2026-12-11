@@ -13,6 +13,7 @@ import { limpiaHechos } from './calendar';
 import type { Hecho } from './calendar';
 import { limpiaCompras } from './shopping';
 import type { ItemCompra } from './shopping';
+import { txAhora } from '../i18n/strings';
 
 /** Un acuario guardado con todo lo suyo. */
 export interface Aquarium {
@@ -59,7 +60,7 @@ const PARAM_IDS: ParamId[] = ['temperatura', 'ph', 'gh', 'amoniaco', 'nitritos',
 function limpiaAcuario(x: any): Aquarium | null {
   if (!x || typeof x !== 'object' || typeof x.id !== 'string') return null;
   const tipo: TipoAgua = x.tipo === 'marina' ? 'marina' : 'dulce';
-  const base = crearAcuario(typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre : 'Mi acuario', tipo);
+  const base = crearAcuario(typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre : txAhora('Mi acuario'), tipo);
   return {
     ...base,
     id: x.id,

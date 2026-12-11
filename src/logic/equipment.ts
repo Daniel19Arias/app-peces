@@ -1,5 +1,6 @@
 import type { TipoAgua } from '../types';
 import { dosis } from './calculator';
+import { localeActual, txAhora } from '../i18n/strings';
 
 /** Potencias comerciales habituales de calentadores (W). */
 export const POTENCIAS_CALENTADOR = [25, 50, 75, 100, 150, 200, 300, 500] as const;
@@ -21,14 +22,14 @@ export interface InfoCalentador {
 export function calentador(litros: number, tempHabitacion: number, tempObjetivo: number): InfoCalentador {
   if (![litros, tempHabitacion, tempObjetivo].every(Number.isFinite) || litros <= 0) return { necesarioW: 0, comercialW: 0, unidades: 1, texto: '—' };
   const dt = tempObjetivo - tempHabitacion;
-  if (dt <= 0) return { necesarioW: 0, comercialW: 0, unidades: 1, texto: 'Con esa temperatura de habitación no necesitas calentador.' };
+  if (dt <= 0) return { necesarioW: 0, comercialW: 0, unidades: 1, texto: txAhora('Con esa temperatura de habitación no necesitas calentador.') };
   const necesarioW = Math.round(litros * dt * 0.125 * 10) / 10;
   const dos = necesarioW > 300;
   const reparto = dos ? necesarioW / 2 : necesarioW;
   const comercialW = POTENCIAS_CALENTADOR.find((p) => p >= reparto) ?? POTENCIAS_CALENTADOR[POTENCIAS_CALENTADOR.length - 1];
   const texto = dos
-    ? `Dos calentadores de ${comercialW} W (mejor repartidos que uno solo muy potente).`
-    : `Un calentador de ${comercialW} W.`;
+    ? txAhora('Dos calentadores de {comercialW} W (mejor repartidos que uno solo muy potente).', { comercialW })
+    : txAhora('Un calentador de {comercialW} W.', { comercialW });
   return { necesarioW, comercialW, unidades: dos ? 2 : 1, texto };
 }
 
@@ -51,7 +52,7 @@ export function dosisAbono(litros: number, mlEtiqueta: number, litrosEtiqueta: n
   const v = Number.isFinite(vecesSemana) ? Math.min(14, Math.max(1, Math.round(vecesSemana))) : 1;
   if (d.ml <= 0) return { mlPorDosis: 0, mlSemana: 0, texto: '—' };
   const mlSemana = Math.round(d.ml * v * 100) / 100;
-  return { mlPorDosis: d.ml, mlSemana, texto: `${d.texto} cada vez · ${mlSemana.toLocaleString('es-ES', { maximumFractionDigits: 2 })} ml a la semana` };
+  return { mlPorDosis: d.ml, mlSemana, texto: txAhora('{texto} cada vez · {ml} ml a la semana', { texto: d.texto, ml: mlSemana.toLocaleString(localeActual(), { maximumFractionDigits: 2 }) }) };
 }
 
 /** CO₂ disuelto (mg/L) a partir de la dureza de carbonatos (°dKH) y el pH: 3 × KH × 10^(7 − pH). */
@@ -68,8 +69,8 @@ export function phParaCo2(kh: number, ppm: number): number {
 
 export type EstadoCo2 = 'bajo' | 'ideal' | 'alto' | 'peligroso';
 export function estadoCo2(ppm: number): { estado: EstadoCo2; texto: string } {
-  if (ppm < 15) return { estado: 'bajo', texto: 'Bajo: las plantas exigentes casi no lo notan.' };
-  if (ppm <= 30) return { estado: 'ideal', texto: 'Ideal para un acuario plantado (15-30 mg/L).' };
-  if (ppm <= 40) return { estado: 'alto', texto: 'Alto: baja un poco el caudal de CO₂ y vigila a los peces.' };
-  return { estado: 'peligroso', texto: 'Peligroso para los peces: reduce el CO₂ y airea la superficie.' };
+  if (ppm < 15) return { estado: 'bajo', texto: txAhora('Bajo: las plantas exigentes casi no lo notan.') };
+  if (ppm <= 30) return { estado: 'ideal', texto: txAhora('Ideal para un acuario plantado (15-30 mg/L).') };
+  if (ppm <= 40) return { estado: 'alto', texto: txAhora('Alto: baja un poco el caudal de CO₂ y vigila a los peces.') };
+  return { estado: 'peligroso', texto: txAhora('Peligroso para los peces: reduce el CO₂ y airea la superficie.') };
 }

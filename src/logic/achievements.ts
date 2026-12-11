@@ -3,6 +3,7 @@ import { PARAMS, estadoValor, rangoIdeal } from './diary';
 import type { Hecho } from './calendar';
 import { DIA } from './reminders';
 import type { TipoAgua } from '../types';
+import { txAhora } from '../i18n/strings';
 
 /** Si pasan más de estos días sin medir, la racha se corta. */
 export const HUECO_MAX_DIAS = 14;
@@ -95,15 +96,15 @@ export function calcularLogros(d: DatosLogros, ahora: number): ResumenLogros {
   return {
     estable, agua,
     logros: [
-      logro('estable-7', '🌊', 'Una semana tranquila', '7 días con los parámetros estables', estable.mejor, 7),
-      logro('estable-30', '🏅', 'Mes estable', '30 días con los parámetros estables', estable.mejor, 30),
-      logro('estable-90', '🏆', 'Acuario de roca', '90 días con los parámetros estables', estable.mejor, 90),
-      logro('agua-4', '💧', 'Cambios al día', '4 semanas seguidas con cambio de agua', agua.mejor, 4),
-      logro('agua-12', '🛁', 'Constancia total', '12 semanas seguidas con cambio de agua', agua.mejor, 12),
-      logro('tareas-10', '✅', 'Manos a la obra', '10 tareas marcadas como hechas', tareas, 10),
-      logro('tareas-50', '🧰', 'Cuidador experto', '50 tareas marcadas como hechas', tareas, 50),
-      logro('diario-10', '📝', 'Buen apunte', '10 mediciones en el diario', med, 10),
-      logro('diario-50', '📚', 'Científico del acuario', '50 mediciones en el diario', med, 50),
+      logro('estable-7', '🌊', txAhora('Una semana tranquila'), txAhora('7 días con los parámetros estables'), estable.mejor, 7),
+      logro('estable-30', '🏅', txAhora('Mes estable'), txAhora('30 días con los parámetros estables'), estable.mejor, 30),
+      logro('estable-90', '🏆', txAhora('Acuario de roca'), txAhora('90 días con los parámetros estables'), estable.mejor, 90),
+      logro('agua-4', '💧', txAhora('Cambios al día'), txAhora('4 semanas seguidas con cambio de agua'), agua.mejor, 4),
+      logro('agua-12', '🛁', txAhora('Constancia total'), txAhora('12 semanas seguidas con cambio de agua'), agua.mejor, 12),
+      logro('tareas-10', '✅', txAhora('Manos a la obra'), txAhora('10 tareas marcadas como hechas'), tareas, 10),
+      logro('tareas-50', '🧰', txAhora('Cuidador experto'), txAhora('50 tareas marcadas como hechas'), tareas, 50),
+      logro('diario-10', '📝', txAhora('Buen apunte'), txAhora('10 mediciones en el diario'), med, 10),
+      logro('diario-50', '📚', txAhora('Científico del acuario'), txAhora('50 mediciones en el diario'), med, 50),
     ],
   };
 }

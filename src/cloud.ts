@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fusiona, esVacio, leerGuardado } from './logic';
 import type { Copia, Saved, SesionNube } from './logic';
 import { setSesionNube } from './sesionNube';
+import { txAhora } from './i18n/strings';
 
 const URL_BASE = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
 const CLAVE = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -37,7 +38,7 @@ async function http(path: string, init: RequestInit & { token?: string } = {}) {
       ...rest,
       headers: { apikey: CLAVE, 'content-type': 'application/json', authorization: `Bearer ${token || CLAVE}`, ...(rest.headers || {}) },
     });
-  } catch { throw new SinRed('sin conexión'); }
+  } catch { throw new SinRed(txAhora('sin conexión')); }
 }
 
 function aSesion(j: any): Sesion {
@@ -46,23 +47,23 @@ function aSesion(j: any): Sesion {
 
 function mensaje(j: any): string {
   const m = String(j?.msg || j?.error_description || j?.message || '');
-  if (/invalid login/i.test(m)) return 'Correo o contraseña incorrectos.';
-  if (/already registered/i.test(m)) return 'Ese correo ya tiene cuenta. Pulsa «Entrar».';
-  if (/password/i.test(m)) return 'La contraseña es demasiado corta (mínimo 6 caracteres).';
-  return m || 'No se pudo completar. Inténtalo de nuevo.';
+  if (/invalid login/i.test(m)) return txAhora('Correo o contraseña incorrectos.');
+  if (/already registered/i.test(m)) return txAhora('Ese correo ya tiene cuenta. Pulsa «Entrar».');
+  if (/password/i.test(m)) return txAhora('La contraseña es demasiado corta (mínimo 6 caracteres).');
+  return m || txAhora('No se pudo completar. Inténtalo de nuevo.');
 }
 
 export async function entrar(email: string, pass: string, crear: boolean): Promise<{ ok: true; sesion: Sesion } | { ok: false; error: string }> {
-  if (!nubeConfigurada()) return { ok: false, error: 'La nube aún no está configurada en esta versión de la app.' };
+  if (!nubeConfigurada()) return { ok: false, error: txAhora('La nube aún no está configurada en esta versión de la app.') };
   try {
     const r = await http(crear ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email.trim(), password: pass }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, error: mensaje(j) };
-    if (!j.access_token) return { ok: false, error: 'Te he enviado un correo: confírmalo y luego pulsa «Entrar».' };
+    if (!j.access_token) return { ok: false, error: txAhora('Te he enviado un correo: confírmalo y luego pulsa «Entrar».') };
     const sesion = aSesion(j);
     await guardarSesion(sesion);
     return { ok: true, sesion };
-  } catch { return { ok: false, error: 'Sin conexión. Necesitas internet para entrar la primera vez.' }; }
+  } catch { return { ok: false, error: txAhora('Sin conexión. Necesitas internet para entrar la primera vez.') }; }
 }
 
 export async function salir() { await guardarSesion(null); setSesionNube(null); }

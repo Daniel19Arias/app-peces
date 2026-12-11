@@ -1,3 +1,4 @@
+import { getIdiomaActual } from '../i18n/strings';
 import { nuevoId } from './diary';
 
 /** Foto del álbum del acuario. La imagen en sí se guarda aparte (ver `storage.ts`); aquí solo los datos. */
@@ -29,7 +30,10 @@ export function limpiaFotos(x: unknown): Foto[] {
   return out;
 }
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MESES_IDIOMA = {
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
 
 /** Agrupa por mes (más recientes primero) para mostrar el álbum con fechas. */
 export function agrupaPorMes(fotos: readonly Foto[], antiguasPrimero = false): { clave: string; titulo: string; fotos: Foto[] }[] {
@@ -41,13 +45,13 @@ export function agrupaPorMes(fotos: readonly Foto[], antiguasPrimero = false): {
   }
   return [...grupos.entries()].map(([clave, fs]) => {
     const [y, m] = clave.split('-').map(Number);
-    return { clave, titulo: `${MESES[m - 1]} ${y}`, fotos: fs };
+    return { clave, titulo: `${MESES_IDIOMA[getIdiomaActual()][m - 1]} ${y}`, fotos: fs };
   });
 }
 
 export function fechaFoto(ms: number): string {
   const d = new Date(ms);
-  return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+  return `${d.getDate()} ${MESES_IDIOMA[getIdiomaActual()][d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
 }
 
 export type OrdenFoto = 'recientes' | 'antiguas';

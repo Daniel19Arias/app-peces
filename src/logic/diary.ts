@@ -1,6 +1,9 @@
 import { getSpecies } from '../data/species';
 import type { Range } from '../types';
 import { intersect } from './waterCheck';
+import { T } from '../i18n/marca';
+import { getIdiomaActual } from '../i18n/strings';
+import { txAhora } from '../i18n/strings';
 
 /** Parámetros que se pueden anotar en el diario. */
 export type ParamId = 'temperatura' | 'ph' | 'gh' | 'amoniaco' | 'nitritos' | 'nitratos';
@@ -23,10 +26,10 @@ export interface ParamInfo {
 
 export const PARAMS: readonly ParamInfo[] = [
   { id: 'ph', nombre: 'pH', unidad: '', emoji: '🧪', color: '#8E6CEF', decimales: 1, paso: 0.1, min: 4, max: 9.5, porDefecto: 7, idealGenerico: null },
-  { id: 'temperatura', nombre: 'Temperatura', unidad: '°C', emoji: '🌡️', color: '#FF8A5B', decimales: 1, paso: 0.5, min: 10, max: 35, porDefecto: 25, idealGenerico: null },
-  { id: 'amoniaco', nombre: 'Amoníaco', unidad: 'mg/L', emoji: '☣️', color: '#E5484D', decimales: 2, paso: 0.25, min: 0, max: 8, porDefecto: 0, idealGenerico: [0, 0.25] },
-  { id: 'nitritos', nombre: 'Nitritos', unidad: 'mg/L', emoji: '⚗️', color: '#F2A93B', decimales: 2, paso: 0.25, min: 0, max: 5, porDefecto: 0, idealGenerico: [0, 0.25] },
-  { id: 'nitratos', nombre: 'Nitratos', unidad: 'mg/L', emoji: '🫧', color: '#2FB67C', decimales: 0, paso: 5, min: 0, max: 200, porDefecto: 10, idealGenerico: [0, 40] },
+  { id: 'temperatura', nombre: T('Temperatura'), unidad: '°C', emoji: '🌡️', color: '#FF8A5B', decimales: 1, paso: 0.5, min: 10, max: 35, porDefecto: 25, idealGenerico: null },
+  { id: 'amoniaco', nombre: T('Amoníaco'), unidad: 'mg/L', emoji: '☣️', color: '#E5484D', decimales: 2, paso: 0.25, min: 0, max: 8, porDefecto: 0, idealGenerico: [0, 0.25] },
+  { id: 'nitritos', nombre: T('Nitritos'), unidad: 'mg/L', emoji: '⚗️', color: '#F2A93B', decimales: 2, paso: 0.25, min: 0, max: 5, porDefecto: 0, idealGenerico: [0, 0.25] },
+  { id: 'nitratos', nombre: T('Nitratos'), unidad: 'mg/L', emoji: '🫧', color: '#2FB67C', decimales: 0, paso: 5, min: 0, max: 200, porDefecto: 10, idealGenerico: [0, 40] },
   { id: 'gh', nombre: 'Dureza (GH)', unidad: '°dGH', emoji: '💎', color: '#2E9BD6', decimales: 0, paso: 1, min: 0, max: 30, porDefecto: 8, idealGenerico: null },
 ] as const;
 
@@ -45,10 +48,10 @@ export interface Periodo {
   dias: number | null;
 }
 export const PERIODOS: readonly Periodo[] = [
-  { id: '7d', label: '7 días', dias: 7 },
-  { id: '30d', label: '30 días', dias: 30 },
+  { id: '7d', label: T('7 días'), dias: 7 },
+  { id: '30d', label: T('30 días'), dias: 30 },
   { id: '90d', label: '3 meses', dias: 90 },
-  { id: 'todo', label: 'Todo', dias: null },
+  { id: 'todo', label: T('Todo'), dias: null },
 ];
 
 const DIA = 86_400_000;
@@ -135,10 +138,13 @@ export function pathRelleno(p: readonly Pt[], fondoY: number): string {
   return `${pathSuave(p)} L${f(p[p.length - 1].x)} ${f(fondoY)} L${f(p[0].x)} ${f(fondoY)} Z`;
 }
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES = {
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
 export function fechaCorta(ms: number): string {
   const d = new Date(ms);
-  return `${d.getDate()} ${MESES[d.getMonth()]}`;
+  return `${d.getDate()} ${MESES[getIdiomaActual()][d.getMonth()]}`;
 }
 export function fechaHora(ms: number): string {
   const d = new Date(ms);

@@ -9,9 +9,10 @@ import { FadeIn } from '../components/Motion';
 import { ImageViewer, type FotoVisor } from '../components/ImageViewer';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import { T, txAhora, useI18n } from '../i18n';
 
 const RANGOS: { value: RangoFoto; label: string }[] = [
-  { value: 'todo', label: 'Todas' }, { value: '30d', label: '30 días' }, { value: '90d', label: '3 meses' }, { value: 'anio', label: 'Este año' },
+  { value: 'todo', label: T('Todas') }, { value: '30d', label: T('30 días') }, { value: '90d', label: T('3 meses') }, { value: 'anio', label: T('Este año') },
 ];
 
 function confirma(titulo: string, mensaje: string, textoOk: string, onOk: () => void) {
@@ -19,7 +20,7 @@ function confirma(titulo: string, mensaje: string, textoOk: string, onOk: () => 
     if (typeof window === 'undefined' || window.confirm(`${titulo}\n${mensaje}`)) onOk();
     return;
   }
-  Alert.alert(titulo, mensaje, [{ text: 'Cancelar', style: 'cancel' }, { text: textoOk, style: 'destructive', onPress: onOk }]);
+  Alert.alert(titulo, mensaje, [{ text: txAhora('Cancelar'), style: 'cancel' }, { text: textoOk, style: 'destructive', onPress: onOk }]);
 }
 
 function useUri(id: string) {
@@ -29,6 +30,7 @@ function useUri(id: string) {
 }
 
 function Miniatura({ foto, seleccionando, marcada, onPress, onLongPress }: { foto: Foto; seleccionando: boolean; marcada: boolean; onPress: (uri: string | null) => void; onLongPress: () => void }) {
+  const { tx } = useI18n();
   const uri = useUri(foto.id);
   const t = useTheme();
   const esc = useRef(new Animated.Value(1)).current;
@@ -42,7 +44,7 @@ function Miniatura({ foto, seleccionando, marcada, onPress, onLongPress }: { fot
   }));
   return (
     <Animated.View style={[s.box, { transform: [{ scale: esc }] }]}>
-      <Pressable style={{ flex: 1 }} onPress={() => onPress(uri)} onLongPress={onLongPress} accessibilityLabel={`Foto del ${fechaFoto(foto.fecha)}${marcada ? ', seleccionada' : ''}`}>
+      <Pressable style={{ flex: 1 }} onPress={() => onPress(uri)} onLongPress={onLongPress} accessibilityLabel={tx(marcada ? 'Foto del {fecha}, seleccionada' : 'Foto del {fecha}', { fecha: fechaFoto(foto.fecha) })}>
         {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%', opacity: marcada ? 0.6 : 1 }} resizeMode="cover" /> : null}
         <View style={s.fecha}>
           {foto.titulo ? <Text style={s.tt} numberOfLines={1}>{foto.titulo}</Text> : null}
@@ -74,20 +76,21 @@ function Lado({ foto, etiqueta }: { foto: Foto; etiqueta: string }) {
 }
 
 function ComparaModal({ par, onClose }: { par: [Foto, Foto] | null; onClose: () => void }) {
+  const { tx } = useI18n();
   if (!par) return null;
   const { antes, despues, dias } = parejaComparar(par[0], par[1]);
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center', padding: 16 }}>
         <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800', textAlign: 'center', marginBottom: 14 }}>
-          {dias === 0 ? 'Mismo día' : `${dias} ${dias === 1 ? 'día' : 'días'} de diferencia`}
+          {dias === 0 ? tx('Mismo día') : tx(dias === 1 ? '{dias} día de diferencia' : '{dias} días de diferencia', { dias })}
         </Text>
         <View style={{ flexDirection: 'row', columnGap: 10 }}>
           <Lado foto={antes} etiqueta="ANTES" />
           <Lado foto={despues} etiqueta="DESPUÉS" />
         </View>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar comparación" style={{ alignSelf: 'center', marginTop: 20, paddingVertical: 10, paddingHorizontal: 28, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-          <Text style={{ color: '#fff', fontWeight: '700' }}>Cerrar</Text>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={tx('Cerrar comparación')} style={{ alignSelf: 'center', marginTop: 20, paddingVertical: 10, paddingHorizontal: 28, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+          <Text style={{ color: '#fff', fontWeight: '700' }}>{tx('Cerrar')}</Text>
         </Pressable>
       </View>
     </Modal>
@@ -95,6 +98,7 @@ function ComparaModal({ par, onClose }: { par: [Foto, Foto] | null; onClose: () 
 }
 
 function EditaModal({ foto, onClose, onGuarda }: { foto: Foto | null; onClose: () => void; onGuarda: (f: Foto) => void }) {
+  const { tx } = useI18n();
   const [titulo, setTitulo] = useState('');
   const [nota, setNota] = useState('');
   const t = useTheme();
@@ -105,14 +109,14 @@ function EditaModal({ foto, onClose, onGuarda }: { foto: Foto | null; onClose: (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 20 }}>
         <View style={{ backgroundColor: t.surface, borderRadius: 20, padding: 16 }}>
-          <Text style={{ color: t.text, fontSize: 17, fontWeight: '800', marginBottom: 10 }}>Foto del {fechaFoto(foto.fecha)}</Text>
-          <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700' }}>Título</Text>
-          <TextInput style={caja} value={titulo} onChangeText={setTitulo} maxLength={MAX_TITULO} placeholder="Ej.: Tras el cambio de agua" placeholderTextColor={t.muted} accessibilityLabel="Título de la foto" />
+          <Text style={{ color: t.text, fontSize: 17, fontWeight: '800', marginBottom: 10 }}>{tx('Foto del {fecha}', { fecha: fechaFoto(foto.fecha) })}</Text>
+          <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700' }}>{tx('Título')}</Text>
+          <TextInput style={caja} value={titulo} onChangeText={setTitulo} maxLength={MAX_TITULO} placeholder={tx('Ej.: Tras el cambio de agua')} placeholderTextColor={t.muted} accessibilityLabel={tx('Título de la foto')} />
           <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700', marginTop: 10 }}>Nota ({nota.length}/{MAX_NOTA})</Text>
-          <TextInput style={[caja, { minHeight: 70, textAlignVertical: 'top' }]} value={nota} onChangeText={setNota} maxLength={MAX_NOTA} multiline placeholder="Algo que quieras recordar" placeholderTextColor={t.muted} accessibilityLabel="Nota de la foto" />
+          <TextInput style={[caja, { minHeight: 70, textAlignVertical: 'top' }]} value={nota} onChangeText={setNota} maxLength={MAX_NOTA} multiline placeholder={tx('Algo que quieras recordar')} placeholderTextColor={t.muted} accessibilityLabel={tx('Nota de la foto')} />
           <View style={{ flexDirection: 'row', columnGap: 10, marginTop: 14 }}>
-            <View style={{ flex: 1 }}><Button label="Cancelar" small kind="ghost" onPress={onClose} /></View>
-            <View style={{ flex: 1 }}><Button label="Guardar" small onPress={() => { onGuarda(editaFoto(foto, titulo, nota)); onClose(); }} /></View>
+            <View style={{ flex: 1 }}><Button label={tx('Cancelar')} small kind="ghost" onPress={onClose} /></View>
+            <View style={{ flex: 1 }}><Button label={tx('Guardar')} small onPress={() => { onGuarda(editaFoto(foto, titulo, nota)); onClose(); }} /></View>
           </View>
         </View>
       </View>
@@ -122,6 +126,7 @@ function EditaModal({ foto, onClose, onGuarda }: { foto: Foto | null; onClose: (
 
 /** Álbum del acuario: cuadrícula por meses, filtros y orden, notas, selección para borrar/comparar y visor con papelera. */
 export function AlbumCard({ tank }: { tank: TankState }) {
+  const { tx, lang } = useI18n();
   const [visor, setVisor] = useState<{ foto: Foto; v: FotoVisor } | null>(null);
   const [edita, setEdita] = useState<Foto | null>(null);
   const [par, setPar] = useState<[Foto, Foto] | null>(null);
@@ -139,16 +144,16 @@ export function AlbumCard({ tank }: { tank: TankState }) {
   const t = useTheme();
 
   const visibles = useMemo(() => filtraFotos(tank.fotos, filtro, Date.now()), [tank.fotos, filtro]);
-  const grupos = useMemo(() => agrupaPorMes(visibles, filtro.orden === 'antiguas'), [visibles, filtro.orden]);
+  const grupos = useMemo(() => agrupaPorMes(visibles, filtro.orden === 'antiguas'), [visibles, filtro.orden, lang]);
   const filtrando = filtro.rango !== 'todo' || filtro.texto.trim() !== '';
 
   async function anade(r: ImagePicker.ImagePickerResult) {
     if (r.canceled || !r.assets[0]?.base64) return;
     const a = r.assets[0];
     const data = `data:${a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg'};base64,${a.base64}`;
-    if (data.length > MAX_FOTO_CHARS) return setAviso('La foto es demasiado grande para guardarla. Prueba con otra.');
+    if (data.length > MAX_FOTO_CHARS) return setAviso(tx('La foto es demasiado grande para guardarla. Prueba con otra.'));
     const f = crearFoto(Date.now());
-    if (!(await guardarFoto(f.id, data))) return setAviso('No se pudo guardar la foto en el dispositivo.');
+    if (!(await guardarFoto(f.id, data))) return setAviso(tx('No se pudo guardar la foto en el dispositivo.'));
     setAviso('');
     tank.anadirFoto(f);
     setEdita(f); // invita a ponerle título/nota (se puede cancelar)
@@ -156,7 +161,7 @@ export function AlbumCard({ tank }: { tank: TankState }) {
   const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.25, base64: true, allowsEditing: true, aspect: [4, 3], exif: false };
   const camara = async () => {
     const p = await ImagePicker.requestCameraPermissionsAsync();
-    if (!p.granted) return setAviso('Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.');
+    if (!p.granted) return setAviso(tx('Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.'));
     anade(await ImagePicker.launchCameraAsync(opts));
   };
   const galeria = async () => anade(await ImagePicker.launchImageLibraryAsync(opts));
@@ -168,9 +173,9 @@ export function AlbumCard({ tank }: { tank: TankState }) {
     if (uri) setVisor({ foto: f, v: { url: uri, titulo: f.titulo || `${tank.nombre} · ${fechaFoto(f.fecha)}` } });
   };
   const borraUna = (f: Foto) =>
-    confirma('Borrar foto', `¿Borrar la foto del ${fechaFoto(f.fecha)}? No se puede deshacer.`, 'Borrar', () => { setVisor(null); tank.quitarFoto(f.id); });
+    confirma('Borrar foto', tx('¿Borrar la foto del {fecha}? No se puede deshacer.', { fecha: fechaFoto(f.fecha) }), 'Borrar', () => { setVisor(null); tank.quitarFoto(f.id); });
   const borraSeleccion = () =>
-    confirma(`Borrar ${marcadas.length} ${marcadas.length === 1 ? 'foto' : 'fotos'}`, 'No se puede deshacer.', 'Borrar', () => { tank.quitarFotos(marcadas); setSeleccion(null); });
+    confirma(`Borrar ${marcadas.length} ${marcadas.length === 1 ? 'foto' : 'fotos'}`, tx('No se puede deshacer.'), 'Borrar', () => { tank.quitarFotos(marcadas); setSeleccion(null); });
   const comparar = () => {
     const [a, b] = marcadas.map((id) => tank.fotos.find((f) => f.id === id)).filter((f): f is Foto => !!f);
     if (a && b) setPar([a, b]);
@@ -178,33 +183,33 @@ export function AlbumCard({ tank }: { tank: TankState }) {
 
   return (
     <Card>
-      <SectionTitle>🖼️ Álbum de «{tank.nombre}»</SectionTitle>
+      <SectionTitle>{tx('🖼️ Álbum de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
       <View style={{ flexDirection: 'row', columnGap: 10 }}>
-        <View style={{ flex: 1 }}><Button label="📸 Hacer foto" small onPress={camara} /></View>
-        <View style={{ flex: 1 }}><Button label="🖼️ Galería" small kind="ghost" onPress={galeria} /></View>
+        <View style={{ flex: 1 }}><Button label={tx('📸 Hacer foto')} small onPress={camara} /></View>
+        <View style={{ flex: 1 }}><Button label={tx('🖼️ Galería')} small kind="ghost" onPress={galeria} /></View>
       </View>
       {aviso ? <Text style={[s.muted, { marginTop: 8 }]}>⚠️ {aviso}</Text> : null}
-      {tank.fotos.length === 0 && <Text style={[s.muted, { marginTop: 10 }]}>Aún no hay fotos. Súbelas de vez en cuando para ver cómo evoluciona tu acuario.</Text>}
+      {tank.fotos.length === 0 && <Text style={[s.muted, { marginTop: 10 }]}>{tx('Aún no hay fotos. Súbelas de vez en cuando para ver cómo evoluciona tu acuario.')}</Text>}
 
       {tank.fotos.length > 0 && (
         <FadeIn>
-          <TextInput style={s.busca} value={filtro.texto} onChangeText={(texto) => setFiltro({ ...filtro, texto })} placeholder="🔍 Buscar en títulos y notas" placeholderTextColor={t.muted} autoCorrect={false} accessibilityLabel="Buscar fotos" />
+          <TextInput style={s.busca} value={filtro.texto} onChangeText={(texto) => setFiltro({ ...filtro, texto })} placeholder={tx('🔍 Buscar en títulos y notas')} placeholderTextColor={t.muted} autoCorrect={false} accessibilityLabel={tx('Buscar fotos')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 }}>
             {RANGOS.map((r) => <Chip key={r.value} label={r.label} selected={filtro.rango === r.value} onPress={() => setFiltro({ ...filtro, rango: r.value })} />)}
           </View>
           <View style={s.barra}>
             {seleccion ? (
               <>
-                <Text style={s.txt}>{marcadas.length === 0 ? 'Toca fotos para elegirlas' : `${marcadas.length} seleccionada${marcadas.length === 1 ? '' : 's'}`}</Text>
-                <Pressable onPress={() => setSeleccion(null)} accessibilityRole="button"><Text style={[s.txt, { color: t.primary }]}>Cancelar</Text></Pressable>
+                <Text style={s.txt}>{marcadas.length === 0 ? tx('Toca fotos para elegirlas') : `${marcadas.length} seleccionada${marcadas.length === 1 ? '' : 's'}`}</Text>
+                <Pressable onPress={() => setSeleccion(null)} accessibilityRole="button"><Text style={[s.txt, { color: t.primary }]}>{tx('Cancelar')}</Text></Pressable>
               </>
             ) : (
               <>
-                <Pressable onPress={() => setFiltro({ ...filtro, orden: filtro.orden === 'recientes' ? 'antiguas' : 'recientes' })} accessibilityRole="button" accessibilityLabel="Cambiar orden">
-                  <Text style={[s.txt, { color: t.primary }]}>{filtro.orden === 'recientes' ? '↓ Más recientes' : '↑ Más antiguas'}</Text>
+                <Pressable onPress={() => setFiltro({ ...filtro, orden: filtro.orden === 'recientes' ? 'antiguas' : 'recientes' })} accessibilityRole="button" accessibilityLabel={tx('Cambiar orden')}>
+                  <Text style={[s.txt, { color: t.primary }]}>{filtro.orden === 'recientes' ? tx('↓ Más recientes') : tx('↑ Más antiguas')}</Text>
                 </Pressable>
-                <Pressable onPress={() => setSeleccion([])} accessibilityRole="button" accessibilityLabel="Seleccionar fotos">
-                  <Text style={[s.txt, { color: t.primary }]}>☑️ Seleccionar</Text>
+                <Pressable onPress={() => setSeleccion([])} accessibilityRole="button" accessibilityLabel={tx('Seleccionar fotos')}>
+                  <Text style={[s.txt, { color: t.primary }]}>{tx('☑️ Seleccionar')}</Text>
                 </Pressable>
               </>
             )}
@@ -214,8 +219,8 @@ export function AlbumCard({ tank }: { tank: TankState }) {
 
       {tank.fotos.length > 0 && visibles.length === 0 && (
         <View style={{ alignItems: 'center', marginTop: 12 }}>
-          <Text style={s.muted}>Ninguna foto coincide con el filtro.</Text>
-          {filtrando && <Chip label="Quitar filtros" onPress={() => setFiltro({ ...FILTRO_INICIAL, orden: filtro.orden })} />}
+          <Text style={s.muted}>{tx('Ninguna foto coincide con el filtro.')}</Text>
+          {filtrando && <Chip label={tx('Quitar filtros')} onPress={() => setFiltro({ ...FILTRO_INICIAL, orden: filtro.orden })} />}
         </View>
       )}
 
@@ -235,7 +240,7 @@ export function AlbumCard({ tank }: { tank: TankState }) {
       {seleccion && marcadas.length > 0 && (
         <FadeIn>
           <View style={{ flexDirection: 'row', columnGap: 10, marginTop: 14 }}>
-            {marcadas.length === 2 && <View style={{ flex: 1 }}><Button label="↔️ Comparar" small kind="ghost" onPress={comparar} /></View>}
+            {marcadas.length === 2 && <View style={{ flex: 1 }}><Button label={tx('↔️ Comparar')} small kind="ghost" onPress={comparar} /></View>}
             <View style={{ flex: 1 }}>
               <Pressable onPress={borraSeleccion} accessibilityRole="button" accessibilityLabel={`Borrar ${marcadas.length} fotos`} style={{ backgroundColor: t.incompatible.fg, paddingVertical: 8, borderRadius: 14, alignItems: 'center' }}>
                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>🗑️ Borrar ({marcadas.length})</Text>
@@ -244,7 +249,7 @@ export function AlbumCard({ tank }: { tank: TankState }) {
           </View>
         </FadeIn>
       )}
-      {tank.fotos.length > 0 && !seleccion && <Text style={[s.muted, { marginTop: 10 }]}>Toca una foto para verla, editarla o borrarla. Con «Seleccionar» puedes borrar varias o comparar dos (antes y después).</Text>}
+      {tank.fotos.length > 0 && !seleccion && <Text style={[s.muted, { marginTop: 10 }]}>{tx('Toca una foto para verla, editarla o borrarla. Con «Seleccionar» puedes borrar varias o comparar dos (antes y después).')}</Text>}
 
       <ImageViewer
         foto={visor?.v ?? null}

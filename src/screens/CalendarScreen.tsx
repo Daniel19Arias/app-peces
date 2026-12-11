@@ -4,11 +4,13 @@ import { calendarioMes, fechaHora, hechosRecientes, nombreMes, sumaMeses, tipoIn
 import { Button, Card, SectionTitle } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import { useI18n } from '../i18n';
 
-const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DIAS = { es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] } as const;
 
 /** Calendario del mes con las tareas programadas, lo ya hecho y el historial. */
 export default function CalendarScreen({ tank }: { tank: TankState }) {
+  const { tx, lang } = useI18n();
   const t = useTheme();
   const hoy = new Date();
   const [ym, setYm] = useState({ anio: hoy.getFullYear(), mes: hoy.getMonth() });
@@ -37,19 +39,19 @@ export default function CalendarScreen({ tank }: { tank: TankState }) {
   return (
     <View>
       <Card tone="accent">
-        <SectionTitle>📅 Calendario de «{tank.nombre}»</SectionTitle>
+        <SectionTitle>{tx('📅 Calendario de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
         <View style={s.head}>
-          <Pressable accessibilityLabel="Mes anterior" style={s.nav} onPress={() => mover(-1)}><Text style={s.navTxt}>‹</Text></Pressable>
+          <Pressable accessibilityLabel={tx('Mes anterior')} style={s.nav} onPress={() => mover(-1)}><Text style={s.navTxt}>‹</Text></Pressable>
           <Text style={s.mes}>{nombreMes(ym.anio, ym.mes)}</Text>
-          <Pressable accessibilityLabel="Mes siguiente" style={s.nav} onPress={() => mover(1)}><Text style={s.navTxt}>›</Text></Pressable>
+          <Pressable accessibilityLabel={tx('Mes siguiente')} style={s.nav} onPress={() => mover(1)}><Text style={s.navTxt}>›</Text></Pressable>
         </View>
-        <View style={s.fila}>{DIAS.map((d) => <Text key={d} style={s.cab}>{d}</Text>)}</View>
+        <View style={s.fila}>{DIAS[lang].map((d, i) => <Text key={i} style={s.cab}>{d}</Text>)}</View>
         {semanas.map((sem, i) => (
           <View key={i} style={s.fila}>
             {sem.map((d, j) => d === null ? <View key={j} style={s.celda} /> : (
               <Pressable
                 key={j}
-                accessibilityLabel={`Día ${d.dia}: ${d.programadas.length} por hacer, ${d.hechas.length} hechas`}
+                accessibilityLabel={tx('Día {dia}: {programadas} por hacer, {hechas} hechas', { dia: d.dia, programadas: d.programadas.length, hechas: d.hechas.length })}
                 onPress={() => setSel(d.dia)}
                 style={[s.celda, { backgroundColor: sel === d.dia ? t.primarySoft : t.surfaceAlt }, d.esHoy && { borderWidth: 2, borderColor: t.primary }]}
               >
@@ -62,30 +64,30 @@ export default function CalendarScreen({ tank }: { tank: TankState }) {
             ))}
           </View>
         ))}
-        <Text style={[s.sub, { marginTop: 8 }]}>🟠 por hacer · 🟢 hecho</Text>
-        {!esMesActual && <View style={{ marginTop: 8 }}><Button label="Volver a este mes" kind="ghost" small onPress={() => { setYm({ anio: hoy.getFullYear(), mes: hoy.getMonth() }); setSel(hoy.getDate()); }} /></View>}
+        <Text style={[s.sub, { marginTop: 8 }]}>{tx('🟠 por hacer · 🟢 hecho')}</Text>
+        {!esMesActual && <View style={{ marginTop: 8 }}><Button label={tx('Volver a este mes')} kind="ghost" small onPress={() => { setYm({ anio: hoy.getFullYear(), mes: hoy.getMonth() }); setSel(hoy.getDate()); }} /></View>}
       </Card>
 
       {dia && (
         <Card>
-          <SectionTitle>Día {dia.dia}</SectionTitle>
-          {dia.programadas.length === 0 && dia.hechas.length === 0 && <Text style={s.sub}>Nada programado ni hecho este día.</Text>}
-          {dia.programadas.map((x, i) => <Text key={'p' + i} style={s.nombre}>{tipoInfo(x.tipo).emoji} {x.titulo} <Text style={s.sub}>· por hacer</Text></Text>)}
-          {dia.hechas.map((x, i) => <Text key={'h' + i} style={s.nombre}>✅ {x.titulo} <Text style={s.sub}>· hecho</Text></Text>)}
+          <SectionTitle>{tx('Día {dia}', { dia: dia.dia })}</SectionTitle>
+          {dia.programadas.length === 0 && dia.hechas.length === 0 && <Text style={s.sub}>{tx('Nada programado ni hecho este día.')}</Text>}
+          {dia.programadas.map((x, i) => <Text key={'p' + i} style={s.nombre}>{tipoInfo(x.tipo).emoji} {tx(x.titulo)} <Text style={s.sub}>{tx('· por hacer')}</Text></Text>)}
+          {dia.hechas.map((x, i) => <Text key={'h' + i} style={s.nombre}>✅ {tx(x.titulo)} <Text style={s.sub}>{tx('· hecho')}</Text></Text>)}
         </Card>
       )}
 
       {tank.recordatorios.length === 0 && (
-        <Card><Text style={s.sub}>El calendario se rellena con tus avisos. Crea el cambio de agua, el abonado o la limpieza del filtro en «🔔 Avisos» y aparecerán aquí; al marcarlos como hechos quedan en el historial.</Text></Card>
+        <Card><Text style={s.sub}>{tx('El calendario se rellena con tus avisos. Crea el cambio de agua, el abonado o la limpieza del filtro en «🔔 Avisos» y aparecerán aquí; al marcarlos como hechos quedan en el historial.')}</Text></Card>
       )}
 
       <Card>
         <SectionTitle>🕘 Historial</SectionTitle>
-        {recientes.length === 0 && <Text style={s.sub}>Aún no has marcado ninguna tarea como hecha.</Text>}
+        {recientes.length === 0 && <Text style={s.sub}>{tx('Aún no has marcado ninguna tarea como hecha.')}</Text>}
         {recientes.map((h) => (
           <View key={h.id} style={[s.item, { flexDirection: 'row', alignItems: 'center' }]}>
             <View style={{ flex: 1 }}>
-              <Text style={s.nombre}>{tipoInfo(h.tipo).emoji} {h.titulo}</Text>
+              <Text style={s.nombre}>{tipoInfo(h.tipo).emoji} {tx(h.titulo)}</Text>
               <Text style={s.sub}>{fechaHora(h.fecha)}</Text>
             </View>
             <Button label="🗑️" kind="ghost" small onPress={() => tank.quitarHecho(h.id)} />

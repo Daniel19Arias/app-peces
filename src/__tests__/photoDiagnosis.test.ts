@@ -1,6 +1,6 @@
+import { tx } from '../i18n/strings';
 import { IDS_FOTO, construyePromptDiagnostico, enlazaDiagnostico, validaDiagnostico, CONFIANZA_MIN_DIAG } from '../logic/photoDiagnosis';
 import { PROBLEMAS } from '../logic/diagnosis';
-import { PROBLEMAS_EN } from '../i18n/strings';
 
 describe('validaDiagnostico', () => {
   it('acepta una enfermedad con confianza suficiente, ordena y recorta a 3', () => {
@@ -33,10 +33,9 @@ describe('fichas', () => {
     for (const id of IDS_FOTO) {
       const p = PROBLEMAS.find((x) => x.id === id);
       expect(p).toBeDefined();
-      const en = PROBLEMAS_EN[id];
-      expect(en.hacer).toHaveLength(p!.hacer.length);
-      expect(en.causas).toHaveLength(p!.causas.length);
-      expect(Boolean(en.veterinario)).toBe(Boolean(p!.veterinario));
+      for (const txt of [p!.nombre, ...p!.causas, ...p!.hacer, ...(p!.veterinario ? [p!.veterinario] : [])]) {
+        expect(tx('en', txt)).not.toBe(txt);
+      }
     }
   });
   it('enlaza candidatas con su tratamiento y su nivel', () => {

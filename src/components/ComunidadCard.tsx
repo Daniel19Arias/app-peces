@@ -7,9 +7,11 @@ import { setSesionNube, useSesionNube } from '../sesionNube';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
 import { Button, Card, Chip, SectionTitle } from './ui';
+import { useI18n } from '../i18n';
 
 /** Comunidad: comparte tu acuario y copia los de otros. Solo aparece con sesión en la nube. */
 export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: ComunidadApi }) {
+  const { tx } = useI18n();
   const sesion = useSesionNube();
   // Al abrir y cada vez que cambia el estado de la nube, se actualiza la sesión de la comunidad.
   useEffect(() => { sesionParaComunidad().then(setSesionNube).catch(() => {}); }, [tank.nubeEstado]);
@@ -33,7 +35,7 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
       const [l, p, k] = await Promise.all([api.listar(), api.misPublicados(), api.misLikes()]);
       setLista(l); setPublicados(p); setLikes(k); setMsg(null);
     } catch {
-      setMsg('No se pudo cargar la comunidad. Inténtalo más tarde.');
+      setMsg(tx('No se pudo cargar la comunidad. Inténtalo más tarde.'));
     } finally { setCargando(false); }
   }, [api]);
   useEffect(() => { recargar(); }, [recargar]);
@@ -42,25 +44,25 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
 
   const compartido = publicados.includes(tank.acuarioActivo.id);
   const accion = async (f: () => Promise<void>, ok: string) => {
-    try { await f(); setMsg(ok); await recargar(); } catch { setMsg('No se pudo completar la acción.'); }
+    try { await f(); setMsg(ok); await recargar(); } catch { setMsg(tx('No se pudo completar la acción.')); }
   };
 
   return (
     <Card>
       <SectionTitle>👥 Comunidad</SectionTitle>
-      <Text style={s.meta}>Comparte la configuración de «{tank.nombre}» (agua, peces, plantas y mapa). Tu diario, fotos y avisos no se comparten.</Text>
+      <Text style={s.meta}>{tx('Comparte la configuración de «{nombre}» (agua, peces, plantas y mapa). Tu diario, fotos y avisos no se comparten.', { nombre: tank.nombre })}</Text>
       <View style={s.fila}>
         {compartido ? (
           <>
-            <Button small label="Actualizar lo compartido" onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), 'Actualizado.')} />
-            <Button small kind="ghost" label="Dejar de compartir" onPress={() => accion(() => api.dejarDeCompartir(tank.acuarioActivo.id), 'Ya no está compartido.')} />
+            <Button small label={tx('Actualizar lo compartido')} onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), 'Actualizado.')} />
+            <Button small kind="ghost" label={tx('Dejar de compartir')} onPress={() => accion(() => api.dejarDeCompartir(tank.acuarioActivo.id), tx('Ya no está compartido.'))} />
           </>
         ) : (
-          <Button small label="Compartir mi acuario" onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), 'Compartido con la comunidad.')} />
+          <Button small label={tx('Compartir mi acuario')} onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), tx('Compartido con la comunidad.'))} />
         )}
       </View>
       {msg && <Text style={s.meta}>{msg}</Text>}
-      {cargando && lista.length === 0 && <Text style={s.meta}>Cargando…</Text>}
+      {cargando && lista.length === 0 && <Text style={s.meta}>{tx('Cargando…')}</Text>}
       {lista.map((p) => {
         const meGusta = likes.includes(p.id);
         const a = p.acuario;
@@ -68,16 +70,16 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
           <View key={p.id} style={s.item}>
             <Text style={s.nombre}>{a.nombre}</Text>
             <Text style={s.meta}>
-              por {p.autor} · {a.tipo === 'marina' ? '🌊 marino' : '💧 dulce'} · {a.litros} L · {a.peces.length} especies · {a.plantas.length} plantas
+              {tx('por {autor} · {tipo} · {litros} L · {peces} especies · {plantas} plantas', { autor: p.autor, tipo: tx(a.tipo === 'marina' ? '🌊 marino' : '💧 dulce'), litros: a.litros, peces: a.peces.length, plantas: a.plantas.length })}
             </Text>
             <View style={s.fila}>
               <Chip label={`${meGusta ? '❤️' : '🤍'} ${p.likes}`} selected={meGusta} onPress={() => accion(() => (meGusta ? api.quitarLike(p.id) : api.darLike(p.id)), '')} />
-              <Button small kind="ghost" label="Copiar a mis acuarios" onPress={() => { tank.importarAcuario(importarCompartido(a)); setMsg(`«${a.nombre}» copiado a tus acuarios.`); }} />
+              <Button small kind="ghost" label={tx('Copiar a mis acuarios')} onPress={() => { tank.importarAcuario(importarCompartido(a)); setMsg(tx('«{nombre}» copiado a tus acuarios.', { nombre: a.nombre })); }} />
             </View>
           </View>
         );
       })}
-      {!cargando && lista.length === 0 && !msg && <Text style={s.meta}>Aún no hay acuarios compartidos.</Text>}
+      {!cargando && lista.length === 0 && !msg && <Text style={s.meta}>{tx('Aún no hay acuarios compartidos.')}</Text>}
     </Card>
   );
 }

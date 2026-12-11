@@ -6,19 +6,21 @@ import type { Colocado, NivelDensidad } from '../logic';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from '../screens/tankState';
 import { Card, SectionTitle } from './ui';
+import { T, nom, useI18n } from '../i18n';
 
 const TAM = 44;
 const NIVELES: Record<NivelDensidad, { texto: string; tono: 'ok' | 'aviso' | 'incompatible' }> = {
-  holgado: { texto: 'Holgado', tono: 'ok' },
-  justo: { texto: 'Justo', tono: 'ok' },
-  lleno: { texto: 'Casi lleno', tono: 'aviso' },
-  sobrepoblado: { texto: 'Sobrepoblado', tono: 'incompatible' },
+  holgado: { texto: T('Holgado'), tono: 'ok' },
+  justo: { texto: T('Justo'), tono: 'ok' },
+  lleno: { texto: T('Casi lleno'), tono: 'aviso' },
+  sobrepoblado: { texto: T('Sobrepoblado'), tono: 'incompatible' },
 };
 
 function Marca({ c, ancho, alto, color, borde, cantidad, seleccionado, onSelect, onMove }: {
   c: Colocado; ancho: number; alto: number; color: string; borde: string; cantidad?: number; seleccionado: boolean;
   onSelect: () => void; onMove: (x: number, y: number) => void;
 }) {
+  const { tx } = useI18n();
   const ini = useRef({ x: 0, y: 0 });
   const ref = useRef({ c, ancho, alto, onMove, onSelect });
   ref.current = { c, ancho, alto, onMove, onSelect };
@@ -34,11 +36,11 @@ function Marca({ c, ancho, alto, color, borde, cantidad, seleccionado, onSelect,
   }), []);
   const sp = c.tipo === 'pez' ? getSpecies(c.ref) : undefined;
   const icono = c.tipo === 'planta' ? '🌿' : sp?.agua === 'marina' ? '🐠' : '🐟';
-  const nombre = c.tipo === 'pez' ? sp?.nombreComun : getPlant(c.ref)?.nombreComun;
+  const nombre = c.tipo === 'pez' ? (sp ? nom(sp) : undefined) : ((p) => (p ? nom(p) : undefined))(getPlant(c.ref));
   return (
     <View
       {...pan.panHandlers}
-      accessibilityLabel={`${nombre ?? c.ref}. Arrastra para moverlo`}
+      accessibilityLabel={tx('{ref}. Arrastra para moverlo', { ref: nombre ?? c.ref })}
       style={{
         position: 'absolute', width: TAM, height: TAM, borderRadius: TAM / 2, alignItems: 'center', justifyContent: 'center',
         left: c.x * (ancho - TAM), top: c.y * (alto - TAM), backgroundColor: color,
@@ -57,6 +59,7 @@ function Marca({ c, ancho, alto, color, borde, cantidad, seleccionado, onSelect,
 
 /** Esquema del acuario: arrastra peces y plantas; el color indica compatibilidad y se ve la densidad. */
 export function MapaAcuario({ tank }: { tank: TankState }) {
+  const { tx, lang } = useI18n();
   const th = useTheme();
   const [ancho, setAncho] = useState(0);
   const [sel, setSel] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export function MapaAcuario({ tank }: { tank: TankState }) {
     zona: { color: t.muted, fontSize: 12, marginTop: 4 },
   }));
   const mapa = useMemo(() => sincronizarMapa(tank.mapa, tank.peces, tank.plantas), [tank.mapa, tank.peces, tank.plantas]);
-  const estados = useMemo(() => estadoMapa(mapa, tank.tank), [mapa, tank.tank]);
+  const estados = useMemo(() => estadoMapa(mapa, tank.tank), [mapa, tank.tank, lang]);
   const dens = useMemo(() => densidad(tank.tank), [tank.tank]);
   if (mapa.length === 0) return null;
 
@@ -83,8 +86,8 @@ export function MapaAcuario({ tank }: { tank: TankState }) {
 
   return (
     <Card>
-      <SectionTitle>🗺️ Mapa del acuario</SectionTitle>
-      <Text style={s.meta}>Arrastra cada pez o planta donde quieras. El color indica cómo encaja: verde bien, naranja aviso, rojo problema.</Text>
+      <SectionTitle>{tx('🗺️ Mapa del acuario')}</SectionTitle>
+      <Text style={s.meta}>{tx('Arrastra cada pez o planta donde quieras. El color indica cómo encaja: verde bien, naranja aviso, rojo problema.')}</Text>
       <View
         style={[s.lienzo, { height: alto, marginTop: 10 }]}
         onLayout={(e) => setAncho(e.nativeEvent.layout.width)}
@@ -104,20 +107,20 @@ export function MapaAcuario({ tank }: { tank: TankState }) {
       </View>
       {elegido && estado && (
         <Text style={[s.meta, { color: th.text }]}>
-          {(elegido.tipo === 'pez' ? getSpecies(elegido.ref)?.nombreComun : getPlant(elegido.ref)?.nombreComun) ?? elegido.ref}
-          {estado.motivos.length === 0 ? ': sin problemas.' : `: ${estado.motivos.join(' ')}`}
-          {estado.cerca.length > 0 ? ' ⚠️ Está demasiado cerca de un pez incompatible; sepáralos en el esquema.' : ''}
+          {(((f) => (f ? nom(f) : undefined))(elegido.tipo === 'pez' ? getSpecies(elegido.ref) : getPlant(elegido.ref))) ?? elegido.ref}
+          {estado.motivos.length === 0 ? tx(': sin problemas.') : `: ${estado.motivos.map((m) => tx(m)).join(' ')}`}
+          {estado.cerca.length > 0 ? tx(' ⚠️ Está demasiado cerca de un pez incompatible; sepáralos en el esquema.') : ''}
         </Text>
       )}
       <Text style={[s.meta, { fontWeight: '800', color: colNivel.fg }]}>
-        Densidad: {nivel.texto} · {Math.round(dens.cmTotales)} cm de pez adulto, necesitan ~{Math.round(dens.litrosNecesarios)} L de {tank.litros} L
+        {tx('Densidad: {nivel} · {cm} cm de pez adulto, necesitan ~{need} L de {l} L', { nivel: tx(nivel.texto), cm: Math.round(dens.cmTotales), need: Math.round(dens.litrosNecesarios), l: tank.litros })}
       </Text>
       <View style={s.barra}>
         <View style={{ height: 10, width: `${Math.min(100, Math.round(dens.ocupacion * 100))}%`, backgroundColor: colNivel.fg }} />
       </View>
       {dens.cmTotales > 0 && (
         <Text style={s.zona}>
-          Reparto: superficie {pctZona(dens.zonas.superficie)}% · medio {pctZona(dens.zonas.medio)}% · fondo {pctZona(dens.zonas.fondo)}%
+          {tx('Reparto: superficie {sup}% · medio {med}% · fondo {fon}%', { sup: pctZona(dens.zonas.superficie), med: pctZona(dens.zonas.medio), fon: pctZona(dens.zonas.fondo) })}
         </Text>
       )}
     </Card>

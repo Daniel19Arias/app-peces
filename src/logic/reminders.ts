@@ -1,15 +1,17 @@
 import { nuevoId } from './diary';
+import { txAhora } from '../i18n/strings';
+import { T } from '../i18n/marca';
 
 export type TipoRecordatorio = 'agua' | 'filtro' | 'abono' | 'comida' | 'otro';
 
 export interface TipoInfo { id: TipoRecordatorio; nombre: string; emoji: string; cadaDias: number; texto: string }
 
 export const TIPOS_RECORDATORIO: readonly TipoInfo[] = [
-  { id: 'agua', nombre: 'Cambio de agua', emoji: '💧', cadaDias: 7, texto: 'Cambia entre un 20 y un 30 % del agua.' },
-  { id: 'filtro', nombre: 'Limpiar filtro', emoji: '🧽', cadaDias: 30, texto: 'Aclara el filtro con agua del acuario, nunca con agua del grifo.' },
-  { id: 'abono', nombre: 'Abonado de plantas', emoji: '🌱', cadaDias: 7, texto: 'Echa el abono con la dosis de la etiqueta de tu producto.' },
-  { id: 'comida', nombre: 'Dar de comer', emoji: '🍽️', cadaDias: 1, texto: 'Echa solo lo que se coman en 2 minutos.' },
-  { id: 'otro', nombre: 'Otro', emoji: '🔔', cadaDias: 7, texto: 'Tarea del acuario.' },
+  { id: 'agua', nombre: T('Cambio de agua'), emoji: '💧', cadaDias: 7, texto: T('Cambia entre un 20 y un 30 % del agua.') },
+  { id: 'filtro', nombre: T('Limpiar filtro'), emoji: '🧽', cadaDias: 30, texto: T('Aclara el filtro con agua del acuario, nunca con agua del grifo.') },
+  { id: 'abono', nombre: T('Abonado de plantas'), emoji: '🌱', cadaDias: 7, texto: T('Echa el abono con la dosis de la etiqueta de tu producto.') },
+  { id: 'comida', nombre: T('Dar de comer'), emoji: '🍽️', cadaDias: 1, texto: T('Echa solo lo que se coman en 2 minutos.') },
+  { id: 'otro', nombre: T('Otro'), emoji: '🔔', cadaDias: 7, texto: T('Tarea del acuario.') },
 ];
 
 export const tipoInfo = (id: TipoRecordatorio): TipoInfo => TIPOS_RECORDATORIO.find((t) => t.id === id) ?? (TIPOS_RECORDATORIO.find((t) => t.id === 'otro') as TipoInfo);
@@ -91,24 +93,24 @@ export function proximosAvisos(r: Recordatorio, ahora: number, n = MAX_AVISOS): 
 }
 
 export function textoRepeticion(dias: number): string {
-  if (dias === 1) return 'cada día';
-  if (dias === 7) return 'cada semana';
-  if (dias === 14) return 'cada 2 semanas';
-  if (dias === 30) return 'cada mes';
-  return `cada ${dias} días`;
+  if (dias === 1) return txAhora('cada día');
+  if (dias === 7) return txAhora('cada semana');
+  if (dias === 14) return txAhora('cada 2 semanas');
+  if (dias === 30) return txAhora('cada mes');
+  return txAhora('cada {dias} días', { dias });
 }
 
 export function textoCuando(r: Recordatorio, ahora: number): string {
   const est = estadoRecordatorio(r, ahora);
-  if (est === 'pausado') return 'Pausado';
+  if (est === 'pausado') return txAhora('Pausado');
   const hh = String(r.hora).padStart(2, '0') + ':' + String(r.minuto).padStart(2, '0');
   if (est === 'vencido') {
     const d = Math.max(1, Math.floor((aHora(ahora, 0, 0) - aHora(r.proxima, 0, 0)) / DIA));
-    return aHora(ahora, 0, 0) === aHora(r.proxima, 0, 0) ? `Toca ya (${hh})` : `Retrasado ${d} ${d === 1 ? 'día' : 'días'}`;
+    return aHora(ahora, 0, 0) === aHora(r.proxima, 0, 0) ? txAhora('Toca ya ({hh})', { hh }) : txAhora(d === 1 ? 'Retrasado {d} día' : 'Retrasado {d} días', { d });
   }
-  if (est === 'hoy') return `Hoy a las ${hh}`;
+  if (est === 'hoy') return txAhora('Hoy a las {hh}', { hh });
   const d = Math.round((aHora(r.proxima, 0, 0) - aHora(ahora, 0, 0)) / DIA);
-  return d === 1 ? `Mañana a las ${hh}` : `En ${d} días (${hh})`;
+  return d === 1 ? txAhora('Mañana a las {hh}', { hh }) : txAhora('En {d} días ({hh})', { d, hh });
 }
 
 const num = (v: unknown, def: number) => (typeof v === 'number' && Number.isFinite(v) ? v : def);

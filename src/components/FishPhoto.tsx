@@ -5,11 +5,13 @@ import type { Species } from '../types';
 import { fotoDe, type FotoEspecie } from '../data/imagenes';
 import { fotoPlantaDe } from '../data/imagenesPlantas';
 import { useStyles } from '../theme';
+import { nom, useI18n } from '../i18n';
 
 const creditoTxt = (f: FotoEspecie) => `Foto: ${f.autor} · ${f.licencia} · Wikimedia Commons`;
 
 /** Miniatura con foto por URL (caché del sistema) o marcador si falta o falla. Si `ampliable`, al tocarla se abre en grande. */
 function Miniatura({ foto, titulo, marcador, size, radius, ampliable }: { foto?: FotoEspecie; titulo: string; marcador: string; size: number; radius: number; ampliable?: boolean }) {
+  const { tx } = useI18n();
   const [fallo, setFallo] = useState(false);
   const [grande, setGrande] = useState(false);
   const s = useStyles((t) => ({
@@ -19,16 +21,16 @@ function Miniatura({ foto, titulo, marcador, size, radius, ampliable }: { foto?:
   const contenido = (
     <View style={s.box}>
       {hayFoto ? (
-        <Image source={{ uri: foto!.url, cache: 'force-cache' }} style={{ width: size, height: size }} resizeMode="cover" onError={() => setFallo(true)} accessibilityLabel={`Foto de ${titulo}`} />
+        <Image source={{ uri: foto!.url, cache: 'force-cache' }} style={{ width: size, height: size }} resizeMode="cover" onError={() => setFallo(true)} accessibilityLabel={tx('Foto de {titulo}', { titulo })} />
       ) : (
-        <Text style={{ fontSize: size * 0.5 }} accessibilityLabel="Sin foto">{marcador}</Text>
+        <Text style={{ fontSize: size * 0.5 }} accessibilityLabel={tx('Sin foto')}>{marcador}</Text>
       )}
     </View>
   );
   if (!ampliable || !hayFoto) return contenido;
   return (
     <>
-      <Pressable onPress={() => setGrande(true)} accessibilityRole="imagebutton" accessibilityLabel={`Ampliar foto de ${titulo}`}>{contenido}</Pressable>
+      <Pressable onPress={() => setGrande(true)} accessibilityRole="imagebutton" accessibilityLabel={tx('Ampliar foto de {titulo}', { titulo })}>{contenido}</Pressable>
       <ImageViewer foto={grande ? { url: foto!.url, titulo, credito: creditoTxt(foto!), fuente: foto!.fuente } : null} onClose={() => setGrande(false)} />
     </>
   );
@@ -36,12 +38,14 @@ function Miniatura({ foto, titulo, marcador, size, radius, ampliable }: { foto?:
 
 /** Foto de la especie o, si falta o falla, un marcador de pecera. */
 export function FishPhoto({ sp, size = 46, radius, ampliable }: { sp: Pick<Species, 'id' | 'nombreComun' | 'agua'>; size?: number; radius?: number; ampliable?: boolean }) {
-  return <Miniatura foto={fotoDe(sp.id)} titulo={sp.nombreComun} marcador={sp.agua === 'marina' ? '🐠' : '🐟'} size={size} radius={radius ?? size / 2} ampliable={ampliable} />;
+  useI18n();
+  return <Miniatura foto={fotoDe(sp.id)} titulo={nom(sp)} marcador={sp.agua === 'marina' ? '🐠' : '🐟'} size={size} radius={radius ?? size / 2} ampliable={ampliable} />;
 }
 
 /** Foto de la planta o, si falta o falla, el marcador 🌿. */
 export function PlantPhoto({ plant, size = 46, radius, ampliable }: { plant: { id: string; nombreComun: string }; size?: number; radius?: number; ampliable?: boolean }) {
-  return <Miniatura foto={fotoPlantaDe(plant.id)} titulo={plant.nombreComun} marcador="🌿" size={size} radius={radius ?? size / 2} ampliable={ampliable} />;
+  useI18n();
+  return <Miniatura foto={fotoPlantaDe(plant.id)} titulo={nom(plant)} marcador="🌿" size={size} radius={radius ?? size / 2} ampliable={ampliable} />;
 }
 
 /** Crédito de la foto (autor, licencia y enlace). Nada si la especie no tiene foto. */

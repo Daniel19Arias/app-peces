@@ -1,4 +1,5 @@
 import { nuevoId } from './diary';
+import { localeActual, txAhora } from '../i18n/strings';
 
 export type ListaCompra = 'deseo' | 'compra';
 
@@ -17,7 +18,7 @@ export const MAX_ITEMS = 200;
 export function crearItem(nombre: string, precio: number, cantidad = 1, lista: ListaCompra = 'deseo'): ItemCompra {
   return {
     id: nuevoId(),
-    nombre: nombre.trim().slice(0, 60) || 'Sin nombre',
+    nombre: nombre.trim().slice(0, 60) || txAhora('Sin nombre'),
     precio: Number.isFinite(precio) ? Math.min(100_000, Math.max(0, Math.round(precio * 100) / 100)) : 0,
     cantidad: Math.min(999, Math.max(1, Math.round(cantidad) || 1)),
     lista, comprado: false,
@@ -49,7 +50,7 @@ export function totalComprado(items: readonly ItemCompra[]): number {
 /** Pasa un deseo a la lista de compra (o al revés). */
 export const moverItem = (i: ItemCompra): ItemCompra => ({ ...i, lista: i.lista === 'deseo' ? 'compra' : 'deseo' });
 
-export const formatoEuro = (n: number) => `${n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+export const formatoEuro = (n: number) => `${n.toLocaleString(localeActual(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 export function limpiaCompras(x: unknown): ItemCompra[] {
   if (!Array.isArray(x)) return [];

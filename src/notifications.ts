@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { MAX_AVISOS, proximosAvisos, tipoInfo } from './logic';
 import type { Recordatorio } from './logic';
+import { txAhora } from './i18n/strings';
 
 /**
  * Avisos locales con expo-notifications (funcionan en Expo Go, sin servidor).
@@ -29,7 +30,7 @@ export type EstadoAvisos = 'si' | 'no-permiso' | 'no-disponible';
 const CANAL = 'cuidados';
 async function preparaCanal(N: Mod) {
   if (Platform.OS === 'android') {
-    await N.setNotificationChannelAsync(CANAL, { name: 'Cuidados del acuario', importance: N.AndroidImportance.DEFAULT });
+    await N.setNotificationChannelAsync(CANAL, { name: txAhora('Cuidados del acuario'), importance: N.AndroidImportance.DEFAULT });
   }
 }
 
@@ -70,7 +71,7 @@ export async function programar(r: Recordatorio, acuario: string, ahora = Date.n
     try {
       await N.scheduleNotificationAsync({
         identifier: idAviso(r, i),
-        content: { title: `${info.emoji} ${r.titulo}`, body: `${acuario}: ${info.texto}`, sound: true },
+        content: { title: `${info.emoji} ${txAhora(r.titulo)}`, body: `${acuario}: ${txAhora(info.texto)}`, sound: true },
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(t), channelId: CANAL },
       });
       n++;
@@ -85,7 +86,7 @@ export async function avisoDePrueba(): Promise<boolean> {
   if (!N || (await estadoAvisos(false)) !== 'si') return false;
   try {
     await N.scheduleNotificationAsync({
-      content: { title: '🐠 ¡Funciona!', body: 'Así te avisará la app de los cuidados de tu acuario.', sound: true },
+      content: { title: txAhora('🐠 ¡Funciona!'), body: txAhora('Así te avisará la app de los cuidados de tu acuario.'), sound: true },
       trigger: { type: N.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CANAL },
     });
     return true;

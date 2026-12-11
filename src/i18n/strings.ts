@@ -1,3 +1,4 @@
+import { EN_TEXTOS } from './en';
 /** Idiomas y textos. Lógica pura (sin React) para poder probarla. */
 export type Idioma = 'es' | 'en';
 export const IDIOMAS: readonly Idioma[] = ['es', 'en'];
@@ -107,6 +108,14 @@ export const en: Record<Clave, string> = {
   'dg.ninguno': 'I cannot find a clear problem with those symptoms. Test the water (ammonia, nitrite) and, if in doubt, ask a specialist shop.',
 };
 
+/**
+ * Idioma activo para código que no es un componente (lógica, avisos, errores).
+ * El proveedor de i18n lo actualiza en cuanto cambia el idioma.
+ */
+let idiomaActual: Idioma = 'es';
+export const setIdiomaActual = (l: Idioma) => { idiomaActual = l; };
+export const getIdiomaActual = (): Idioma => idiomaActual;
+
 export const DICCIONARIOS: Record<Idioma, Record<Clave, string>> = { es, en };
 
 /** Traduce una clave y sustituye `{nombre}` por los valores dados. Si falta en inglés, cae al español. */
@@ -116,63 +125,26 @@ export function traduce(lang: Idioma, clave: Clave, vars?: Record<string, string
   return txt;
 }
 
-/** Textos en inglés de las fichas que salen del diagnóstico por foto (los ids son los de `PROBLEMAS`). */
-export const PROBLEMAS_EN: Record<string, { nombre: string; causas: string[]; hacer: string[]; veterinario: string }> = {
-  'punto-blanco': {
-    nombre: 'White spot (Ich)',
-    causas: ['A parasite that arrives with new fish or after a sudden temperature change or stress.'],
-    hacer: [
-      'Raise the temperature slowly by 1–2 °C a day to about 28–30 °C if your fish tolerate it (not for cold-water fish).',
-      'Add aeration: warm water holds less oxygen.',
-      'Buy a medication specific to white spot at a shop and follow the label to the end, even when the spots are gone.',
-      'Vacuum the substrate and change 20 % of the water every 2–3 days; remove activated carbon from the filter during treatment.',
-    ],
-    veterinario: 'If more than half of the fish are affected, if some have damaged skin, or if there is no improvement after 5–7 days.',
-  },
-  terciopelo: {
-    nombre: 'Velvet disease (Oodinium)',
-    causas: ['A very small parasite: the skin looks dusted with gold powder.'],
-    hacer: ['Use a specific treatment from a shop; it takes time and is delicate.', 'Darken the tank for a few days and change water often.'],
-    veterinario: 'It is serious and spreads fast: ask a specialist shop or a fish vet for help.',
-  },
-  hongos: {
-    nombre: 'Fungus',
-    causas: ['Wounds from fights or rubbing.', 'Dirty water or rotting leftover food.', 'A fish weakened by stress.'],
-    hacer: [
-      'If you can, move the affected fish to a separate container with water from the tank.',
-      'Improve water quality: change 25 % and remove leftover food.',
-      'Use an aquarium antifungal medication and follow the label.',
-    ],
-    veterinario: 'If the fluff grows fast, covers a lot of the body, or the fish stops eating.',
-  },
-  'podredumbre-aletas': {
-    nombre: 'Fin rot',
-    causas: ['Water with a lot of ammonia, nitrite or nitrate.', 'Fin nipping by other fish.', 'Stress or bacteria taking advantage of a wound.'],
-    hacer: [
-      'Test ammonia, nitrite and nitrate and change 30 % of the water.',
-      'Check whether a tank mate nips fins and separate it if needed.',
-      'If it gets worse, treat with an aquarium antibacterial.',
-    ],
-    veterinario: 'If the rot reaches the body, there are red or bleeding areas, or the fish is very weak.',
-  },
-  'ojos-saltones': {
-    nombre: 'Pop-eye (exophthalmia)',
-    causas: ['Poor water quality (the most common cause).', 'Bacterial infection or an injury.'],
-    hacer: [
-      'Test the water and change 30 %.',
-      'Keep the fish calm, in low light.',
-      'If only one eye is affected it is usually an injury; if both, suspect the water.',
-    ],
-    veterinario: 'If it lasts more than a week or the eyes turn cloudy.',
-  },
-  hidropesia: {
-    nombre: 'Dropsy',
-    causas: ['An internal bacterial infection or kidney failure, often from poor water quality or prolonged stress.'],
-    hacer: [
-      'Move the fish to a quiet container with clean tank water.',
-      'Improve the water in the main tank and watch the others.',
-      'A specific antibacterial can help if started early, but the outlook is usually guarded.',
-    ],
-    veterinario: 'Consult a fish vet or a specialist shop as soon as possible.',
-  },
-};
+
+/** Sustituye `{nombre}` por los valores dados. */
+export function rellena(txt: string, vars?: Record<string, string | number>): string {
+  if (vars) for (const [k, v] of Object.entries(vars)) txt = txt.split(`{${k}}`).join(String(v));
+  return txt;
+}
+
+/**
+ * Traduce un texto escrito en español (la propia frase es la clave) al idioma indicado.
+ * Las partes variables van como `{n}` y se rellenan con `vars`. Si falta la traducción al
+ * inglés se muestra el español (y el test `sinTraducir` avisa de que falta).
+ */
+export function tx(lang: Idioma, es: string, vars?: Record<string, string | number>): string {
+  return rellena(lang === 'en' ? EN_TEXTOS[es] ?? es : es, vars);
+}
+
+/** Igual que `tx`, pero con el idioma activo: para lógica, avisos y errores fuera de los componentes. */
+export const txAhora = (es: string, vars?: Record<string, string | number>) => tx(idiomaActual, es, vars);
+
+export { T } from './marca';
+
+/** Código de idioma para formatear números y fechas (`toLocaleString`). */
+export const localeActual = (): string => (idiomaActual === 'en' ? 'en-GB' : 'es-ES');

@@ -4,11 +4,14 @@ import type { Issue, Severity, Species, TankFish, TipoAgua, WaterParams } from '
 import { checkPair, checkSameSpecies, worst } from './compatibility';
 import { LITROS_POR_CM } from './tankCheck';
 import { checkWaterForSpecies } from './waterCheck';
+import { nom } from '../i18n/datos';
+import { txAhora } from '../i18n/strings';
 
 export type Categoria =
   | 'tipo' | 'temperatura' | 'ph' | 'dureza' | 'temperamento'
   | 'tamano' | 'litros' | 'nivel' | 'grupo' | 'plantas';
 
+/** Nombre (en español) de cada categoría; para mostrarlo, pásalo por `tx`. */
 export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   tipo: 'Tipo de agua', temperatura: 'Temperatura', ph: 'pH', dureza: 'Dureza',
   temperamento: 'Carácter', tamano: 'Tamaño', litros: 'Litros', nivel: 'Zona del acuario',
@@ -54,32 +57,32 @@ const CATEGORIA_POR_CODIGO: [RegExp, Categoria][] = [
 
 function accionPara(i: Issue, cat: Categoria, nuevo: Species): string {
   switch (cat) {
-    case 'tipo': return 'No lo añadas a este acuario: agua dulce y marina no se pueden mezclar. Crea otro acuario.';
+    case 'tipo': return txAhora('No lo añadas a este acuario: agua dulce y marina no se pueden mezclar. Crea otro acuario.');
     case 'temperatura':
       return i.code.startsWith('rango')
-        ? 'Prefieren temperaturas distintas: no los juntes, o elige otra especie.'
-        : `Ajusta el calentador a ${nuevo.temperatura[0]}–${nuevo.temperatura[1]} °C (si tus otros peces lo aguantan) o elige otra especie.`;
+        ? txAhora('Prefieren temperaturas distintas: no los juntes, o elige otra especie.')
+        : txAhora('Ajusta el calentador a {a}–{b} °C (si tus otros peces lo aguantan) o elige otra especie.', { a: nuevo.temperatura[0], b: nuevo.temperatura[1] });
     case 'ph':
       return i.code.startsWith('rango')
-        ? 'Necesitan un pH distinto: mejor no juntarlos.'
-        : `Corrige el pH poco a poco, nunca de golpe, hasta ${nuevo.ph[0]}–${nuevo.ph[1]}.`;
+        ? txAhora('Necesitan un pH distinto: mejor no juntarlos.')
+        : txAhora('Corrige el pH poco a poco, nunca de golpe, hasta {a}–{b}.', { a: nuevo.ph[0], b: nuevo.ph[1] });
     case 'dureza':
       return i.code.startsWith('rango')
-        ? 'Necesitan una dureza distinta: mejor no juntarlos.'
-        : `Ajusta la dureza (GH) a ${nuevo.gh[0]}–${nuevo.gh[1]} °dGH poco a poco.`;
-    case 'temperamento': return 'Mejor elige un pez de carácter parecido; si lo añades, pon muchos escondites y vigila.';
+        ? txAhora('Necesitan una dureza distinta: mejor no juntarlos.')
+        : txAhora('Ajusta la dureza (GH) a {a}–{b} °dGH poco a poco.', { a: nuevo.gh[0], b: nuevo.gh[1] });
+    case 'temperamento': return txAhora('Mejor elige un pez de carácter parecido; si lo añades, pon muchos escondites y vigila.');
     case 'tamano':
       return i.code === 'depredacion'
-        ? 'No lo añadas: se comería a los peces más pequeños.'
+        ? txAhora('No lo añadas: se comería a los peces más pequeños.')
         : i.code === 'sobrepoblacion'
-          ? 'Usa un acuario más grande o añade menos peces.'
-          : 'Vigila que el grande no acose al pequeño y ofrece escondites.';
-    case 'litros': return `Necesita un acuario de al menos ${nuevo.litrosMinimos} L. Usa uno más grande.`;
+          ? txAhora('Usa un acuario más grande o añade menos peces.')
+          : txAhora('Vigila que el grande no acose al pequeño y ofrece escondites.');
+    case 'litros': return txAhora('Necesita un acuario de al menos {n} L. Usa uno más grande.', { n: nuevo.litrosMinimos });
     case 'grupo':
       return i.code === 'grupo-pequeno'
-        ? `Añade hasta ${nuevo.grupoMinimo} ejemplares: viven mejor en grupo.`
-        : i.code === 'solitario' ? 'Deja solo un ejemplar de esta especie.' : 'Ofrece escondites y espacio a cada uno.';
-    default: return 'Revisa la ficha de la especie.';
+        ? txAhora('Añade hasta {n} ejemplares: viven mejor en grupo.', { n: nuevo.grupoMinimo })
+        : i.code === 'solitario' ? txAhora('Deja solo un ejemplar de esta especie.') : txAhora('Ofrece escondites y espacio a cada uno.');
+    default: return txAhora('Revisa la ficha de la especie.');
   }
 }
 
@@ -101,7 +104,7 @@ export function testAnadirPez(acuario: AcuarioTest, nuevo: Species, cantidad?: n
   if (mezcla) {
     crudos.push({
       severity: 'incompatible', code: 'agua-mixta',
-      message: `${nuevo.nombreComun} es ${acuario.tipo === 'dulce' ? 'marino' : 'de agua dulce'} y tu acuario es ${acuario.tipo === 'dulce' ? 'de agua dulce' : 'marino'}.`,
+      message: txAhora(acuario.tipo === 'dulce' ? '{n} es marino y tu acuario es de agua dulce.' : '{n} es de agua dulce y tu acuario es marino.', { n: nom(nuevo) }),
     });
   } else {
     crudos.push(...checkWaterForSpecies(acuario.agua, nuevo));
@@ -113,7 +116,7 @@ export function testAnadirPez(acuario: AcuarioTest, nuevo: Species, cantidad?: n
     if (acuario.litros < nuevo.litrosMinimos) {
       crudos.push({
         severity: 'aviso', code: 'volumen-minimo',
-        message: `${nuevo.nombreComun}: se recomiendan al menos ${nuevo.litrosMinimos} L (tu acuario: ${acuario.litros} L).`,
+        message: txAhora('{n}: se recomiendan al menos {min} L (tu acuario: {l} L).', { n: nom(nuevo), min: nuevo.litrosMinimos, l: acuario.litros }),
       });
     }
     const cm = existentes.reduce((s, e) => s + e.sp.tallaAdultaCm * e.cantidad, 0) + nuevo.tallaAdultaCm * n;
@@ -121,7 +124,7 @@ export function testAnadirPez(acuario: AcuarioTest, nuevo: Species, cantidad?: n
     if (necesarios > acuario.litros) {
       crudos.push({
         severity: 'aviso', code: 'sobrepoblacion',
-        message: `Con este pez habría ${Math.round(cm)} cm de pez adulto, que necesitan ~${Math.round(necesarios)} L (tienes ${acuario.litros} L).`,
+        message: txAhora('Con este pez habría {cm} cm de pez adulto, que necesitan ~{need} L (tienes {l} L).', { cm: Math.round(cm), need: Math.round(necesarios), l: acuario.litros }),
       });
     }
   }
@@ -137,8 +140,8 @@ export function testAnadirPez(acuario: AcuarioTest, nuevo: Species, cantidad?: n
     if (nuevo.nivel && nuevo.nivel !== 'todos' && zonas.length > 0 && zonas.every((z) => z === nuevo.nivel)) {
       motivos.push({
         categoria: 'nivel', severity: 'aviso',
-        mensaje: `${nuevo.nombreComun} nada en la misma zona que todos tus peces (${nuevo.nivel === 'medio' ? 'zona media' : nuevo.nivel}); puede quedar muy apretado.`,
-        accion: 'Mejor un pez de otra zona (superficie, medio o fondo) para repartir el espacio.',
+        mensaje: txAhora('{n} nada en la misma zona que todos tus peces ({zona}); puede quedar muy apretado.', { n: nom(nuevo), zona: txAhora(nuevo.nivel === 'medio' ? 'zona media' : nuevo.nivel) }),
+        accion: txAhora('Mejor un pez de otra zona (superficie, medio o fondo) para repartir el espacio.'),
       });
     }
     // Plantas: herbívoros se las comen.
@@ -146,20 +149,20 @@ export function testAnadirPez(acuario: AcuarioTest, nuevo: Species, cantidad?: n
     if (nuevo.dieta === 'herbivoro' && plantas.length > 0) {
       motivos.push({
         categoria: 'plantas', severity: 'aviso',
-        mensaje: `${nuevo.nombreComun} es herbívoro y puede comerse tus plantas.`,
-        accion: 'Elige plantas duras (anubias, helecho de Java) o dale verdura aparte.',
+        mensaje: txAhora('{n} es herbívoro y puede comerse tus plantas.', { n: nom(nuevo) }),
+        accion: txAhora('Elige plantas duras (anubias, helecho de Java) o dale verdura aparte.'),
       });
     }
   }
 
   const severity = worst(motivos.map((m) => ({ severity: m.severity, code: m.categoria, message: m.mensaje })));
-  const titulo = severity === 'compatible' ? 'Cabe sin problemas' : severity === 'aviso' ? 'Cabe, pero con ojo' : 'No es buena idea';
+  const titulo = txAhora(severity === 'compatible' ? 'Cabe sin problemas' : severity === 'aviso' ? 'Cabe, pero con ojo' : 'No es buena idea');
   const consejo =
     severity === 'compatible'
-      ? `${nuevo.nombreComun} encaja con tu agua, tus peces y tus plantas. Puedes añadirlo.`
+      ? txAhora('{n} encaja con tu agua, tus peces y tus plantas. Puedes añadirlo.', { n: nom(nuevo) })
       : severity === 'aviso'
-        ? 'Se puede añadir si sigues los consejos de abajo.'
-        : 'Mejor no lo añadas tal cual: soluciona primero los motivos en rojo.';
+        ? txAhora('Se puede añadir si sigues los consejos de abajo.')
+        : txAhora('Mejor no lo añadas tal cual: soluciona primero los motivos en rojo.');
   const orden = { incompatible: 0, aviso: 1 } as const;
   motivos.sort((a, b) => orden[a.severity] - orden[b.severity]);
   return { severity, titulo, consejo, motivos };

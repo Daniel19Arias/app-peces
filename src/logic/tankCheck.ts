@@ -2,6 +2,8 @@ import { getSpecies } from '../data/species';
 import type { Issue, Severity, Tank } from '../types';
 import { checkPair, checkSameSpecies, worst } from './compatibility';
 import { checkWaterForSpecies } from './waterCheck';
+import { nom } from '../i18n/datos';
+import { txAhora } from '../i18n/strings';
 
 /** Litros de acuario recomendados por cada cm de pez adulto (regla orientativa ~1 pulgada/galón). */
 export const LITROS_POR_CM = 1.5;
@@ -23,7 +25,7 @@ export function checkTank(tank: Tank): TankReport {
       issues.push({
         severity: 'aviso',
         code: 'especie-desconocida',
-        message: `Especie desconocida: ${l.id}.`,
+        message: txAhora('Especie desconocida: {id}.', { id: l.id }),
       });
     }
   }
@@ -40,9 +42,7 @@ export function checkTank(tank: Tank): TankReport {
       issues.push({
         severity: 'aviso',
         code: 'volumen-minimo',
-        message:
-          `${especie.nombreComun}: se recomiendan al menos ${especie.litrosMinimos} L ` +
-          `(tu acuario: ${tank.litros} L).`,
+        message: txAhora('{n}: se recomiendan al menos {min} L (tu acuario: {l} L).', { n: nom(especie), min: especie.litrosMinimos, l: tank.litros }),
       });
     }
   }
@@ -61,9 +61,7 @@ export function checkTank(tank: Tank): TankReport {
     issues.push({
       severity: 'aviso',
       code: 'sobrepoblacion',
-      message:
-        `Posible sobrepoblación: ${Math.round(cmTotales)} cm de pez adulto necesitan ` +
-        `~${Math.round(litrosNecesarios)} L (tienes ${tank.litros} L).`,
+      message: txAhora('Posible sobrepoblación: {cm} cm de pez adulto necesitan ~{need} L (tienes {l} L).', { cm: Math.round(cmTotales), need: Math.round(litrosNecesarios), l: tank.litros }),
     });
   }
 

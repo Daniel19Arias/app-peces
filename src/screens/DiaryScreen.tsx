@@ -10,11 +10,13 @@ import type { TankState } from './tankState';
 import StripModal from './StripModal';
 import { AlbumCard } from './AlbumCard';
 import { ExportCard } from './ExportCard';
+import { useI18n } from '../i18n';
 
 const DIA = 86_400_000;
 const FLECHA = { sube: '↗ subiendo', baja: '↘ bajando', estable: '→ estable' } as const;
 
 export default function DiaryScreen({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const [param, setParam] = useState<ParamId>('ph');
   const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]['id']>('30d');
@@ -69,10 +71,10 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
     <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       <AlertasCard tank={tank} />
       <Card>
-        <SectionTitle>📈 Diario de «{tank.nombre}»</SectionTitle>
+        <SectionTitle>{tx('📈 Diario de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
         <View style={s.row}>
           {PARAMS.map((p) => (
-            <Chip key={p.id} label={`${p.emoji} ${p.nombre}`} selected={p.id === param} onPress={() => { setParam(p.id); setSel(null); }} />
+            <Chip key={p.id} label={`${p.emoji} ${tx(p.nombre)}`} selected={p.id === param} onPress={() => { setParam(p.id); setSel(null); }} />
           ))}
         </View>
         <View style={{ height: 8 }} />
@@ -84,11 +86,11 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
               <Text style={s.big}>{fmt(res.ultimo)}</Text>
               <Text style={s.sub}>
                 {FLECHA[res.tendencia]}
-                {estadoUlt === 'ok' ? ' · ✅ dentro de la zona ideal' : estadoUlt === 'fuera' ? ' · ⚠️ fuera de la zona ideal' : ''}
+                {estadoUlt === 'ok' ? tx(' · ✅ dentro de la zona ideal') : estadoUlt === 'fuera' ? tx(' · ⚠️ fuera de la zona ideal') : ''}
               </Text>
             </>
           ) : (
-            <Text style={s.sub}>Sin mediciones de {info.nombre.toLowerCase()} en este periodo.</Text>
+            <Text style={s.sub}>{tx('Sin mediciones de {nombre} en este periodo.', { nombre: tx(info.nombre).toLowerCase() })}</Text>
           )}
         </View>
 
@@ -98,46 +100,46 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
           ) : (
             <View style={s.empty}>
               <Text style={{ fontSize: 44 }}>🐠</Text>
-              <Text style={s.emptyText}>Aún no hay datos para dibujar la gráfica.{'\n'}Apunta tu primera medición.</Text>
-              {tank.registros.length === 0 && <Button label="Rellenar con datos de ejemplo" kind="ghost" small onPress={() => tank.setRegistros(entradasEjemplo(Date.now()))} />}
+              <Text style={s.emptyText}>{tx('Aún no hay datos para dibujar la gráfica.')}{'\n'}{tx('Apunta tu primera medición.')}</Text>
+              {tank.registros.length === 0 && <Button label={tx('Rellenar con datos de ejemplo')} kind="ghost" small onPress={() => tank.setRegistros(entradasEjemplo(Date.now()))} />}
             </View>
           )}
         </View>
         <Text style={s.tip}>
-          {puntoSel ? `📍 ${fechaHora(puntoSel.t)} · ${fmt(puntoSel.v)}` : puntos.length ? 'Toca un punto de la línea para ver su valor.' : ''}
+          {puntoSel ? `📍 ${fechaHora(puntoSel.t)} · ${fmt(puntoSel.v)}` : puntos.length ? tx('Toca un punto de la línea para ver su valor.') : ''}
         </Text>
         {!rango && puntos.length > 0 && info.idealGenerico === null && (
-          <Text style={s.sub}>Añade peces al acuario para ver la zona ideal sombreada.</Text>
+          <Text style={s.sub}>{tx('Añade peces al acuario para ver la zona ideal sombreada.')}</Text>
         )}
 
         {res && (
           <View style={s.stats}>
-            <View style={s.stat}><Text style={s.statL}>Mínimo</Text><Text style={s.statV}>{fmt(res.min)}</Text></View>
-            <View style={s.stat}><Text style={s.statL}>Media</Text><Text style={s.statV}>{fmt(res.media)}</Text></View>
-            <View style={s.stat}><Text style={s.statL}>Máximo</Text><Text style={s.statV}>{fmt(res.max)}</Text></View>
+            <View style={s.stat}><Text style={s.statL}>{tx('Mínimo')}</Text><Text style={s.statV}>{fmt(res.min)}</Text></View>
+            <View style={s.stat}><Text style={s.statL}>{tx('Media')}</Text><Text style={s.statV}>{fmt(res.media)}</Text></View>
+            <View style={s.stat}><Text style={s.statL}>{tx('Máximo')}</Text><Text style={s.statV}>{fmt(res.max)}</Text></View>
           </View>
         )}
       </Card>
 
       <Card>
-        <SectionTitle>📝 Nueva medición</SectionTitle>
+        <SectionTitle>{tx('📝 Nueva medición')}</SectionTitle>
         {!form ? (
           <>
-            <Button label="+ Apuntar medición de hoy" onPress={abrirForm} />
+            <Button label={tx('+ Apuntar medición de hoy')} onPress={abrirForm} />
             <View style={{ height: 8 }} />
-            <Button label="🧪 Leer tira reactiva con la cámara" kind="ghost" onPress={() => setTira(true)} />
+            <Button label={tx('🧪 Leer tira reactiva con la cámara')} kind="ghost" onPress={() => setTira(true)} />
           </>
         ) : (
           <View>
             <View style={s.row}>
               {PARAMS.map((p) => (
-                <Stepper key={p.id} label={`${p.nombre}`} value={vals[p.id]} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setVals((o) => ({ ...o, [p.id]: v }))} />
+                <Stepper key={p.id} label={tx(p.nombre)} value={vals[p.id]} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setVals((o) => ({ ...o, [p.id]: v }))} />
               ))}
-              <Stepper label="Hace (días)" value={hace} unit="" step={1} min={0} max={365} onChange={setHace} />
+              <Stepper label={tx('Hace (días)')} value={hace} unit="" step={1} min={0} max={365} onChange={setHace} />
             </View>
             <View style={{ flexDirection: 'row', columnGap: 10 }}>
-              <View style={{ flex: 1 }}><Button label="Guardar" onPress={guardar} /></View>
-              <View style={{ flex: 1 }}><Button label="Cancelar" kind="ghost" onPress={() => setForm(false)} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Guardar')} onPress={guardar} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Cancelar')} kind="ghost" onPress={() => setForm(false)} /></View>
             </View>
           </View>
         )}
@@ -145,14 +147,14 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
 
       {lista.length > 0 && (
         <Card>
-          <SectionTitle>Últimas mediciones</SectionTitle>
+          <SectionTitle>{tx('Últimas mediciones')}</SectionTitle>
           {lista.map((e) => (
             <View key={e.id} style={s.item}>
               <View style={{ flex: 1 }}>
                 <Text style={s.itemDate}>{fechaHora(e.fecha)}</Text>
                 <Text style={s.itemVals}>{texto(e)}</Text>
               </View>
-              <Pressable style={s.del} accessibilityLabel="Borrar medición" onPress={() => tank.quitarRegistro(e.id)}>
+              <Pressable style={s.del} accessibilityLabel={tx('Borrar medición')} onPress={() => tank.quitarRegistro(e.id)}>
                 <Text style={{ fontSize: 18, color: t.muted }}>🗑️</Text>
               </Pressable>
             </View>

@@ -4,6 +4,8 @@ import type { Severity, Tank, TankFish } from '../types';
 import { checkPair, worst } from './compatibility';
 import { LITROS_POR_CM } from './tankCheck';
 import { plantFit } from './plantCheck';
+import { txAhora } from '../i18n/strings';
+import { nom } from '../i18n/datos';
 
 /** Un pez o una planta colocado en el esquema del acuario. x e y van de 0 (izquierda/arriba) a 1. */
 export interface Colocado {
@@ -104,7 +106,7 @@ export function estadoMapa(mapa: readonly Colocado[], tank: Tank): Record<string
       const fit = p ? plantFit(tank.agua, p) : 'aceptable';
       res[c.id] = {
         severity: fit === 'ideal' ? 'compatible' : fit === 'aceptable' ? 'aviso' : 'incompatible',
-        motivos: fit === 'ideal' ? [] : [fit === 'aceptable' ? 'Tu agua no es la ideal para esta planta.' : 'Esta planta no encaja con tu agua.'],
+        motivos: fit === 'ideal' ? [] : [fit === 'aceptable' ? txAhora('Tu agua no es la ideal para esta planta.') : txAhora('Esta planta no encaja con tu agua.')],
         cerca: [],
       };
       continue;
@@ -119,7 +121,7 @@ export function estadoMapa(mapa: readonly Colocado[], tank: Tank): Record<string
         if (!b) continue;
         const r = checkPair(a, b);
         if (r.severity === 'compatible') continue;
-        issues.push(...r.issues.map((i) => ({ ...i, message: `${b.nombreComun}: ${i.message}` })));
+        issues.push(...r.issues.map((i) => ({ ...i, message: `${nom(b)}: ${i.message}` })));
         if (Math.hypot(c.x - o.x, c.y - o.y) < DISTANCIA_CONFLICTO) cerca.push(o.id);
       }
     }

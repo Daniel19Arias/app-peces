@@ -7,9 +7,12 @@ import { PlantCard } from './PlantCard';
 import { Button, Chip, SearchBar } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
+import { T, nombreEn, useI18n } from '../i18n';
 
+const LUZ = { baja: T('Luz baja'), media: T('Luz media'), alta: T('Luz alta') } as const;
 const normaliza = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export default function PlantsScreen({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const [q, setQ] = useState('');
   const [luz, setLuz] = useState<Luz | 'todas'>('todas');
   const [foto, setFoto] = useState(false);
@@ -26,14 +29,14 @@ export default function PlantsScreen({ tank }: { tank: TankState }) {
       (p) =>
         (luz === 'todas' || p.luz === luz) &&
         (!soloAptas || plantFit(tank.tank.agua, p) !== 'no-apta') &&
-        (!nq || normaliza(`${p.nombreComun} ${p.nombreCientifico}`).includes(nq)),
+        (!nq || normaliza(`${p.nombreComun} ${nombreEn(p.id) ?? ''} ${p.nombreCientifico}`).includes(nq)),
     );
   }, [q, luz, soloAptas, tank.tank.agua]);
 
   if (tank.tipo === 'marina') {
     return (
       <View style={{ padding: 24 }}>
-        <Text style={s.note}>🌊 Las plantas de esta lista son de agua dulce. Tu acuario es marino; las algas y corales aún no están en la app.</Text>
+        <Text style={s.note}>{tx('🌊 Las plantas de esta lista son de agua dulce. Tu acuario es marino; las algas y corales aún no están en la app.')}</Text>
       </View>
     );
   }
@@ -48,20 +51,20 @@ export default function PlantsScreen({ tank }: { tank: TankState }) {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View>
-          <View style={{ marginBottom: 10 }}><Button label="📷 Identificar una planta por foto" onPress={() => setFoto(true)} /></View>
+          <View style={{ marginBottom: 10 }}><Button label={tx('📷 Identificar una planta por foto')} onPress={() => setFoto(true)} /></View>
           <SearchBar value={q} onChangeText={setQ} placeholder={`Buscar entre ${PLANTS.length} plantas…`} />
-          <Text style={s.note}>Se comparan con el agua de tu acuario ({tank.temperatura} °C, pH {tank.ph.toFixed(1)}, GH {tank.gh}).</Text>
+          <Text style={s.note}>{tx('Se comparan con el agua de tu acuario ({temperatura} °C, pH {ph}, GH {gh}).', { temperatura: tank.temperatura, ph: tank.ph.toFixed(1), gh: tank.gh })}</Text>
           <View style={s.row}>
-            <Chip label={soloAptas ? '✔ Solo las que encajan' : 'Mostrar todas'} selected={soloAptas} onPress={() => setSoloAptas((v) => !v)} />
+            <Chip label={soloAptas ? tx('✔ Solo las que encajan') : tx('Mostrar todas')} selected={soloAptas} onPress={() => setSoloAptas((v) => !v)} />
             {(['todas', 'baja', 'media', 'alta'] as const).map((l) => (
-              <Chip key={l} label={l === 'todas' ? 'Cualquier luz' : `Luz ${l}`} selected={luz === l} onPress={() => setLuz(l)} />
+              <Chip key={l} label={l === 'todas' ? tx('Cualquier luz') : tx(LUZ[l])} selected={luz === l} onPress={() => setLuz(l)} />
             ))}
           </View>
           <Text style={[s.note, { marginTop: 4 }]}>{lista.length} plantas</Text>
         </View>
       }
       renderItem={({ item }) => <PlantCard p={item} tank={tank} />}
-      ListEmptyComponent={<Text style={s.empty}>Ninguna planta encaja con esa agua. Prueba «Mostrar todas».</Text>}
+      ListEmptyComponent={<Text style={s.empty}>{tx('Ninguna planta encaja con esa agua. Prueba «Mostrar todas».')}</Text>}
     />
     </>
   );

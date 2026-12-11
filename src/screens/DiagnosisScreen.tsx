@@ -4,14 +4,14 @@ import { SINTOMAS, avisosGraves, diagnosticar } from '../logic';
 import type { SintomaId } from '../logic';
 import { Button, Card, Chip, SectionTitle } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
-import { PROBLEMAS_EN, useI18n } from '../i18n';
+import { useI18n } from '../i18n';
 import PhotoDiagnosis from './PhotoDiagnosis';
 
 const URG = { baja: 'ok', media: 'aviso', alta: 'incompatible' } as const;
 
 export default function DiagnosisScreen() {
   const t = useTheme();
-  const { t: tr, lang } = useI18n();
+  const { t: tr, tx } = useI18n();
   const [manual, setManual] = useState(false);
   const [sel, setSel] = useState<SintomaId[]>([]);
   const res = useMemo(() => diagnosticar(sel), [sel]);
@@ -27,7 +27,7 @@ export default function DiagnosisScreen() {
   }));
   const grupo = (g: 'pez' | 'agua') => (
     <View style={s.row}>
-      {SINTOMAS.filter((x) => x.grupo === g).map((x) => <Chip key={x.id} label={`${x.emoji} ${x.texto}`} selected={sel.includes(x.id)} onPress={() => alternar(x.id)} />)}
+      {SINTOMAS.filter((x) => x.grupo === g).map((x) => <Chip key={x.id} label={`${x.emoji} ${tx(x.texto)}`} selected={sel.includes(x.id)} onPress={() => alternar(x.id)} />)}
     </View>
   );
 
@@ -48,27 +48,26 @@ export default function DiagnosisScreen() {
       </Card>}
 
       {graves.map((g) => (
-        <Card key={g}><Text style={{ color: t.incompatible.fg, fontWeight: '700', lineHeight: 20 }}>⛔ {g}</Text></Card>
+        <Card key={g}><Text style={{ color: t.incompatible.fg, fontWeight: '700', lineHeight: 20 }}>⛔ {tx(g)}</Text></Card>
       ))}
 
       {sel.length > 0 && res.length === 0 && <Card><Text style={s.sub}>{tr('dg.ninguno')}</Text></Card>}
 
       {res.map((r, i) => {
         const p = r.problema;
-        const en = lang === 'en' ? PROBLEMAS_EN[p.id] : undefined;
         return (
           <Card key={p.id}>
-            <Text style={s.name}>{p.emoji} {en?.nombre ?? p.nombre}</Text>
+            <Text style={s.name}>{p.emoji} {tx(p.nombre)}</Text>
             <View style={s.row}>
               <Chip label={i === 0 ? tr('dg.probable') : tr('dg.posible')} tone={i === 0 ? 'aviso' : 'muted'} />
               <Chip label={tr(`dg.urg.${p.urgencia}`)} tone={URG[p.urgencia]} />
             </View>
             <Text style={s.h}>{tr('dg.causas')}</Text>
-            {(en?.causas ?? p.causas).map((c) => <Text key={c} style={s.li}>• {c}</Text>)}
+            {p.causas.map((c) => <Text key={c} style={s.li}>• {tx(c)}</Text>)}
             <Text style={s.h}>{tr('dg.hacer')}</Text>
-            {(en?.hacer ?? p.hacer).map((c, k) => <Text key={c} style={s.li}>{k + 1}. {c}</Text>)}
+            {p.hacer.map((c, k) => <Text key={c} style={s.li}>{k + 1}. {tx(c)}</Text>)}
             {p.veterinario && (
-              <View style={s.vet}><Text style={{ color: t.aviso.fg, fontSize: 13.5, lineHeight: 19 }}>🩺 <Text style={{ fontWeight: '800' }}>{tr('dg.vet')}</Text>{en?.veterinario ?? p.veterinario}</Text></View>
+              <View style={s.vet}><Text style={{ color: t.aviso.fg, fontSize: 13.5, lineHeight: 19 }}>🩺 <Text style={{ fontWeight: '800' }}>{tr('dg.vet')}</Text>{tx(p.veterinario)}</Text></View>
             )}
           </Card>
         );

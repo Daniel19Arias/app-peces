@@ -1,5 +1,6 @@
 import { getSpecies } from '../data/species';
 import type { TankFish, TipoAgua } from '../types';
+import { localeActual, txAhora } from '../i18n/strings';
 
 /** Litros a partir de las medidas en cm. `llenado` = fracción del cristal que realmente tiene agua (0-1). */
 export function litrosDesdeMedidas(largoCm: number, anchoCm: number, altoCm: number, llenado = 0.9): number {
@@ -45,16 +46,16 @@ export function cuantosCaben(litros: number, peces: readonly TankFish[], species
   const ya = peces.find((p) => p.speciesId === speciesId)?.cantidad ?? 0;
   const oc = ocupacion(litros, peces, tipo);
   let mas = Math.max(0, Math.floor(oc.libreCm / sp.tallaAdultaCm));
-  let motivo = 'Según los centímetros de pez adulto que admite el agua.';
+  let motivo = txAhora('Según los centímetros de pez adulto que admite el agua.');
   if (sp.solitario) {
     mas = Math.max(0, Math.min(mas, 1 - ya));
-    motivo = 'Esta especie es solitaria: mejor uno solo.';
+    motivo = txAhora('Esta especie es solitaria: mejor uno solo.');
   }
   if (litros < sp.litrosMinimos) {
-    return { masCaben: 0, total: ya, motivo: `Esta especie necesita al menos ${sp.litrosMinimos} L y tu acuario tiene ${Math.round(litros)} L.` };
+    return { masCaben: 0, total: ya, motivo: txAhora('Esta especie necesita al menos {litrosMinimos} L y tu acuario tiene {litros} L.', { litrosMinimos: sp.litrosMinimos, litros: Math.round(litros) }) };
   }
   if (ya + mas > 0 && ya + mas < sp.grupoMinimo && !sp.solitario) {
-    return { masCaben: 0, total: ya, motivo: `Viven en grupo (mínimo ${sp.grupoMinimo}) y no caben tantos.` };
+    return { masCaben: 0, total: ya, motivo: txAhora('Viven en grupo (mínimo {grupoMinimo}) y no caben tantos.', { grupoMinimo: sp.grupoMinimo }) };
   }
   return { masCaben: mas, total: ya + mas, motivo };
 }
@@ -69,7 +70,7 @@ export function dosis(litros: number, mlEtiqueta: number, litrosEtiqueta: number
   if (![litros, mlEtiqueta, litrosEtiqueta].every((n) => Number.isFinite(n) && n > 0)) return { ml: 0, texto: '—' };
   const ml = Math.round((litros * mlEtiqueta) / litrosEtiqueta * 100) / 100;
   const tapones = ml / 5;
-  return { ml, texto: `${ml.toLocaleString('es-ES', { maximumFractionDigits: 2 })} ml${ml >= 5 ? ` (≈ ${Math.round(tapones * 10) / 10} cucharaditas)` : ''}` };
+  return { ml, texto: `${ml.toLocaleString(localeActual(), { maximumFractionDigits: 2 })} ml${ml >= 5 ? ` (≈ ${Math.round(tapones * 10) / 10} ${txAhora('cucharaditas')})` : ''}` };
 }
 
 /** Litros de agua nueva en un cambio parcial. */
