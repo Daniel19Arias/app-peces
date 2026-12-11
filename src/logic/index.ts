@@ -9,3 +9,4 @@ export * from './reminders';
 export * from './calculator';
 export * from './diagnosis';
 export * from './cycling';
+export * from './addFishCheck';
