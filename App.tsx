@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, SafeAreaView, Text, View, useColorScheme } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useStyles } from './src/theme';
@@ -10,6 +10,9 @@ import DiaryScreen from './src/screens/DiaryScreen';
 import CareScreen from './src/screens/CareScreen';
 import TankScreen from './src/screens/TankScreen';
 import { useTankState } from './src/screens/tankState';
+import { Splash } from './src/components/Splash';
+import { autoActualizar, cargarUpdates } from './src/updates';
+import { toque } from './src/haptics';
 
 type Tab = 'acuario' | 'peces' | 'plantas' | 'cuidados' | 'diario';
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -63,7 +66,7 @@ function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) 
       <View style={s.bar}>
         {TABS.map((x) => (
           <View key={x.id} style={{ flex: 1 }}>
-            <Squish style={s.tab} onPress={() => setTab(x.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === x.id }}>
+            <Squish style={s.tab} onPress={() => { if (tab !== x.id) toque(); setTab(x.id); }} accessibilityRole="tab" accessibilityState={{ selected: tab === x.id }}>
               <Pop active={tab === x.id} style={[s.pill, tab === x.id && s.pillOn]}><Text style={{ fontSize: 22 }}>{x.icon}</Text></Pop>
               <Text style={[s.tabLabel, tab === x.id && s.tabLabelOn]}>{x.label}</Text>
             </Squish>
@@ -78,9 +81,14 @@ export default function App() {
   const system = useColorScheme() === 'dark';
   const [override, setOverride] = useState<boolean | null>(null);
   const dark = override ?? system;
+  const [intro, setIntro] = useState(true);
+  const fin = useCallback(() => setIntro(false), []);
+  // Al abrir: busca una actualización y, si la hay, la aplica sola (en silencio si falla).
+  useEffect(() => { autoActualizar(cargarUpdates()); }, []);
   return (
     <ThemeProvider dark={dark}>
       <Shell dark={dark} toggleDark={() => setOverride(!dark)} />
+      {intro && <Splash onDone={fin} />}
     </ThemeProvider>
   );
 }

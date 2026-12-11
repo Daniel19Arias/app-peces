@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Modal, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { NOMBRE_CATEGORIA, testAnadirPez } from '../logic';
 import type { Species } from '../types';
 import { FadeIn, Pop } from '../components/Motion';
+import { aviso, exito } from '../haptics';
 import { Button, Card, Chip, useSeverityStyle } from '../components/ui';
 import { FishPhoto } from '../components/FishPhoto';
 import { useStyles } from '../theme';
@@ -35,6 +36,8 @@ export function CompatTestModal({
     meta: { color: t.muted, fontSize: 13, lineHeight: 19, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap' },
   }));
+  // Háptica según el veredicto al abrir el resultado.
+  useEffect(() => { if (visible) { if (r.severity === 'compatible') exito(); else aviso(); } }, [visible, r.severity]);
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={s.safe}>

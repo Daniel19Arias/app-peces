@@ -4,6 +4,7 @@ import { TIPOS_RECORDATORIO, crearRecordatorio, estadoRecordatorio, textoCuando,
 import type { TipoRecordatorio } from '../logic';
 import { Button, Card, Chip, SectionTitle, Stepper } from '../components/ui';
 import { avisoDePrueba, estadoAvisos } from '../notifications';
+import { exito } from '../haptics';
 import type { EstadoAvisos } from '../notifications';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
@@ -34,6 +35,7 @@ export default function RemindersScreen({ tank }: { tank: TankState }) {
     const e = await estadoAvisos(true);
     setPermiso(e);
     if (e !== 'si') return activar();
+    exito();
     setMsg((await avisoDePrueba()) ? '🔔 En 5 segundos debería sonar un aviso. Si no llega, mira que Expo Go tenga las notificaciones permitidas.' : 'No se pudo programar el aviso de prueba.');
   };
   const guardar = () => {
