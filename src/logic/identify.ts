@@ -1,4 +1,4 @@
-import type { Species } from '../types';
+import type { Plant, Species } from '../types';
 
 /** Candidata devuelta por el servicio de visión (aún sin enlazar con la base de datos). */
 export interface Candidata {
@@ -60,6 +60,31 @@ export function enlaza(c: Candidata, especies: readonly Species[]): Species | nu
 
 export const enlazaTodas = (cs: readonly Candidata[], especies: readonly Species[]): Resultado[] =>
   cs.map((c) => ({ ...c, species: enlaza(c, especies) }));
+
+/** Candidata de planta ya enlazada: `planta` es `null` si NO está en la base de datos. */
+export interface ResultadoPlanta extends Candidata {
+  planta: Plant | null;
+}
+
+/** Igual que `enlaza`, pero con la base de datos de plantas. Nunca inventa. */
+export function enlazaPlanta(c: Candidata, plantas: readonly Plant[]): Plant | null {
+  const sci = normaliza(c.nombreCientifico);
+  const com = normaliza(c.nombreComun);
+  return (
+    (sci && plantas.find((p) => normaliza(p.nombreCientifico) === sci)) ||
+    (com && plantas.find((p) => normaliza(p.nombreComun) === com)) ||
+    null
+  );
+}
+
+export const enlazaTodasPlantas = (cs: readonly Candidata[], plantas: readonly Plant[]): ResultadoPlanta[] =>
+  cs.map((c) => ({ ...c, planta: enlazaPlanta(c, plantas) }));
+
+export const DEMO_PLANTAS: readonly Candidata[] = [
+  { nombreComun: 'Anubias nana', nombreCientifico: 'Anubias barteri var. nana', confianza: 70 },
+  { nombreComun: 'Helecho de Java', nombreCientifico: 'Microsorum pteropus', confianza: 22 },
+  { nombreComun: 'Planta de ejemplo inexistente', nombreCientifico: 'Planta demonstrativa', confianza: 8 },
+];
 
 /** Resultado de ejemplo para el modo demo (no analiza la foto). */
 export const DEMO: readonly Candidata[] = [
