@@ -1,17 +1,18 @@
 import { nuevoId } from './diary';
 
-export type TipoRecordatorio = 'agua' | 'filtro' | 'comida' | 'otro';
+export type TipoRecordatorio = 'agua' | 'filtro' | 'abono' | 'comida' | 'otro';
 
 export interface TipoInfo { id: TipoRecordatorio; nombre: string; emoji: string; cadaDias: number; texto: string }
 
 export const TIPOS_RECORDATORIO: readonly TipoInfo[] = [
   { id: 'agua', nombre: 'Cambio de agua', emoji: '💧', cadaDias: 7, texto: 'Cambia entre un 20 y un 30 % del agua.' },
   { id: 'filtro', nombre: 'Limpiar filtro', emoji: '🧽', cadaDias: 30, texto: 'Aclara el filtro con agua del acuario, nunca con agua del grifo.' },
+  { id: 'abono', nombre: 'Abonado de plantas', emoji: '🌱', cadaDias: 7, texto: 'Echa el abono con la dosis de la etiqueta de tu producto.' },
   { id: 'comida', nombre: 'Dar de comer', emoji: '🍽️', cadaDias: 1, texto: 'Echa solo lo que se coman en 2 minutos.' },
   { id: 'otro', nombre: 'Otro', emoji: '🔔', cadaDias: 7, texto: 'Tarea del acuario.' },
 ];
 
-export const tipoInfo = (id: TipoRecordatorio): TipoInfo => TIPOS_RECORDATORIO.find((t) => t.id === id) ?? TIPOS_RECORDATORIO[3];
+export const tipoInfo = (id: TipoRecordatorio): TipoInfo => TIPOS_RECORDATORIO.find((t) => t.id === id) ?? (TIPOS_RECORDATORIO.find((t) => t.id === 'otro') as TipoInfo);
 
 export interface Recordatorio {
   id: string;

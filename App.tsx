@@ -15,18 +15,20 @@ import { Onboarding } from './src/components/Onboarding';
 import { marcarOnboardingVisto, onboardingVisto } from './src/storage';
 import { autoActualizar, cargarUpdates } from './src/updates';
 import { toque } from './src/haptics';
+import { I18nProvider, useI18n } from './src/i18n';
 
 type Tab = 'acuario' | 'peces' | 'plantas' | 'cuidados' | 'diario';
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'acuario', label: 'Mi acuario', icon: '🫧' },
-  { id: 'peces', label: 'Especies', icon: '🐠' },
-  { id: 'plantas', label: 'Plantas', icon: '🌿' },
-  { id: 'cuidados', label: 'Cuidados', icon: '🧰' },
-  { id: 'diario', label: 'Diario', icon: '📈' },
-];
+const TABS = [
+  { id: 'acuario', icon: '🫧' },
+  { id: 'peces', icon: '🐠' },
+  { id: 'plantas', icon: '🌿' },
+  { id: 'cuidados', icon: '🧰' },
+  { id: 'diario', icon: '📈' },
+] as const;
 
 function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) {
   const [tab, setTab] = useState<Tab>('acuario');
+  const { t: tr, lang, setLang } = useI18n();
   const tank = useTankState();
   const [bienvenida, setBienvenida] = useState(false);
   useEffect(() => { onboardingVisto().then((v) => { if (!v) setBienvenida(true); }); }, []);
@@ -53,9 +55,12 @@ function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) 
         <AquariumBackdrop />
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Peces 🐠</Text>
-          <Text style={s.sub}>Comprueba si tus peces pueden vivir juntos</Text>
+          <Text style={s.sub}>{tr('header.sub')}</Text>
         </View>
-        <Pressable accessibilityLabel="Cambiar entre modo claro y oscuro" style={s.mode} onPress={toggleDark}>
+        <Pressable accessibilityLabel={tr('lang.toggle')} style={[s.mode, { marginRight: 8 }]} onPress={() => setLang(lang === 'es' ? 'en' : 'es')}>
+          <Text style={{ fontSize: 13, fontWeight: '900', color: '#fff' }}>{lang === 'es' ? 'EN' : 'ES'}</Text>
+        </Pressable>
+        <Pressable accessibilityLabel={tr('theme.toggle')} style={s.mode} onPress={toggleDark}>
           <Text style={{ fontSize: 19 }}>{dark ? '☀️' : '🌙'}</Text>
         </Pressable>
       </View>
@@ -73,7 +78,7 @@ function Shell({ dark, toggleDark }: { dark: boolean; toggleDark: () => void }) 
           <View key={x.id} style={{ flex: 1 }}>
             <Squish style={s.tab} onPress={() => { if (tab !== x.id) toque(); setTab(x.id); }} accessibilityRole="tab" accessibilityState={{ selected: tab === x.id }}>
               <Pop active={tab === x.id} style={[s.pill, tab === x.id && s.pillOn]}><Text style={{ fontSize: 22 }}>{x.icon}</Text></Pop>
-              <Text style={[s.tabLabel, tab === x.id && s.tabLabelOn]}>{x.label}</Text>
+              <Text style={[s.tabLabel, tab === x.id && s.tabLabelOn]}>{tr(`tab.${x.id}`)}</Text>
             </Squish>
           </View>
         ))}
@@ -92,9 +97,11 @@ export default function App() {
   // Al abrir: busca una actualización y, si la hay, la aplica sola (en silencio si falla).
   useEffect(() => { autoActualizar(cargarUpdates()); }, []);
   return (
-    <ThemeProvider dark={dark}>
-      <Shell dark={dark} toggleDark={() => setOverride(!dark)} />
-      {intro && <Splash onDone={fin} />}
-    </ThemeProvider>
+    <I18nProvider>
+      <ThemeProvider dark={dark}>
+        <Shell dark={dark} toggleDark={() => setOverride(!dark)} />
+        {intro && <Splash onDone={fin} />}
+      </ThemeProvider>
+    </I18nProvider>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logic';
-import type { Aquarium, Ciclado, Colocado, Entry, Foto, Recordatorio } from '../logic';
+import { anadirHecho, checkTank, crearAcuario, marcarHecho, moverItem, nuevoId, posponer, registrarHecho } from '../logic';
+import type { Aquarium, Ciclado, Colocado, Entry, Foto, ItemCompra, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
 import { borrarFoto, cargar, guardar } from '../storage';
 import { exito, toque } from '../haptics';
@@ -103,7 +103,26 @@ export function useTankState() {
       cancelar(r).catch(() => {});
       edita((a) => ({ recordatorios: a.recordatorios.filter((x) => x.id !== r.id) }));
     },
-    recordatorioHecho: (id: string) => { exito(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, Date.now()) : x)) })); },
+    recordatorioHecho: (id: string) => {
+      exito();
+      edita((a) => {
+        const ahora = Date.now();
+        const r = a.recordatorios.find((x) => x.id === id);
+        return {
+          recordatorios: a.recordatorios.map((x) => (x.id === id ? marcarHecho(x, ahora) : x)),
+          hechos: r ? anadirHecho(a.hechos, registrarHecho(r, ahora)) : a.hechos,
+        };
+      });
+    },
+    // Historial de tareas hechas
+    hechos: activo.hechos,
+    quitarHecho: (id: string) => edita((a) => ({ hechos: a.hechos.filter((h) => h.id !== id) })),
+    // Lista de deseos y de compra
+    compras: activo.compras,
+    anadirCompra: (i: ItemCompra) => edita((a) => ({ compras: [...a.compras, i] })),
+    editarCompra: (i: ItemCompra) => edita((a) => ({ compras: a.compras.map((x) => (x.id === i.id ? i : x)) })),
+    moverCompra: (id: string) => edita((a) => ({ compras: a.compras.map((x) => (x.id === id ? moverItem(x) : x)) })),
+    quitarCompra: (id: string) => edita((a) => ({ compras: a.compras.filter((x) => x.id !== id) })),
     recordatorioPosponer: (id: string) => { toque(); edita((a) => ({ recordatorios: a.recordatorios.map((x) => (x.id === id ? posponer(x, Date.now()) : x)) })); },
     // Ciclado
     ciclado: activo.ciclado,
