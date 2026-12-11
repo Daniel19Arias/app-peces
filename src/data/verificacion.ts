@@ -1,4 +1,5 @@
 import type { Species } from '../types';
+import { FILAS_VERIF } from './verificacionLote';
 
 /**
  * Fichas contrastadas con una fuente fiable. Se aplican POR ENCIMA de los datos
@@ -90,8 +91,20 @@ export const VERIFICACIONES: Record<string, Verificacion> = {
 
 /** Aplica la verificación (si existe) a una ficha. */
 export function aplicarVerificacion(s: Species): Species {
-  const v = VERIFICACIONES[s.id];
-  if (!v) return s;
+  let v = VERIFICACIONES[s.id];
+  if (!v) {
+    const f = FILAS_VERIF.find((r) => r[0] === s.id);
+    if (!f) return s;
+    const sl = f[8] / 10;
+    const ajustes: Partial<Species> = {
+      temperatura: [f[2], f[3]], ph: [f[4], f[5]], gh: [f[6], f[7]],
+      ...(Math.abs(s.tallaAdultaCm - sl) / sl > 0.25 && { tallaAdultaCm: sl }),
+      ...(f[9] !== null && { litrosMinimos: f[9] }),
+      ...(f[10] !== null && { grupoMinimo: f[10] }),
+      revisar: undefined, confianza: 'alta',
+    };
+    v = { fuente: SF + f[1], ajustes };
+  }
   const out: Species = { ...s, ...v.ajustes, verificado: true, fuente: v.fuente, fechaVerificacion: FECHA_VERIFICACION };
   if (v.nota) out.notas = `${s.notas} ${v.nota}`;
   return out;
