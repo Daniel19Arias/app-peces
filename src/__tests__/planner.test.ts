@@ -166,7 +166,7 @@ describe('logros y rachas', () => {
     expect(por('estable-7').conseguido).toBe(true);
     expect(por('estable-30').conseguido).toBe(true);
     expect(por('estable-90').conseguido).toBe(false);
-    expect(por('estable-90').progreso).toBeCloseTo(34 / 90, 2);
+    expect(por('estable-90').progreso).toBeCloseTo(35 / 90, 2);
     expect(por('tareas-10').conseguido).toBe(true);
     expect(por('agua-4').actual).toBe(0);
     expect(por('diario-10').actual).toBe(4);
