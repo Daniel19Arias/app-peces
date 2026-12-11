@@ -195,13 +195,13 @@ export const PROBLEMAS: readonly Problema[] = [
   },
 ];
 
-export interface Resultado { problema: Problema; coincidencias: number; puntuacion: number }
+export interface ResultadoDiagnostico { problema: Problema; coincidencias: number; puntuacion: number }
 
 /** Ordena los problemas por parecido con los síntomas marcados. */
-export function diagnosticar(marcados: readonly SintomaId[]): Resultado[] {
+export function diagnosticar(marcados: readonly SintomaId[]): ResultadoDiagnostico[] {
   if (!marcados.length) return [];
   const set = new Set(marcados);
-  const out: Resultado[] = [];
+  const out: ResultadoDiagnostico[] = [];
   for (const p of PROBLEMAS) {
     const coinc = p.sintomas.filter((s) => set.has(s));
     if (!coinc.length) continue;
