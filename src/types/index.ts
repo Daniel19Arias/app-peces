@@ -44,6 +44,10 @@ export interface Species {
   dieta?: Dieta;
   /** `true` solo si alguien ha contrastado la ficha con una fuente fiable. Por defecto: sin verificar. */
   verificado?: boolean;
+  /** URL de la fuente con la que se contrastó la ficha (solo si `verificado`). */
+  fuente?: string;
+  /** Fecha (AAAA-MM-DD) del contraste con la fuente. */
+  fechaVerificacion?: string;
   /** Notas de compatibilidad y cuidado (español). */
   notas: string;
   /** 'media' = algunos valores varían según la fuente; revisar. */

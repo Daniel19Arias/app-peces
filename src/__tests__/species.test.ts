@@ -37,8 +37,12 @@ describe('ampliación de datos', () => {
       expect(s.dieta).toBeTruthy();
     }
   });
-  it('ninguna ficha se marca como verificada sin revisión real', () => {
-    expect(SPECIES.every((s) => !s.verificado)).toBe(true);
+  it('toda ficha verificada tiene fuente https y fecha', () => {
+    for (const s of SPECIES.filter((x) => x.verificado)) {
+      expect(s.fuente).toMatch(/^https:\/\//);
+      expect(s.fechaVerificacion).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+    expect(SPECIES.filter((x) => !x.verificado && x.fuente)).toHaveLength(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import type { Species } from '../types';
 import { Button, Card, Chip, Fact, UnverifiedNote } from '../components/ui';
 import { useStyles } from '../theme';
@@ -36,7 +36,7 @@ export function SpeciesCard({ sp, added, onAdd }: { sp: Species; added: boolean;
           <Chip label={sp.agua === 'marina' ? '🌊 Marino' : '💧 Dulce'} tone="muted" />
           <Chip label={TEMPERAMENTO[sp.temperamento]} tone={TONO[sp.temperamento]} />
           <Chip label={`${sp.tallaAdultaCm} cm`} tone="muted" />
-          {!sp.verificado && <Chip label="Sin verificar" tone="aviso" />}
+          {sp.verificado ? <Chip label="✅ Verificado" tone="ok" /> : <Chip label="Sin verificar" tone="aviso" />}
         </View>
       </Pressable>
       {open && (
@@ -51,7 +51,12 @@ export function SpeciesCard({ sp, added, onAdd }: { sp: Species; added: boolean;
             {sp.dieta && <Fact label="Dieta" value={DIETA[sp.dieta]} />}
           </View>
           <Text style={s.notes}>{sp.notas}</Text>
-          {sp.confianza === 'media' || !sp.verificado ? (
+          {sp.verificado && sp.fuente ? (
+            <Pressable onPress={() => Linking.openURL(sp.fuente!)} accessibilityRole="link">
+              <Text style={{ fontSize: 12.5, color: '#2e7d32', fontWeight: '700' }}>✅ Verificado ({sp.fechaVerificacion})</Text>
+              <Text style={{ fontSize: 12, textDecorationLine: 'underline' }}>Fuente: {sp.fuente.replace('https://', '')}</Text>
+            </Pressable>
+          ) : sp.confianza === 'media' || !sp.verificado ? (
             <UnverifiedNote revisar={sp.confianza === 'media' ? sp.revisar : 'Valores habituales de la literatura acuarística, aún no contrastados por un experto.'} />
           ) : null}
         </View>
