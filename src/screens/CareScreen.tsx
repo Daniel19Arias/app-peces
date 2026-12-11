@@ -6,18 +6,15 @@ import CalculatorScreen from './CalculatorScreen';
 import CyclingScreen from './CyclingScreen';
 import DiagnosisScreen from './DiagnosisScreen';
 import RemindersScreen from './RemindersScreen';
+import { useI18n } from '../i18n';
 import type { TankState } from './tankState';
 
 type Sub = 'avisos' | 'calculadora' | 'diagnostico' | 'ciclado';
-const SUBS: { id: Sub; label: string }[] = [
-  { id: 'avisos', label: '🔔 Avisos' },
-  { id: 'calculadora', label: '🧮 Calculadora' },
-  { id: 'diagnostico', label: '🩺 Diagnóstico' },
-  { id: 'ciclado', label: '🌱 Ciclado' },
-];
+const SUBS: Sub[] = ['avisos', 'calculadora', 'diagnostico', 'ciclado'];
 
 /** Pestaña «Cuidados»: agrupa recordatorios, calculadora, diagnóstico y guía de ciclado. */
 export default function CareScreen({ tank, goTo }: { tank: TankState; goTo: (t: 'diario') => void }) {
+  const { t } = useI18n();
   const [sub, setSub] = useState<Sub>('avisos');
   const s = useStyles(() => ({
     container: { padding: 16, paddingBottom: 28, maxWidth: 720, width: '100%', alignSelf: 'center' },
@@ -26,7 +23,7 @@ export default function CareScreen({ tank, goTo }: { tank: TankState; goTo: (t: 
   return (
     <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       <View style={s.chips}>
-        {SUBS.map((x) => <Chip key={x.id} label={x.label} selected={sub === x.id} onPress={() => setSub(x.id)} />)}
+        {SUBS.map((x) => <Chip key={x} label={t(`care.${x}`)} selected={sub === x} onPress={() => setSub(x)} />)}
       </View>
       {sub === 'avisos' && <RemindersScreen tank={tank} />}
       {sub === 'calculadora' && <CalculatorScreen tank={tank} />}
