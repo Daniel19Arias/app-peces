@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Linking, Modal, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { distancia, limitaDesplazamiento, limitaZoom, zoomPellizco } from '../logic/zoom';
@@ -9,7 +10,7 @@ export type FotoVisor = { url: string; titulo: string; credito?: string; fuente?
  * arrastre al ampliar, doble toque para ampliar/reducir y cierre tocando fuera o con ✕.
  * Solo usa APIs de React Native incluidas en Expo Go.
  */
-export function ImageViewer({ foto, onClose }: { foto: FotoVisor | null; onClose: () => void }) {
+export function ImageViewer({ foto, onClose, pie, onBorrar, onEditar }: { foto: FotoVisor | null; onClose: () => void; pie?: ReactNode; onBorrar?: () => void; onEditar?: () => void }) {
   const { width, height } = useWindowDimensions();
   const lado = Math.min(width - 24, height * 0.7, 900);
   const aparece = useRef(new Animated.Value(0)).current;
@@ -106,8 +107,23 @@ export function ImageViewer({ foto, onClose }: { foto: FotoVisor | null; onClose
               <Text style={{ color: '#ddd', fontSize: 12, textAlign: 'center', marginTop: 4, textDecorationLine: 'underline' }}>{foto.credito}</Text>
             </Pressable>
           ) : null}
+          {pie}
           <Text style={{ color: '#999', fontSize: 11, textAlign: 'center', marginTop: 4 }}>Pellizca para ampliar · toca fuera para cerrar</Text>
         </View>
+        {(onBorrar || onEditar) && (
+          <View style={{ position: 'absolute', top: 44, left: 16, flexDirection: 'row', columnGap: 10 }}>
+            {onEditar && (
+              <Pressable onPress={onEditar} accessibilityRole="button" accessibilityLabel="Editar título y nota" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 18 }}>✏️</Text>
+              </Pressable>
+            )}
+            {onBorrar && (
+              <Pressable onPress={onBorrar} accessibilityRole="button" accessibilityLabel="Borrar foto" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(220,60,60,0.75)', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 18 }}>🗑️</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
         <Pressable onPress={cierra} accessibilityRole="button" accessibilityLabel="Cerrar" style={{ position: 'absolute', top: 44, right: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff', fontSize: 20 }}>✕</Text>
         </Pressable>

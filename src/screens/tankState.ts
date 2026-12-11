@@ -89,6 +89,8 @@ export function useTankState() {
     // Álbum (la imagen ya está guardada con `guardarFoto`; aquí solo la ficha)
     fotos: activo.fotos,
     anadirFoto: (f: Foto) => { exito(); edita((a) => ({ fotos: [...a.fotos, f] })); },
+    editarFoto: (f: Foto) => edita((a) => ({ fotos: a.fotos.map((x) => (x.id === f.id ? f : x)) })),
+    quitarFotos: (ids: string[]) => { ids.forEach((id) => borrarFoto(id).catch(() => {})); edita((a) => ({ fotos: a.fotos.filter((f) => !ids.includes(f.id)) })); },
     quitarFoto: (id: string) => { borrarFoto(id).catch(() => {}); edita((a) => ({ fotos: a.fotos.filter((f) => f.id !== id) })); },
     // Recordatorios
     recordatorios: activo.recordatorios,
