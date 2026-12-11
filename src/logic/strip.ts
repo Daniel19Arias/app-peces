@@ -1,5 +1,6 @@
 import { PARAMS, paramInfo } from './diary';
 import type { ParamId } from './diary';
+import type { Idioma } from '../i18n/strings';
 
 /** Parámetros que se pueden leer de una tira reactiva (la temperatura no sale de una tira). */
 export const PARAMS_TIRA: readonly ParamId[] = ['ph', 'gh', 'amoniaco', 'nitritos', 'nitratos'];
@@ -13,7 +14,7 @@ export interface RespuestaTira {
 }
 
 /** Prompt (en español) para leer una tira reactiva. Pide `null` ante cualquier duda: nunca adivinar. */
-export function construyePromptTira(): string {
+export function construyePromptTira(idioma: Idioma = 'es'): string {
   const lista = PARAMS_TIRA.map((id) => {
     const p = paramInfo(id);
     return `- "${id}": ${p.nombre}${p.unidad ? ' en ' + p.unidad : ''} (entre ${p.min} y ${p.max})`;
@@ -28,7 +29,7 @@ Reglas estrictas:
 2. Si no ves la tabla de colores o no estás seguro de una zona concreta, pon null en ese parámetro. Es mejor null que un número inventado.
 3. No incluyas parámetros que la tira no tenga.
 4. Usa los números de la tabla de colores (el valor del cuadro más parecido), sin inventar decimales.
-Responde SOLO con JSON: {"legible": true|false, "valores": {"ph": numero|null, "gh": numero|null, "amoniaco": numero|null, "nitritos": numero|null, "nitratos": numero|null}}`;
+${idioma === 'en' ? 'If you add any free text, write it in English.\n' : ''}Responde SOLO con JSON: {"legible": true|false, "valores": {"ph": numero|null, "gh": numero|null, "amoniaco": numero|null, "nitritos": numero|null, "nitratos": numero|null}}`;
 }
 
 /** Valida la respuesta del modelo: descarta lo que no sea un número dentro de rango y redondea. */

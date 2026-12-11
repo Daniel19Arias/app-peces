@@ -19,7 +19,7 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
   const [tamano, setTamano] = useState<Tamano | 'todos'>('todos');
   const [banda, setBanda] = useState<BandaTemp | 'todas'>('todas');
   const [soloCompat, setSoloCompat] = useState(false);
-  const { t } = useI18n();
+  const { t, tx, lang } = useI18n();
   const s = useStyles((p) => ({
     head: { paddingBottom: 4 },
     count: { color: p.muted, fontSize: 13, marginBottom: 8, marginTop: 2 },
@@ -35,7 +35,7 @@ export default function SpeciesScreen({ tank }: { tank: TankState }) {
   );
   const lista = useMemo(
     () => filtraEspecies(SPECIES, { q, agua, temperamento: temp, tamano, temperatura: banda, compatibleCon: soloCompat ? acuario : null }),
-    [q, agua, temp, tamano, banda, soloCompat, acuario],
+    [q, agua, temp, tamano, banda, soloCompat, acuario, lang],
   );
   const hayFiltros = temp !== 'todos' || tamano !== 'todos' || banda !== 'todas' || soloCompat;
   const limpia = () => { setTemp('todos'); setTamano('todos'); setBanda('todas'); setSoloCompat(false); };

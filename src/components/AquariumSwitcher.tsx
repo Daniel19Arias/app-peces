@@ -3,9 +3,11 @@ import { Text, TextInput, View } from 'react-native';
 import type { TankState } from '../screens/tankState';
 import { useStyles, useTheme } from '../theme';
 import { Button, Chip } from './ui';
+import { useI18n } from '../i18n';
 
 /** Lista de acuarios guardados: cambiar, crear, renombrar y borrar. */
 export function AquariumSwitcher({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const [confirmar, setConfirmar] = useState(false);
   const s = useStyles((p) => ({
@@ -16,22 +18,22 @@ export function AquariumSwitcher({ tank }: { tank: TankState }) {
   }));
   return (
     <View>
-      <Text style={s.label}>Mis acuarios ({tank.acuarios.length})</Text>
+      <Text style={s.label}>{tx('Mis acuarios ({n})', { n: tank.acuarios.length })}</Text>
       <View style={s.row}>
         {tank.acuarios.map((a) => (
-          <Chip key={a.id} label={`${a.tipo === 'marina' ? '🌊' : '💧'} ${a.nombre}`} selected={a.id === tank.activoId} onPress={() => { setConfirmar(false); tank.cambiarAcuario(a.id); }} />
+          <Chip key={a.id} label={`${a.tipo === 'marina' ? '🌊' : '💧'} ${tx(a.nombre)}`} selected={a.id === tank.activoId} onPress={() => { setConfirmar(false); tank.cambiarAcuario(a.id); }} />
         ))}
-        <Chip label="＋ Nuevo" tone="ok" onPress={() => { setConfirmar(false); tank.nuevoAcuario(); }} />
+        <Chip label={tx('＋ Nuevo')} tone="ok" onPress={() => { setConfirmar(false); tank.nuevoAcuario(); }} />
       </View>
-      <TextInput style={s.input} value={tank.nombre} onChangeText={tank.renombrar} placeholder="Nombre del acuario" placeholderTextColor={t.muted} maxLength={30} />
+      <TextInput style={s.input} value={tank.nombre} onChangeText={tank.renombrar} placeholder={tx('Nombre del acuario')} placeholderTextColor={t.muted} maxLength={30} />
       <View style={s.actions}>
         {confirmar ? (
           <>
-            <Button label="Sí, borrar este acuario" small onPress={() => { setConfirmar(false); tank.borrarAcuario(); }} />
-            <Button label="No" kind="ghost" small onPress={() => setConfirmar(false)} />
+            <Button label={tx('Sí, borrar este acuario')} small onPress={() => { setConfirmar(false); tank.borrarAcuario(); }} />
+            <Button label={tx('No')} kind="ghost" small onPress={() => setConfirmar(false)} />
           </>
         ) : (
-          <Button label="🗑️ Borrar este acuario" kind="ghost" small onPress={() => setConfirmar(true)} />
+          <Button label={tx('🗑️ Borrar este acuario')} kind="ghost" small onPress={() => setConfirmar(true)} />
         )}
       </View>
     </View>

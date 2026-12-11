@@ -8,6 +8,7 @@ import { Button, Card, Chip, useSeverityStyle } from '../components/ui';
 import { FishPhoto } from '../components/FishPhoto';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
+import { nom, useI18n } from '../i18n';
 
 const SEMAFORO = { compatible: '🟢', aviso: '🟡', incompatible: '🔴' } as const;
 
@@ -15,10 +16,11 @@ const SEMAFORO = { compatible: '🟢', aviso: '🟡', incompatible: '🔴' } as 
 export function CompatTestModal({
   visible, sp, tank, added, onClose, onConfirm,
 }: { visible: boolean; sp: Species; tank: TankState; added: boolean; onClose: () => void; onConfirm: () => void }) {
+  const { tx, lang } = useI18n();
   const sevStyle = useSeverityStyle();
   const r = useMemo(
     () => testAnadirPez({ tipo: tank.tipo, litros: tank.litros, agua: tank.tank.agua, peces: tank.peces, plantas: tank.plantas }, sp),
-    [tank.tipo, tank.litros, tank.tank.agua, tank.peces, tank.plantas, sp],
+    [tank.tipo, tank.litros, tank.tank.agua, tank.peces, tank.plantas, sp, lang],
   );
   const sev = sevStyle(r.severity);
   const s = useStyles((t) => ({
@@ -43,48 +45,47 @@ export function CompatTestModal({
       <SafeAreaView style={s.safe}>
         <View style={s.top}>
           <View style={{ marginRight: 10 }}><FishPhoto sp={sp} size={44} radius={12} /></View>
-          <Text style={[s.title, { flex: 1 }]}>¿Cabe {sp.nombreComun} en «{tank.nombre}»?</Text>
-          <Button label="Cerrar" kind="ghost" small onPress={onClose} />
+          <Text style={[s.title, { flex: 1 }]}>{tx('¿Cabe {nombreComun} en «{nombre}»?', { nombreComun: nom(sp), nombre: tank.nombre })}</Text>
+          <Button label={tx('Cerrar')} kind="ghost" small onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
           <FadeIn key={sp.id + r.severity}>
-            <View style={[s.banner, { backgroundColor: sev.bg }]} accessibilityRole="summary" accessibilityLabel={`Resultado: ${r.titulo}`}>
+            <View style={[s.banner, { backgroundColor: sev.bg }]} accessibilityRole="summary" accessibilityLabel={tx('Resultado: {titulo}', { titulo: r.titulo })}>
               <Pop active><Text style={s.light}>{SEMAFORO[r.severity]}</Text></Pop>
               <Text style={[s.bannerTitle, { color: sev.fg }]}>{r.titulo}</Text>
               <Text style={[s.bannerTxt, { color: sev.fg }]}>{r.consejo}</Text>
             </View>
           </FadeIn>
           <Text style={s.meta}>
-            Comparado con tu acuario: {tank.tipo === 'marina' ? 'marino' : 'agua dulce'}, {tank.litros} L, {tank.temperatura} °C, pH {tank.ph}
-            {tank.tipo === 'dulce' ? `, GH ${tank.gh}` : ''}; {tank.peces.length} especie(s) de peces y {tank.plantas.length} planta(s).
+            {tx('Comparado con tu acuario: {tipo}, {litros} L, {temp} °C, pH {ph}{gh}; {peces} especie(s) de peces y {plantas} planta(s).', { tipo: tx(tank.tipo === 'marina' ? 'marino' : 'agua dulce'), litros: tank.litros, temp: tank.temperatura, ph: tank.ph, gh: tank.tipo === 'dulce' ? `, GH ${tank.gh}` : '', peces: tank.peces.length, plantas: tank.plantas.length })}
           </Text>
           {r.motivos.length === 0 && (
-            <Card><Chip label="✅ Sin problemas en temperatura, pH, carácter, tamaño, litros ni zona" tone="ok" /></Card>
+            <Card><Chip label={tx('✅ Sin problemas en temperatura, pH, carácter, tamaño, litros ni zona')} tone="ok" /></Card>
           )}
           {r.motivos.map((m, i) => {
             const st = sevStyle(m.severity);
             return (
               <FadeIn key={i} delay={i * 60}>
                 <View style={[s.motivo, { backgroundColor: st.bg }]}>
-                  <Text style={[s.motivoHead, { color: st.fg }]}>{st.icon} {NOMBRE_CATEGORIA[m.categoria]}</Text>
+                  <Text style={[s.motivoHead, { color: st.fg }]}>{st.icon} {tx(NOMBRE_CATEGORIA[m.categoria])}</Text>
                   <Text style={[s.motivoTxt, { color: st.fg }]}>{m.mensaje}</Text>
-                  <Text style={[s.hacer, { color: st.fg }]}>👉 Qué hacer: {m.accion}</Text>
+                  <Text style={[s.hacer, { color: st.fg }]}>{tx('👉 Qué hacer: {accion}', { accion: m.accion })}</Text>
                 </View>
               </FadeIn>
             );
           })}
           <View style={{ height: 6 }} />
           {added ? (
-            <Chip label="✔ Ya está en tu acuario" tone="ok" />
+            <Chip label={tx('✔ Ya está en tu acuario')} tone="ok" />
           ) : (
             <Button
-              label={r.severity === 'compatible' ? '+ Añadir a mi acuario' : r.severity === 'aviso' ? 'Añadir de todos modos' : 'Añadir igualmente (no recomendado)'}
+              label={r.severity === 'compatible' ? tx('+ Añadir a mi acuario') : r.severity === 'aviso' ? tx('Añadir de todos modos') : tx('Añadir igualmente (no recomendado)')}
               kind={r.severity === 'compatible' ? 'primary' : 'ghost'}
               onPress={() => { onConfirm(); onClose(); }}
             />
           )}
           <View style={{ height: 10 }} />
-          <Button label={added ? 'Cerrar' : 'Ahora no'} kind="ghost" small onPress={onClose} />
+          <Button label={added ? 'Cerrar' : tx('Ahora no')} kind="ghost" small onPress={onClose} />
         </ScrollView>
       </SafeAreaView>
     </Modal>

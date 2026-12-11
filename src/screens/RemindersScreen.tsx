@@ -8,8 +8,10 @@ import { exito } from '../haptics';
 import type { EstadoAvisos } from '../notifications';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import { useI18n } from '../i18n';
 
 export default function RemindersScreen({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const [permiso, setPermiso] = useState<EstadoAvisos | null>(null);
   const [msg, setMsg] = useState('');
@@ -29,14 +31,14 @@ export default function RemindersScreen({ tank }: { tank: TankState }) {
   const activar = async () => {
     const e = await estadoAvisos(true);
     setPermiso(e);
-    setMsg(e === 'si' ? '✅ Avisos activados. Te avisaré a la hora de cada recordatorio.' : e === 'no-permiso' ? 'No diste permiso. Puedes activarlo en los Ajustes del móvil → Notificaciones → Expo Go.' : 'Los avisos no están disponibles aquí (por ejemplo en la versión web). Los recordatorios se ven igualmente en esta pantalla.');
+    setMsg(e === 'si' ? tx('✅ Avisos activados. Te avisaré a la hora de cada recordatorio.') : e === 'no-permiso' ? tx('No diste permiso. Puedes activarlo en los Ajustes del móvil → Notificaciones → Expo Go.') : tx('Los avisos no están disponibles aquí (por ejemplo en la versión web). Los recordatorios se ven igualmente en esta pantalla.'));
   };
   const probar = async () => {
     const e = await estadoAvisos(true);
     setPermiso(e);
     if (e !== 'si') return activar();
     exito();
-    setMsg((await avisoDePrueba()) ? '🔔 En 5 segundos debería sonar un aviso. Si no llega, mira que Expo Go tenga las notificaciones permitidas.' : 'No se pudo programar el aviso de prueba.');
+    setMsg((await avisoDePrueba()) ? tx('🔔 En 5 segundos debería sonar un aviso. Si no llega, mira que Expo Go tenga las notificaciones permitidas.') : tx('No se pudo programar el aviso de prueba.'));
   };
   const guardar = () => {
     tank.anadirRecordatorio(crearRecordatorio(tipo, Date.now(), { cadaDias: cada, hora, minuto: 0 }));
@@ -49,29 +51,29 @@ export default function RemindersScreen({ tank }: { tank: TankState }) {
   return (
     <View>
       <Card tone="accent">
-        <SectionTitle>🔔 Avisos de «{tank.nombre}»</SectionTitle>
-        <Text style={s.sub}>Cambios de agua, limpieza del filtro y comida. Te aviso con una notificación del móvil y se repite sola.</Text>
-        {Platform.OS === 'web' && <Text style={[s.sub, { marginTop: 6 }]}>En la versión web no suenan avisos; en el móvil (Expo Go) sí.</Text>}
+        <SectionTitle>{tx('🔔 Avisos de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
+        <Text style={s.sub}>{tx('Cambios de agua, limpieza del filtro y comida. Te aviso con una notificación del móvil y se repite sola.')}</Text>
+        {Platform.OS === 'web' && <Text style={[s.sub, { marginTop: 6 }]}>{tx('En la versión web no suenan avisos; en el móvil (Expo Go) sí.')}</Text>}
         {msg ? <Text style={[s.sub, { marginTop: 8, color: t.text, fontWeight: '700' }]}>{msg}</Text> : null}
         <View style={s.actions}>
-          {permiso !== 'si' && <Button label="Activar avisos" small onPress={activar} />}
-          <Button label="Probar aviso" kind="ghost" small onPress={probar} />
+          {permiso !== 'si' && <Button label={tx('Activar avisos')} small onPress={activar} />}
+          <Button label={tx('Probar aviso')} kind="ghost" small onPress={probar} />
         </View>
       </Card>
 
       <Card>
         <SectionTitle>Mis recordatorios</SectionTitle>
-        {lista.length === 0 && <Text style={s.sub}>Aún no tienes ninguno. Añade el primero, por ejemplo el cambio de agua semanal.</Text>}
+        {lista.length === 0 && <Text style={s.sub}>{tx('Aún no tienes ninguno. Añade el primero, por ejemplo el cambio de agua semanal.')}</Text>}
         {lista.map((r) => {
           const info = tipoInfo(r.tipo);
           const est = estadoRecordatorio(r, ahora);
           return (
             <View key={r.id} style={s.item}>
-              <Text style={s.name}>{info.emoji} {r.titulo}</Text>
+              <Text style={s.name}>{info.emoji} {tx(r.titulo)}</Text>
               <Text style={[s.sub, est === 'vencido' && { color: t.incompatible.fg, fontWeight: '700' }]}>{textoCuando(r, ahora)} · {textoRepeticion(r.cadaDias)}</Text>
               <View style={s.actions}>
-                <Button label="✅ Hecho" small onPress={() => tank.recordatorioHecho(r.id)} />
-                <Button label="Mañana" kind="ghost" small onPress={() => tank.recordatorioPosponer(r.id)} />
+                <Button label={tx('✅ Hecho')} small onPress={() => tank.recordatorioHecho(r.id)} />
+                <Button label={tx('Mañana')} kind="ghost" small onPress={() => tank.recordatorioPosponer(r.id)} />
                 <Button label={r.activo ? 'Pausar' : 'Reanudar'} kind="ghost" small onPress={() => tank.editarRecordatorio({ ...r, activo: !r.activo })} />
                 <Button label="🗑️" kind="ghost" small onPress={() => tank.quitarRecordatorio(r)} />
               </View>
@@ -80,19 +82,19 @@ export default function RemindersScreen({ tank }: { tank: TankState }) {
         })}
         <View style={{ height: 12 }} />
         {!form ? (
-          <Button label="+ Nuevo recordatorio" onPress={() => setForm(true)} />
+          <Button label={tx('+ Nuevo recordatorio')} onPress={() => setForm(true)} />
         ) : (
           <View>
             <View style={s.row}>
-              {TIPOS_RECORDATORIO.map((x) => <Chip key={x.id} label={`${x.emoji} ${x.nombre}`} selected={x.id === tipo} onPress={() => elegirTipo(x.id)} />)}
+              {TIPOS_RECORDATORIO.map((x) => <Chip key={x.id} label={`${x.emoji} ${tx(x.nombre)}`} selected={x.id === tipo} onPress={() => elegirTipo(x.id)} />)}
             </View>
             <View style={[s.row, { marginTop: 8 }]}>
-              <Stepper label="Repetir cada (días)" value={cada} unit="" step={1} min={1} max={90} onChange={setCada} />
-              <Stepper label="Hora del aviso" value={hora} unit="h" step={1} min={0} max={23} onChange={setHora} />
+              <Stepper label={tx('Repetir cada (días)')} value={cada} unit="" step={1} min={1} max={90} onChange={setCada} />
+              <Stepper label={tx('Hora del aviso')} value={hora} unit="h" step={1} min={0} max={23} onChange={setHora} />
             </View>
             <View style={{ flexDirection: 'row', columnGap: 10 }}>
-              <View style={{ flex: 1 }}><Button label="Guardar" onPress={guardar} /></View>
-              <View style={{ flex: 1 }}><Button label="Cancelar" kind="ghost" onPress={() => setForm(false)} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Guardar')} onPress={guardar} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Cancelar')} kind="ghost" onPress={() => setForm(false)} /></View>
             </View>
           </View>
         )}

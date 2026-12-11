@@ -1,14 +1,16 @@
 import type { Issue, Range, Species, WaterParams } from '../types';
+import { nom } from '../i18n/datos';
+import { txAhora } from '../i18n/strings';
 
 /** Margen (fuera del rango) hasta el cual solo se emite aviso en vez de alerta crítica. */
 export const MARGEN_AVISO = { temperatura: 2, ph: 0.5, gh: 3 } as const;
 
 type Param = keyof WaterParams;
 
-const ETIQUETA: Record<Param, { nombre: string; unidad: string }> = {
-  temperatura: { nombre: 'temperatura', unidad: '°C' },
-  ph: { nombre: 'pH', unidad: '' },
-  gh: { nombre: 'dureza (GH)', unidad: ' °dGH' },
+const ETIQUETA: Record<Param, { nombre: () => string; unidad: string }> = {
+  temperatura: { nombre: () => txAhora('temperatura'), unidad: '°C' },
+  ph: { nombre: () => 'pH', unidad: '' },
+  gh: { nombre: () => txAhora('dureza (GH)'), unidad: ' °dGH' },
 };
 
 /** Distancia del valor al rango (0 si está dentro). Positiva = por encima, negativa = por debajo. */
@@ -31,14 +33,11 @@ export function checkWaterForSpecies(agua: WaterParams, especie: Species): Issue
     const d = desviacion(agua[p], rango);
     if (d === 0) return;
     const { nombre, unidad } = ETIQUETA[p];
-    const direccion = d > 0 ? 'alta' : 'baja';
     const critico = Math.abs(d) > MARGEN_AVISO[p];
     issues.push({
       severity: critico ? 'incompatible' : 'aviso',
       code: `agua-${p}-${d > 0 ? 'alta' : 'baja'}`,
-      message:
-        `${especie.nombreComun}: ${nombre} ${direccion} (${agua[p]}${unidad}); ` +
-        `rango recomendado ${rango[0]}–${rango[1]}${unidad}.`,
+      message: txAhora(d > 0 ? '{n}: {param} alta ({v}{u}); rango recomendado {a}–{b}{u}.' : '{n}: {param} baja ({v}{u}); rango recomendado {a}–{b}{u}.', { n: nom(especie), param: nombre(), v: agua[p], u: unidad, a: rango[0], b: rango[1] }),
     });
   });
   return issues;

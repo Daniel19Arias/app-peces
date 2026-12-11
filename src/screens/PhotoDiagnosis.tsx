@@ -5,7 +5,7 @@ import { DEMO_DIAG, enlazaDiagnostico, type RespuestaDiag } from '../logic';
 import { nivelConfianza } from '../logic/identify';
 import { Button, Card, Chip, SectionTitle } from '../components/ui';
 import { ImageViewer, type FotoVisor } from '../components/ImageViewer';
-import { PROBLEMAS_EN, useI18n } from '../i18n';
+import { useI18n } from '../i18n';
 import { useStyles, useTheme } from '../theme';
 
 const URL_DIAGNOSTICO = process.env.EXPO_PUBLIC_DIAGNOSE_URL || 'https://app-peces.vercel.app/api/diagnose';
@@ -20,7 +20,7 @@ type Estado =
 
 /** Diagnóstico orientativo por foto: vista previa antes de enviar, confianza visible y «no seguro» cuando hay duda. */
 export default function PhotoDiagnosis() {
-  const { t, lang } = useI18n();
+  const { t, tx, lang } = useI18n();
   const th = useTheme();
   const [st, setSt] = useState<Estado>({ fase: 'inicio' });
   const [visor, setVisor] = useState<FotoVisor | null>(null);
@@ -53,11 +53,11 @@ export default function PhotoDiagnosis() {
   async function analiza(a: { uri: string; base64: string; tipo: string }) {
     setSt({ fase: 'analizando', uri: a.uri });
     try {
-      const r = await fetch(URL_DIAGNOSTICO, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ imagen: a.base64, tipo: a.tipo }) });
+      const r = await fetch(`${URL_DIAGNOSTICO}?idioma=${lang}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ imagen: a.base64, tipo: a.tipo, idioma: lang }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) return setSt({ fase: 'error', uri: a.uri, mensaje: t('dg.foto.error'), sinServicio: r.status === 503 || r.status === 404 });
       const estado = data.estado === 'sano' || data.estado === 'enfermo' ? data.estado : 'no_seguro';
-      setSt({ fase: 'resultado', uri: a.uri, demo: false, res: { estado, candidatas: Array.isArray(data.candidatas) ? data.candidatas : [] } });
+      setSt({ fase: 'resultado', uri: a.uri, demo: false, res: { estado, candidatas: Array.isArray(data.candidatas) ? data.candidatas : [], observacion: typeof data.observacion === 'string' ? data.observacion : undefined } });
     } catch {
       setSt({ fase: 'error', uri: a.uri, mensaje: t('dg.foto.error'), sinServicio: true });
     }
@@ -78,7 +78,7 @@ export default function PhotoDiagnosis() {
       </Card>
       <Card>
         {uri ? (
-          <Pressable onPress={() => setVisor({ url: uri, titulo: '' })} accessibilityLabel="Zoom">
+          <Pressable onPress={() => setVisor({ url: uri, titulo: '' })} accessibilityLabel={tx('Zoom')}>
             <Image source={{ uri }} style={s.foto} resizeMode="cover" />
           </Pressable>
         ) : null}
@@ -117,6 +117,7 @@ export default function PhotoDiagnosis() {
         {st.fase === 'resultado' && (
           <>
             {st.demo && <View style={s.demo}><Text style={{ color: '#92400E', fontWeight: '800', fontSize: 13 }}>{t('dg.foto.demoAviso')}</Text></View>}
+            {!st.demo && st.res.observacion ? <Text style={[s.muted, { marginBottom: 8 }]}>💬 {st.res.observacion}</Text> : null}
             {estado === 'no_seguro' && <Text style={s.txt}>{t('dg.foto.noSeguro')}</Text>}
             {estado === 'sano' && <Text style={s.txt}>{t('dg.foto.sano')}</Text>}
             {estado === 'enfermo' && mejor && !st.demo && mejor.nivel !== 'alta' && (
@@ -133,21 +134,20 @@ export default function PhotoDiagnosis() {
 
       {estado === 'enfermo' && items.map((r, i) => {
         const p = r.problema;
-        const en = lang === 'en' ? PROBLEMAS_EN[p.id] : undefined;
         return (
           <Card key={p.id}>
-            <Text style={s.name}>{p.emoji} {en?.nombre ?? p.nombre}</Text>
+            <Text style={s.name}>{p.emoji} {tx(p.nombre)}</Text>
             <View style={s.row}>
               <Chip label={i === 0 ? t('dg.probable') : t('dg.posible')} tone={i === 0 ? 'aviso' : 'muted'} />
               <Chip label={`${t('dg.foto.confianza')}: ${r.confianza}% · ${nivelEtq[nivelConfianza(r.confianza)]}`} tone="muted" />
               <Chip label={t(`dg.urg.${p.urgencia}`)} tone={URG_TONO[p.urgencia]} />
             </View>
             <Text style={s.h}>{t('dg.causas')}</Text>
-            {(en?.causas ?? p.causas).map((c) => <Text key={c} style={s.li}>• {c}</Text>)}
+            {p.causas.map((c) => <Text key={c} style={s.li}>• {tx(c)}</Text>)}
             <Text style={s.h}>{t('dg.tratamiento')}</Text>
-            {(en?.hacer ?? p.hacer).map((c, k) => <Text key={c} style={s.li}>{k + 1}. {c}</Text>)}
+            {p.hacer.map((c, k) => <Text key={c} style={s.li}>{k + 1}. {tx(c)}</Text>)}
             {p.veterinario && (
-              <View style={s.vet}><Text style={{ color: th.aviso.fg, fontSize: 13.5, lineHeight: 19 }}>🩺 <Text style={{ fontWeight: '800' }}>{t('dg.vet')}</Text>{en?.veterinario ?? p.veterinario}</Text></View>
+              <View style={s.vet}><Text style={{ color: th.aviso.fg, fontSize: 13.5, lineHeight: 19 }}>🩺 <Text style={{ fontWeight: '800' }}>{t('dg.vet')}</Text>{tx(p.veterinario)}</Text></View>
             )}
           </Card>
         );

@@ -4,14 +4,16 @@ import { entrar, leerSesion, nubeConfigurada, salir } from '../cloud';
 import { Button, Card, SectionTitle } from './ui';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
+import { T, useI18n } from '../i18n';
 
 const ESTADO: Record<string, string> = {
-  'al-dia': '✅ Copia al día', subido: '✅ Copia guardada en la nube', actualizado: '✅ Datos traídos de la nube',
-  'sin-red': '📴 Sin internet: se guardará al volver la conexión', error: '⚠️ No se pudo sincronizar, se reintentará', 'sin-sesion': '',
+  'al-dia': T('✅ Copia al día'), subido: T('✅ Copia guardada en la nube'), actualizado: T('✅ Datos traídos de la nube'),
+  'sin-red': T('📴 Sin internet: se guardará al volver la conexión'), error: T('⚠️ No se pudo sincronizar, se reintentará'), 'sin-sesion': '',
 };
 
 /** Cuenta en la nube: copia de acuarios y diario para no perderlos al cambiar de móvil. */
 export function CuentaCard({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [usuario, setUsuario] = useState<string | null>(null);
@@ -36,31 +38,31 @@ export function CuentaCard({ tank }: { tank: TankState }) {
   if (!nubeConfigurada()) {
     return (
       <Card>
-        <SectionTitle>☁️ Cuenta en la nube</SectionTitle>
-        <Text style={s.txt}>Todo se guarda en tu móvil y funciona sin internet. La copia en la nube se activará en una próxima versión.</Text>
+        <SectionTitle>{tx('☁️ Cuenta en la nube')}</SectionTitle>
+        <Text style={s.txt}>{tx('Todo se guarda en tu móvil y funciona sin internet. La copia en la nube se activará en una próxima versión.')}</Text>
       </Card>
     );
   }
   return (
     <Card>
-      <SectionTitle>☁️ Cuenta en la nube</SectionTitle>
+      <SectionTitle>{tx('☁️ Cuenta en la nube')}</SectionTitle>
       {usuario ? (
         <>
-          <Text style={s.ok}>Sesión: {usuario}</Text>
-          <Text style={s.txt}>{ESTADO[tank.nubeEstado] || 'Sincronizando…'}. La app funciona sin internet y sincroniza sola al volver la conexión.</Text>
-          <Button label="Sincronizar ahora" kind="ghost" small onPress={tank.sincronizar} />
+          <Text style={s.ok}>{tx('Sesión: {usuario}', { usuario })}</Text>
+          <Text style={s.txt}>{tx(ESTADO[tank.nubeEstado] || 'Sincronizando…')}. {tx('La app funciona sin internet y sincroniza sola al volver la conexión.')}</Text>
+          <Button label={tx('Sincronizar ahora')} kind="ghost" small onPress={tank.sincronizar} />
           <View style={{ height: 8 }} />
-          <Button label="Salir de la cuenta" kind="ghost" small onPress={async () => { await salir(); setUsuario(null); }} />
+          <Button label={tx('Salir de la cuenta')} kind="ghost" small onPress={async () => { await salir(); setUsuario(null); }} />
         </>
       ) : (
         <>
-          <Text style={s.txt}>Crea una cuenta para no perder tus acuarios y tu diario si cambias de móvil. Sigue funcionando sin internet.</Text>
-          <TextInput style={s.in} value={email} onChangeText={setEmail} placeholder="Correo" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-          <TextInput style={s.in} value={pass} onChangeText={setPass} placeholder="Contraseña (mín. 6)" secureTextEntry autoCapitalize="none" />
+          <Text style={s.txt}>{tx('Crea una cuenta para no perder tus acuarios y tu diario si cambias de móvil. Sigue funcionando sin internet.')}</Text>
+          <TextInput style={s.in} value={email} onChangeText={setEmail} placeholder={tx('Correo')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+          <TextInput style={s.in} value={pass} onChangeText={setPass} placeholder={tx('Contraseña (mín. 6)')} secureTextEntry autoCapitalize="none" />
           {msg ? <Text style={[s.txt, { color: '#C0392B' }]}>{msg}</Text> : null}
-          <Button label={ocupado ? 'Un momento…' : 'Entrar'} onPress={() => ir(false)} />
+          <Button label={ocupado ? tx('Un momento…') : tx('Entrar')} onPress={() => ir(false)} />
           <View style={{ height: 8 }} />
-          <Button label="Crear cuenta" kind="ghost" onPress={() => ir(true)} />
+          <Button label={tx('Crear cuenta')} kind="ghost" onPress={() => ir(true)} />
         </>
       )}
     </Card>

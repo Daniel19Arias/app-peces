@@ -11,8 +11,10 @@ import { Button, Card, Chip, SectionTitle, Segmented, Stepper, useSeverityStyle 
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
 import { DIETA, NIVEL, TEMPERAMENTO } from './SpeciesCard';
+import { nom, useI18n } from '../i18n';
 
 function FishRow({ fish, onQty, onRemove }: { fish: TankFish; onQty: (n: number) => void; onRemove: () => void }) {
+  const { tx } = useI18n();
   const sp = getSpecies(fish.speciesId);
   const s = useStyles((t) => ({
     head: { flexDirection: 'row', alignItems: 'center' },
@@ -28,25 +30,26 @@ function FishRow({ fish, onQty, onRemove }: { fish: TankFish; onQty: (n: number)
       <View style={s.head}>
         <View style={s.icon}><Text style={{ fontSize: 22 }}>{sp.agua === 'marina' ? '🐠' : '🐟'}</Text></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.name}>{sp.nombreComun}</Text>
+          <Text style={s.name}>{nom(sp)}</Text>
           <Text style={s.sci}>{sp.nombreCientifico}</Text>
         </View>
       </View>
       <Text style={s.meta}>
-        {TEMPERAMENTO[sp.temperamento]} · {sp.tallaAdultaCm} cm · {sp.temperatura[0]}–{sp.temperatura[1]} °C · pH {sp.ph[0]}–{sp.ph[1]}
+        {tx(TEMPERAMENTO[sp.temperamento])} · {sp.tallaAdultaCm} cm · {sp.temperatura[0]}–{sp.temperatura[1]} °C · pH {sp.ph[0]}–{sp.ph[1]}
         {sp.agua === 'marina' ? '' : ` · GH ${sp.gh[0]}–${sp.gh[1]}`}
-        {sp.nivel ? ` · ${NIVEL[sp.nivel]}` : ''}{sp.dieta ? ` · ${DIETA[sp.dieta]}` : ''}
+        {sp.nivel ? ` · ${tx(NIVEL[sp.nivel])}` : ''}{sp.dieta ? ` · ${tx(DIETA[sp.dieta])}` : ''}
       </Text>
-      <Text style={s.meta}>Mínimo recomendado: {sp.grupoMinimo} ejemplares, {sp.litrosMinimos} L</Text>
+      <Text style={s.meta}>{tx('Mínimo recomendado: {grupoMinimo} ejemplares, {litrosMinimos} L', { grupoMinimo: sp.grupoMinimo, litrosMinimos: sp.litrosMinimos })}</Text>
       <View style={s.bottom}>
-        <View style={{ width: 170 }}><Stepper label="Cantidad" value={fish.cantidad} unit="" step={1} min={1} max={50} onChange={onQty} /></View>
-        <Button label="Quitar" kind="ghost" small onPress={onRemove} />
+        <View style={{ width: 170 }}><Stepper label={tx('Cantidad')} value={fish.cantidad} unit="" step={1} min={1} max={50} onChange={onQty} /></View>
+        <Button label={tx('Quitar')} kind="ghost" small onPress={onRemove} />
       </View>
     </Card>
   );
 }
 
 export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab: 'peces' | 'plantas') => void }) {
+  const { tx } = useI18n();
   const sevStyle = useSeverityStyle();
   const sev = sevStyle(tank.informe.severity);
   const s = useStyles((t) => ({
@@ -69,24 +72,24 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
         <AquariumSwitcher tank={tank} />
       </Card>
       <Card>
-        <SectionTitle>Tu acuario</SectionTitle>
+        <SectionTitle>{tx('Tu acuario')}</SectionTitle>
         <Segmented
           value={tank.tipo}
           onChange={tank.setTipo}
           options={[{ value: 'dulce', label: '💧 Agua dulce' }, { value: 'marina', label: '🌊 Marino' }]}
         />
         <View style={s.wrap}>
-          <Stepper label="Volumen" value={tank.litros} unit="L" step={tank.tipo === 'marina' ? 50 : 10} min={10} max={5000} onChange={tank.setLitros} />
-          <Stepper label="Temperatura" value={tank.temperatura} unit="°C" step={1} min={10} max={35} onChange={tank.setTemperatura} />
-          <Stepper label="pH" value={tank.ph} unit="" step={0.1} min={4} max={9.5} decimals={1} onChange={tank.setPh} />
-          {tank.tipo === 'dulce' && <Stepper label="Dureza (GH)" value={tank.gh} unit="°dGH" step={1} min={0} max={30} onChange={tank.setGh} />}
+          <Stepper label={tx('Volumen')} value={tank.litros} unit="L" step={tank.tipo === 'marina' ? 50 : 10} min={10} max={5000} onChange={tank.setLitros} />
+          <Stepper label={tx('Temperatura')} value={tank.temperatura} unit="°C" step={1} min={10} max={35} onChange={tank.setTemperatura} />
+          <Stepper label={tx('pH')} value={tank.ph} unit="" step={0.1} min={4} max={9.5} decimals={1} onChange={tank.setPh} />
+          {tank.tipo === 'dulce' && <Stepper label={tx('Dureza (GH)')} value={tank.gh} unit="°dGH" step={1} min={0} max={30} onChange={tank.setGh} />}
         </View>
       </Card>
 
       <FadeIn key={tank.informe.severity + vacio}>
       <View style={[s.banner, { backgroundColor: sev.bg }]}>
         <Text style={[s.bannerTitle, { color: sev.fg }]}>
-          {sev.icon} {vacio ? 'Añade peces para comprobar el acuario' : tank.informe.severity === 'compatible' ? 'Todo compatible' : tank.informe.severity === 'aviso' ? 'Hay avisos' : 'Hay incompatibilidades'}
+          {sev.icon} {vacio ? tx('Añade peces para comprobar el acuario') : tank.informe.severity === 'compatible' ? 'Todo compatible' : tank.informe.severity === 'aviso' ? tx('Hay avisos') : tx('Hay incompatibilidades')}
         </Text>
         {tank.informe.issues.map((i, n) => {
           const st = sevStyle(i.severity);
@@ -105,13 +108,13 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
         <Card>
           <View style={s.empty}>
             <Text style={{ fontSize: 44 }}>{tank.tipo === 'marina' ? '🐠' : '🐟'}</Text>
-            <Text style={s.emptyText}>Aún no hay peces. Busca entre las especies y añade los que quieras comparar.</Text>
-            <Button label="Buscar especies" onPress={() => goTo('peces')} />
+            <Text style={s.emptyText}>{tx('Aún no hay peces. Busca entre las especies y añade los que quieras comparar.')}</Text>
+            <Button label={tx('Buscar especies')} onPress={() => goTo('peces')} />
           </View>
         </Card>
       ) : (
         <>
-          <SectionTitle>En tu acuario</SectionTitle>
+          <SectionTitle>{tx('En tu acuario')}</SectionTitle>
           {tank.peces.map((f) => (
             <FishRow
               key={f.speciesId}
@@ -120,27 +123,27 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
               onRemove={() => tank.setPeces((p) => p.filter((x) => x.speciesId !== f.speciesId))}
             />
           ))}
-          <Button label="+ Añadir más peces" kind="ghost" onPress={() => goTo('peces')} />
+          <Button label={tx('+ Añadir más peces')} kind="ghost" onPress={() => goTo('peces')} />
         </>
       )}
 
       {tank.plantas.length > 0 && (
         <View style={{ marginTop: 18 }}>
-          <SectionTitle>🌱 Plantas en tu acuario</SectionTitle>
-          <Text style={s.hint}>Toca una para quitarla.</Text>
+          <SectionTitle>{tx('🌱 Plantas en tu acuario')}</SectionTitle>
+          <Text style={s.hint}>{tx('Toca una para quitarla.')}</Text>
           <View style={s.row}>
-            {tank.plantas.map((id) => <Chip key={id} label={`${PLANTS.find((p) => p.id === id)?.nombreComun ?? id} ✕`} tone="ok" onPress={() => tank.alternarPlanta(id)} />)}
+            {tank.plantas.map((id) => <Chip key={id} label={`${((p) => (p ? nom(p) : id))(PLANTS.find((x) => x.id === id))} ✕`} tone="ok" onPress={() => tank.alternarPlanta(id)} />)}
           </View>
         </View>
       )}
 
       {plantasBuenas.length > 0 && (
         <View style={{ marginTop: 18 }}>
-          <SectionTitle>🌿 Plantas ideales para tu agua</SectionTitle>
-          <Text style={s.hint}>Encajan con tu temperatura, pH y dureza actuales.</Text>
+          <SectionTitle>{tx('🌿 Plantas ideales para tu agua')}</SectionTitle>
+          <Text style={s.hint}>{tx('Encajan con tu temperatura, pH y dureza actuales.')}</Text>
           <View style={s.row}>
-            {plantasBuenas.map((p) => <Chip key={p.id} label={p.nombreComun} tone="ok" />)}
-            <Chip label="Ver todas →" onPress={() => goTo('plantas')} />
+            {plantasBuenas.map((p) => <Chip key={p.id} label={nom(p)} tone="ok" />)}
+            <Chip label={tx('Ver todas →')} onPress={() => goTo('plantas')} />
           </View>
         </View>
       )}

@@ -8,13 +8,16 @@ import type { ResultadoSync } from '../cloud';
 import { AppState } from 'react-native';
 import { exito, toque } from '../haptics';
 import type { Species, Tank, TankFish, TipoAgua } from '../types';
+import { txAhora } from '../i18n/strings';
+import { useI18n } from '../i18n';
 
 type Upd<T> = T | ((prev: T) => T);
 const aplica = <T,>(u: Upd<T>, prev: T): T => (typeof u === 'function' ? (u as (p: T) => T)(prev) : u);
 
 /** Estado compartido: varios acuarios guardados en el dispositivo; las pestañas usan el activo. */
 export function useTankState() {
-  const [acuarios, setAcuarios] = useState<Aquarium[]>(() => [crearAcuario('Mi acuario')]);
+  const { lang } = useI18n();
+  const [acuarios, setAcuarios] = useState<Aquarium[]>(() => [crearAcuario(txAhora('Mi acuario'))]);
   const [activoId, setActivoId] = useState<string>(() => acuarios[0].id);
   const [cargado, setCargado] = useState(false);
   const inicial = useRef(true);
@@ -71,7 +74,7 @@ export function useTankState() {
       for (const a of acuarios) for (const r of a.recordatorios) programar(r, a.nombre).catch(() => {});
     }, 600);
     return () => clearTimeout(h);
-  }, [acuarios, cargado]);
+  }, [acuarios, cargado, lang]); // al cambiar de idioma se reprograman con el texto nuevo
 
   const activo = acuarios.find((a) => a.id === activoId) ?? acuarios[0];
 
@@ -170,7 +173,7 @@ export function useTankState() {
       activo.recordatorios.forEach((r) => cancelar(r).catch(() => {}));
       activo.fotos.forEach((f) => borrarFoto(f.id).catch(() => {}));
       if (acuarios.length <= 1) {
-        const a = crearAcuario('Mi acuario');
+        const a = crearAcuario(txAhora('Mi acuario'));
         setAcuarios([a]); setActivoId(a.id);
         return;
       }

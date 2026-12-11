@@ -1,6 +1,8 @@
 import type { Species, Temperament, TipoAgua } from '../types';
 import { testAnadirPez, type AcuarioTest } from './addFishCheck';
 import { normaliza } from './identify';
+import { nom, nombreEn } from '../i18n/datos';
+import { localeActual } from '../i18n/strings';
 
 export type FiltroAgua = TipoAgua | 'todas';
 export type Tamano = 'peque' | 'medio' | 'grande';
@@ -34,9 +36,9 @@ export function filtraEspecies(todas: readonly Species[], f: FiltrosEspecies): S
       if (f.temperamento && f.temperamento !== 'todos' && sp.temperamento !== f.temperamento) return false;
       if (f.tamano && f.tamano !== 'todos' && tamanoDe(sp.tallaAdultaCm) !== f.tamano) return false;
       if (banda && !(sp.temperatura[0] <= banda[1] && sp.temperatura[1] >= banda[0])) return false;
-      if (nq && !normaliza(`${sp.nombreComun} ${sp.nombreCientifico}`).includes(nq)) return false;
+      if (nq && !normaliza(`${sp.nombreComun} ${nombreEn(sp.id) ?? ''} ${sp.nombreCientifico}`).includes(nq)) return false;
       return true;
     })
     .filter((sp) => !f.compatibleCon || testAnadirPez(f.compatibleCon, sp).severity !== 'incompatible')
-    .sort((a, b) => a.nombreComun.localeCompare(b.nombreComun, 'es'));
+    .sort((a, b) => nom(a).localeCompare(nom(b), localeActual()));
 }

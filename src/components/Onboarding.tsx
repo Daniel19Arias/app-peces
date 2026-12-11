@@ -5,15 +5,17 @@ import { useStyles } from '../theme';
 import { Button, Chip } from './ui';
 import { FadeIn, Pop } from './Motion';
 import { toque } from '../haptics';
+import { T, useI18n } from '../i18n';
 
 const PASOS = [
-  { icono: '🐠', titulo: '¿Pueden vivir juntos?', texto: 'Elige tus peces y te digo con un semáforo si son compatibles, y qué hacer si no lo son.' },
-  { icono: '🧰', titulo: 'Cuida tu acuario', texto: 'Apunta el agua en el diario, mira las gráficas y recibe avisos para el cambio de agua, el filtro y la comida.' },
-  { icono: '📷', titulo: 'Identifica con una foto', texto: 'Haz una foto a un pez o una planta y te ayudo a saber cuál es.' },
+  { icono: '🐠', titulo: T('¿Pueden vivir juntos?'), texto: T('Elige tus peces y te digo con un semáforo si son compatibles, y qué hacer si no lo son.') },
+  { icono: '🧰', titulo: T('Cuida tu acuario'), texto: T('Apunta el agua en el diario, mira las gráficas y recibe avisos para el cambio de agua, el filtro y la comida.') },
+  { icono: '📷', titulo: T('Identifica con una foto'), texto: T('Haz una foto a un pez o una planta y te ayudo a saber cuál es.') },
 ] as const;
 
 /** Bienvenida de primer uso: 3 pasos y elección del tipo de agua. Se puede saltar. */
 export function Onboarding({ tipo, setTipo, onDone }: { tipo: TipoAgua; setTipo: (t: TipoAgua) => void; onDone: () => void }) {
+  const { tx } = useI18n();
   const [paso, setPaso] = useState(0);
   const out = useRef(new Animated.Value(1)).current;
   const ultimo = paso === PASOS.length;
@@ -42,23 +44,23 @@ export function Onboarding({ tipo, setTipo, onDone }: { tipo: TipoAgua; setTipo:
     <Animated.View style={[s.root, { opacity: out }]}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.top}>
-          {!ultimo && <Pressable accessibilityRole="button" onPress={terminar}><Text style={s.skip}>Saltar</Text></Pressable>}
+          {!ultimo && <Pressable accessibilityRole="button" onPress={terminar}><Text style={s.skip}>{tx('Saltar')}</Text></Pressable>}
         </View>
         <FadeIn key={paso} style={s.center}>
           {p ? (
             <>
               <Pop active><Text style={s.icon}>{p.icono}</Text></Pop>
-              <Text style={s.title}>{p.titulo}</Text>
-              <Text style={s.text}>{p.texto}</Text>
+              <Text style={s.title}>{tx(p.titulo)}</Text>
+              <Text style={s.text}>{tx(p.texto)}</Text>
             </>
           ) : (
             <>
               <Pop active><Text style={s.icon}>🫧</Text></Pop>
-              <Text style={s.title}>¿Qué acuario tienes?</Text>
-              <Text style={s.text}>Podrás cambiarlo cuando quieras desde «Mi acuario».</Text>
+              <Text style={s.title}>{tx('¿Qué acuario tienes?')}</Text>
+              <Text style={s.text}>{tx('Podrás cambiarlo cuando quieras desde «Mi acuario».')}</Text>
               <View style={s.chips}>
-                <Chip label="🌿 Agua dulce" selected={tipo === 'dulce'} onPress={() => setTipo('dulce')} />
-                <Chip label="🌊 Marino" selected={tipo === 'marina'} onPress={() => setTipo('marina')} />
+                <Chip label={tx('🌿 Agua dulce')} selected={tipo === 'dulce'} onPress={() => setTipo('dulce')} />
+                <Chip label={tx('🌊 Marino')} selected={tipo === 'marina'} onPress={() => setTipo('marina')} />
               </View>
             </>
           )}
@@ -67,7 +69,7 @@ export function Onboarding({ tipo, setTipo, onDone }: { tipo: TipoAgua; setTipo:
           <View style={s.dots}>
             {[...PASOS, 0].map((_, i) => <View key={i} style={[s.dot, i === paso && s.dotOn]} />)}
           </View>
-          <Button label={ultimo ? '¡Empezar!' : 'Siguiente'} onPress={siguiente} />
+          <Button label={ultimo ? tx('¡Empezar!') : tx('Siguiente')} onPress={siguiente} />
         </View>
       </SafeAreaView>
     </Animated.View>

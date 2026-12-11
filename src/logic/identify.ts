@@ -1,4 +1,7 @@
 import type { Plant, Species } from '../types';
+import { T } from '../i18n/marca';
+import { nombreEn } from '../i18n/datos';
+import { tx as txIdioma, type Idioma } from '../i18n/strings';
 
 /** Candidata devuelta por el servicio de visión (aún sin enlazar con la base de datos). */
 export interface Candidata {
@@ -24,13 +27,14 @@ export const normaliza = (s: string) =>
 export const bytesDeBase64 = (b64: string) => Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
 
 /** Valida el cuerpo de la petición. Devuelve el error (en español) o `null` si es válido. */
-export function validaPeticion(body: unknown): string | null {
-  if (!body || typeof body !== 'object') return 'Petición no válida.';
+export function validaPeticion(body: unknown, idioma: Idioma = 'es'): string | null {
+  const tx = (es: string) => txIdioma(idioma, es);
+  if (!body || typeof body !== 'object') return tx('Petición no válida.');
   const { imagen, tipo } = body as { imagen?: unknown; tipo?: unknown };
-  if (typeof imagen !== 'string' || imagen.length < 100) return 'Falta la imagen.';
-  if (!(TIPOS_IMAGEN as readonly unknown[]).includes(tipo)) return 'Formato de imagen no admitido (usa JPG, PNG o WebP).';
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(imagen)) return 'La imagen no es válida.';
-  if (bytesDeBase64(imagen) > MAX_IMAGEN_BYTES) return 'La imagen es demasiado grande.';
+  if (typeof imagen !== 'string' || imagen.length < 100) return tx('Falta la imagen.');
+  if (!(TIPOS_IMAGEN as readonly unknown[]).includes(tipo)) return tx('Formato de imagen no admitido (usa JPG, PNG o WebP).');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(imagen)) return tx('La imagen no es válida.');
+  if (bytesDeBase64(imagen) > MAX_IMAGEN_BYTES) return tx('La imagen es demasiado grande.');
   return null;
 }
 
@@ -83,14 +87,14 @@ export const enlazaTodasPlantas = (cs: readonly Candidata[], plantas: readonly P
 export const DEMO_PLANTAS: readonly Candidata[] = [
   { nombreComun: 'Anubias nana', nombreCientifico: 'Anubias barteri var. nana', confianza: 70 },
   { nombreComun: 'Helecho de Java', nombreCientifico: 'Microsorum pteropus', confianza: 22 },
-  { nombreComun: 'Planta de ejemplo inexistente', nombreCientifico: 'Planta demonstrativa', confianza: 8 },
+  { nombreComun: T('Planta de ejemplo inexistente'), nombreCientifico: 'Planta demonstrativa', confianza: 8 },
 ];
 
 /** Resultado de ejemplo para el modo demo (no analiza la foto). */
 export const DEMO: readonly Candidata[] = [
   { nombreComun: 'Tetra neón', nombreCientifico: 'Paracheirodon innesi', confianza: 72 },
   { nombreComun: 'Tetra cardenal', nombreCientifico: 'Paracheirodon axelrodi', confianza: 21 },
-  { nombreComun: 'Pez de ejemplo inexistente', nombreCientifico: 'Piscis demonstrativus', confianza: 7 },
+  { nombreComun: T('Pez de ejemplo inexistente'), nombreCientifico: 'Piscis demonstrativus', confianza: 7 },
 ];
 
 /** Por debajo de esta confianza (0–100) la mejor candidata se descarta y se responde «no identificado». */
@@ -102,8 +106,21 @@ export type NivelConfianza = 'alta' | 'media' | 'baja';
 /** Nivel de confianza para mostrar en la UI: alta ≥ 75, media 50–74, baja < 50. */
 export const nivelConfianza = (c: number): NivelConfianza => (c >= 75 ? 'alta' : c >= 50 ? 'media' : 'baja');
 
+/** Idioma en el que el modelo debe escribir los textos libres de su respuesta. */
+export const INSTRUCCION_IDIOMA: Record<Idioma, string> = {
+  es: 'Escribe todos los textos libres de la respuesta (observacion) en español.',
+  en: 'Write every free-text field of the answer (observacion) in English, not in Spanish.',
+};
+
+/** Limpia la observación libre del modelo (una frase corta). */
+export function limpiaObservacion(x: unknown): string | undefined {
+  if (typeof x !== 'string') return undefined;
+  const t = x.replace(/\s+/g, ' ').trim().slice(0, 240);
+  return t || undefined;
+}
+
 /** Prompt (en español) que lista las especies permitidas y pide «no identificado» si hay duda. */
-export function construyePrompt(categoria: 'pez' | 'planta', permitidas: readonly { nombreComun: string; nombreCientifico: string }[]): string {
+export function construyePrompt(categoria: 'pez' | 'planta', permitidas: readonly { nombreComun: string; nombreCientifico: string }[], idioma: Idioma = 'es'): string {
   const pez = categoria === 'pez';
   const lista = permitidas.map((e) => `- ${e.nombreCientifico} (${e.nombreComun})`).join('\n');
   return `Eres un experto ${pez ? 'ictiólogo' : 'botánico'} y acuarista. Mira la foto e identifica ${pez ? 'el pez' : 'la planta'}.
@@ -116,7 +133,9 @@ Reglas estrictas:
 3. "confianza" es tu certeza real de 0 a 100 (90+ solo si los rasgos distintivos se ven claramente). La suma de confianzas no debe pasar de 100.
 4. Máximo 3 candidatas, de más a menos probable.
 5. Si no hay ${pez ? 'un pez' : 'una planta'} claro en la foto, identificado=false.
-Responde SOLO con JSON: {"identificado": true|false, "candidatas": [{"nombreComun": "...", "nombreCientifico": "...", "confianza": 0-100}]}`;
+6. "observacion": una frase corta (máx. 200 caracteres) con los rasgos que has visto y que apoyan tu elección, o por qué dudas.
+${INSTRUCCION_IDIOMA[idioma]}
+Responde SOLO con JSON: {"identificado": true|false, "observacion": "...", "candidatas": [{"nombreComun": "...", "nombreCientifico": "...", "confianza": 0-100}]}`;
 }
 
 /**
@@ -126,17 +145,19 @@ Responde SOLO con JSON: {"identificado": true|false, "candidatas": [{"nombreComu
 export function validaRespuesta(
   parsed: unknown,
   permitidas: readonly { nombreComun: string; nombreCientifico: string }[],
-): { identificado: boolean; candidatas: Candidata[] } {
-  const p = (parsed && typeof parsed === 'object' ? parsed : {}) as { identificado?: unknown; candidatas?: unknown };
-  if (p.identificado === false) return { identificado: false, candidatas: [] };
+  idioma: Idioma = 'es',
+): { identificado: boolean; candidatas: Candidata[]; observacion?: string } {
+  const p = (parsed && typeof parsed === 'object' ? parsed : {}) as { identificado?: unknown; candidatas?: unknown; observacion?: unknown };
+  const observacion = limpiaObservacion(p.observacion);
+  if (p.identificado === false) return { identificado: false, candidatas: [], ...(observacion && { observacion }) };
   const vistas = new Set<string>();
   const ok = limpiaCandidatas(p.candidatas)
     .map((c) => {
       const e = enlaza(c, permitidas as readonly Species[]);
-      return e ? { nombreComun: e.nombreComun, nombreCientifico: e.nombreCientifico, confianza: c.confianza } : null;
+      return e ? { nombreComun: idioma === 'en' ? nombreEn((e as Species).id) ?? e.nombreComun : e.nombreComun, nombreCientifico: e.nombreCientifico, confianza: c.confianza } : null;
     })
     .filter((c): c is Candidata => c !== null && c.confianza >= CONFIANZA_RUIDO)
     .filter((c) => (vistas.has(c.nombreCientifico) ? false : (vistas.add(c.nombreCientifico), true)));
-  if (ok.length === 0 || ok[0].confianza < CONFIANZA_MIN) return { identificado: false, candidatas: [] };
-  return { identificado: true, candidatas: ok };
+  if (ok.length === 0 || ok[0].confianza < CONFIANZA_MIN) return { identificado: false, candidatas: [], ...(observacion && { observacion }) };
+  return { identificado: true, candidatas: ok, ...(observacion && { observacion }) };
 }

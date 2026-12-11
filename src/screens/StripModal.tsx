@@ -6,6 +6,7 @@ import type { LecturaTira, ParamId } from '../logic';
 import { Button, Card, Chip, Stepper } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
+import { useI18n } from '../i18n';
 
 const URL_IDENTIFICAR = process.env.EXPO_PUBLIC_IDENTIFY_URL || 'https://app-peces.vercel.app/api/identify';
 
@@ -18,6 +19,7 @@ type Estado =
 
 /** Leer una tira reactiva con la cámara. Lo leído NO se guarda hasta que el usuario lo revisa y lo confirma. */
 export default function StripModal({ visible, onClose, tank }: { visible: boolean; onClose: () => void; tank: TankState }) {
+  const { tx, lang } = useI18n();
   const [st, setSt] = useState<Estado>({ fase: 'inicio' });
   const [lectura, setLectura] = useState<LecturaTira>({});
   const [incluir, setIncluir] = useState<ParamId[]>([]);
@@ -43,32 +45,32 @@ export default function StripModal({ visible, onClose, tank }: { visible: boolea
   function previa(r: ImagePicker.ImagePickerResult) {
     if (r.canceled || !r.assets[0]) return;
     const a = r.assets[0];
-    if (!a.base64) return setSt({ fase: 'error', uri: a.uri, mensaje: 'No se pudo leer la foto. Prueba con otra.' });
+    if (!a.base64) return setSt({ fase: 'error', uri: a.uri, mensaje: tx('No se pudo leer la foto. Prueba con otra.') });
     setSt({ fase: 'previa', uri: a.uri, base64: a.base64, mime: a.mimeType && a.mimeType.startsWith('image/') ? a.mimeType : 'image/jpeg' });
   }
 
   async function analiza(a: { uri: string; base64: string; mime: string }) {
     setSt({ fase: 'analizando', uri: a.uri });
     try {
-      const res = await fetch(URL_IDENTIFICAR, {
+      const res = await fetch(`${URL_IDENTIFICAR}?idioma=${lang}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ imagen: a.base64, categoria: 'tira', tipo: a.mime }),
+        body: JSON.stringify({ imagen: a.base64, categoria: 'tira', tipo: a.mime, idioma: lang }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) return setSt({ fase: 'error', uri: a.uri, mensaje: data.mensaje || 'No se pudo leer la tira.', sinServicio: res.status === 503 || res.status === 404 });
+      if (!res.ok) return setSt({ fase: 'error', uri: a.uri, mensaje: data.mensaje || tx('No se pudo leer la tira.'), sinServicio: res.status === 503 || res.status === 404 });
       const v = (data.valores && typeof data.valores === 'object' ? data.valores : {}) as LecturaTira;
-      if (!data.legible || !Object.keys(v).length) return setSt({ fase: 'error', uri: a.uri, mensaje: 'No he podido leer la tira con seguridad. Prueba con buena luz, la tira junto a la tabla de colores del envase y sin sombras.' });
+      if (!data.legible || !Object.keys(v).length) return setSt({ fase: 'error', uri: a.uri, mensaje: tx('No he podido leer la tira con seguridad. Prueba con buena luz, la tira junto a la tabla de colores del envase y sin sombras.') });
       muestra(v, a.uri, false);
     } catch {
-      setSt({ fase: 'error', uri: a.uri, mensaje: 'No hay conexión con el servicio de lectura.', sinServicio: true });
+      setSt({ fase: 'error', uri: a.uri, mensaje: tx('No hay conexión con el servicio de lectura.'), sinServicio: true });
     }
   }
 
   const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.5, base64: true, allowsEditing: false, exif: false };
   async function camara() {
     const p = await ImagePicker.requestCameraPermissionsAsync();
-    if (!p.granted) return setSt({ fase: 'error', mensaje: 'Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.' });
+    if (!p.granted) return setSt({ fase: 'error', mensaje: tx('Necesito permiso para usar la cámara. Puedes elegir una foto de la galería.') });
     previa(await ImagePicker.launchCameraAsync(opts));
   }
   const galeria = async () => previa(await ImagePicker.launchImageLibraryAsync(opts));
@@ -87,37 +89,37 @@ export default function StripModal({ visible, onClose, tank }: { visible: boolea
     <Modal visible={visible} animationType="slide" onRequestClose={cierra}>
       <SafeAreaView style={s.safe}>
         <View style={s.top}>
-          <Text style={s.title}>🧪 Leer tira reactiva</Text>
-          <Button label="Cerrar" kind="ghost" small onPress={cierra} />
+          <Text style={s.title}>{tx('🧪 Leer tira reactiva')}</Text>
+          <Button label={tx('Cerrar')} kind="ghost" small onPress={cierra} />
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
           {uri ? <Image source={{ uri }} style={s.foto} resizeMode="contain" /> : null}
 
           {st.fase === 'inicio' && (
             <>
-              <Text style={s.txt}>Haz una foto a la tira mojada junto a la tabla de colores del envase. Leo los valores y tú los revisas y corriges antes de guardarlos en el diario.</Text>
-              <Button label="📸 Hacer foto" onPress={camara} />
+              <Text style={s.txt}>{tx('Haz una foto a la tira mojada junto a la tabla de colores del envase. Leo los valores y tú los revisas y corriges antes de guardarlos en el diario.')}</Text>
+              <Button label={tx('📸 Hacer foto')} onPress={camara} />
               <View style={{ height: 10 }} />
-              <Button label="🖼️ Elegir de la galería" kind="ghost" onPress={galeria} />
+              <Button label={tx('🖼️ Elegir de la galería')} kind="ghost" onPress={galeria} />
               <View style={{ height: 10 }} />
-              <Button label="Ver ejemplo (modo demo)" kind="ghost" small onPress={() => muestra(DEMO_TIRA, undefined, true)} />
-              <Text style={[s.muted, { marginTop: 14 }]}>La foto se envía de forma segura para leerla y no se guarda. Los colores en foto engañan con la luz: el resultado es orientativo, compáralo con la tabla del envase.</Text>
+              <Button label={tx('Ver ejemplo (modo demo)')} kind="ghost" small onPress={() => muestra(DEMO_TIRA, undefined, true)} />
+              <Text style={[s.muted, { marginTop: 14 }]}>{tx('La foto se envía de forma segura para leerla y no se guarda. Los colores en foto engañan con la luz: el resultado es orientativo, compáralo con la tabla del envase.')}</Text>
             </>
           )}
 
           {st.fase === 'previa' && (
             <>
-              <Text style={s.txt}>Revisa la foto. Si se ve bien la tira y la tabla de colores, pulsa «Leer la tira».</Text>
-              <Button label="🔍 Leer la tira" onPress={() => analiza(st)} />
+              <Text style={s.txt}>{tx('Revisa la foto. Si se ve bien la tira y la tabla de colores, pulsa «Leer la tira».')}</Text>
+              <Button label={tx('🔍 Leer la tira')} onPress={() => analiza(st)} />
               <View style={{ height: 10 }} />
-              <Button label="Elegir otra foto" kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
+              <Button label={tx('Elegir otra foto')} kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
             </>
           )}
 
           {st.fase === 'analizando' && (
             <View style={{ alignItems: 'center', padding: 20 }}>
               <ActivityIndicator size="large" />
-              <Text style={[s.muted, { marginTop: 10 }]}>Leyendo la tira…</Text>
+              <Text style={[s.muted, { marginTop: 10 }]}>{tx('Leyendo la tira…')}</Text>
             </View>
           )}
 
@@ -126,32 +128,32 @@ export default function StripModal({ visible, onClose, tank }: { visible: boolea
               <Text style={s.txt}>⚠️ {st.mensaje}</Text>
               {st.sinServicio && (
                 <>
-                  <Button label="Ver ejemplo (modo demo)" onPress={() => muestra(DEMO_TIRA, st.uri, true)} />
+                  <Button label={tx('Ver ejemplo (modo demo)')} onPress={() => muestra(DEMO_TIRA, st.uri, true)} />
                   <View style={{ height: 8 }} />
                 </>
               )}
-              <Button label="Intentar otra foto" kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
+              <Button label={tx('Intentar otra foto')} kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
             </Card>
           )}
 
           {st.fase === 'resultado' && (
             <>
               {st.demo && (
-                <View style={s.demo}><Text style={s.demoTxt}>🧪 MODO DEMO: estos valores son de ejemplo y NO vienen de tu foto.</Text></View>
+                <View style={s.demo}><Text style={s.demoTxt}>{tx('🧪 MODO DEMO: estos valores son de ejemplo y NO vienen de tu foto.')}</Text></View>
               )}
-              <Text style={s.txt}>Esto es lo que he leído. Corrige lo que no coincida con la tabla del envase y desmarca lo que no quieras guardar:</Text>
+              <Text style={s.txt}>{tx('Esto es lo que he leído. Corrige lo que no coincida con la tabla del envase y desmarca lo que no quieras guardar:')}</Text>
               {PARAMS_TIRA.filter((id) => typeof lectura[id] === 'number').map((id) => {
                 const p = paramInfo(id);
                 return (
                   <Card key={id} tone={incluir.includes(id) ? 'accent' : 'plain'}>
-                    <Stepper label={`${p.emoji} ${p.nombre}`} value={lectura[id] as number} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setLectura((o) => ({ ...o, [id]: v }))} />
-                    <View style={s.wrap}><Chip label={incluir.includes(id) ? '✔ Se guardará' : 'No se guardará'} selected={incluir.includes(id)} onPress={() => alterna(id)} /></View>
+                    <Stepper label={`${p.emoji} ${tx(p.nombre)}`} value={lectura[id] as number} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setLectura((o) => ({ ...o, [id]: v }))} />
+                    <View style={s.wrap}><Chip label={incluir.includes(id) ? tx('✔ Se guardará') : tx('No se guardará')} selected={incluir.includes(id)} onPress={() => alterna(id)} /></View>
                   </Card>
                 );
               })}
-              <Button label={`Guardar en el diario (${incluir.length})`} onPress={guardar} />
+              <Button label={tx('Guardar en el diario ({incluir})', { incluir: incluir.length })} onPress={guardar} />
               <View style={{ height: 8 }} />
-              <Button label="Probar con otra foto" kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
+              <Button label={tx('Probar con otra foto')} kind="ghost" onPress={() => setSt({ fase: 'inicio' })} />
             </>
           )}
         </ScrollView>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Severity } from '../types';
 import { useStyles, useTheme } from '../theme';
 import { FadeIn, Squish } from './Motion';
+import { useI18n } from '../i18n';
 
 export function useSeverityStyle() {
   const t = useTheme();
@@ -22,6 +23,7 @@ export function Card({ children, tone }: { children: ReactNode; tone?: 'plain' |
 }
 
 export function Button({ label, onPress, kind = 'primary', small }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost'; small?: boolean }) {
+  const { tx } = useI18n();
   const s = useStyles((t) => ({
     btn: { backgroundColor: t.primary, paddingVertical: small ? 8 : 12, paddingHorizontal: 16, borderRadius: 14, alignItems: 'center' },
     ghost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: t.primary },
@@ -30,12 +32,13 @@ export function Button({ label, onPress, kind = 'primary', small }: { label: str
   }));
   return (
     <Squish accessibilityRole="button" onPress={onPress} style={[s.btn, kind === 'ghost' && s.ghost]}>
-      <Text style={[s.text, kind === 'ghost' && s.textGhost]}>{label}</Text>
+      <Text style={[s.text, kind === 'ghost' && s.textGhost]}>{tx(label)}</Text>
     </Squish>
   );
 }
 
 export function Chip({ label, selected, onPress, tone }: { label: string; selected?: boolean; onPress?: () => void; tone?: 'ok' | 'aviso' | 'incompatible' | 'muted' }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const s = useStyles((p) => ({
     chip: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: p.surfaceAlt, borderWidth: 1, borderColor: p.border, marginRight: 6, marginBottom: 6 },
@@ -46,12 +49,13 @@ export function Chip({ label, selected, onPress, tone }: { label: string; select
   const toned = tone && tone !== 'muted' ? t[tone] : undefined;
   return (
     <Pressable disabled={!onPress} onPress={onPress} style={[s.chip, selected && s.on, toned && { backgroundColor: toned.bg, borderColor: toned.bg }]}>
-      <Text style={[s.text, selected && s.textOn, toned && { color: toned.fg }]}>{label}</Text>
+      <Text style={[s.text, selected && s.textOn, toned && { color: toned.fg }]}>{tx(label)}</Text>
     </Pressable>
   );
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void }) {
+  const { tx } = useI18n();
   const s = useStyles((t) => ({
     wrap: { flexDirection: 'row', backgroundColor: t.surfaceAlt, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: t.border },
     item: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
@@ -63,7 +67,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
     <View style={s.wrap}>
       {options.map((o) => (
         <Pressable key={o.value} style={[s.item, value === o.value && s.on]} onPress={() => onChange(o.value)}>
-          <Text style={[s.text, value === o.value && s.textOn]}>{o.label}</Text>
+          <Text style={[s.text, value === o.value && s.textOn]}>{tx(o.label)}</Text>
         </Pressable>
       ))}
     </View>
@@ -71,6 +75,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 }
 
 export function SearchBar({ value, onChangeText, placeholder }: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const s = useStyles((p) => ({
     wrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: p.surface, borderRadius: 16, borderWidth: 1, borderColor: p.border, paddingHorizontal: 14, marginBottom: 10 },
@@ -79,35 +84,38 @@ export function SearchBar({ value, onChangeText, placeholder }: { value: string;
   return (
     <View style={s.wrap}>
       <Text style={{ marginRight: 8 }}>🔍</Text>
-      <TextInput style={s.input} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={t.muted} autoCapitalize="none" autoCorrect={false} />
+      <TextInput style={s.input} value={value} onChangeText={onChangeText} placeholder={tx(placeholder)} placeholderTextColor={t.muted} autoCapitalize="none" autoCorrect={false} />
     </View>
   );
 }
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
+  const { tx } = useI18n();
   const s = useStyles((t) => ({
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
     h: { fontSize: 19, fontWeight: '800', color: t.text, letterSpacing: -0.3 },
   }));
-  return <View style={s.row}><Text style={s.h}>{children}</Text>{right}</View>;
+  return <View style={s.row}><Text style={s.h}>{typeof children === 'string' ? tx(children) : children}</Text>{right}</View>;
 }
 
 /** Pareja etiqueta/valor para fichas de especie y planta. */
 export function Fact({ label, value }: { label: string; value: string }) {
+  const { tx } = useI18n();
   const s = useStyles((t) => ({
     box: { backgroundColor: t.surfaceAlt, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, marginRight: 8, marginBottom: 8, minWidth: 88 },
     l: { color: t.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
     v: { color: t.text, fontSize: 14, fontWeight: '700', marginTop: 2 },
   }));
-  return <View style={s.box}><Text style={s.l}>{label}</Text><Text style={s.v}>{value}</Text></View>;
+  return <View style={s.box}><Text style={s.l}>{tx(label)}</Text><Text style={s.v}>{value}</Text></View>;
 }
 
 export function UnverifiedNote({ revisar }: { revisar?: string }) {
+  const { tx } = useI18n();
   const t = useTheme();
   return (
     <View style={{ backgroundColor: t.aviso.bg, borderRadius: 12, padding: 10, marginTop: 4 }}>
-      <Text style={{ color: t.aviso.fg, fontSize: 12.5, fontWeight: '700' }}>⚠️ Dato sin verificar</Text>
-      {revisar ? <Text style={{ color: t.aviso.fg, fontSize: 12.5, marginTop: 2 }}>{revisar}</Text> : null}
+      <Text style={{ color: t.aviso.fg, fontSize: 12.5, fontWeight: '700' }}>{tx('⚠️ Dato sin verificar')}</Text>
+      {revisar ? <Text style={{ color: t.aviso.fg, fontSize: 12.5, marginTop: 2 }}>{tx(revisar)}</Text> : null}
     </View>
   );
 }
@@ -124,14 +132,15 @@ export function Stepper({ label, value, unit, step, min, max, onChange, decimals
     btnText: { fontSize: 22, color: t.primary, fontWeight: '800', lineHeight: 26 },
     value: { fontSize: 17, fontWeight: '800', color: t.text },
   }));
+  const { tx } = useI18n();
   const set = (v: number) => onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100)));
   return (
     <View style={s.box}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label}>{tx(label)}</Text>
       <View style={s.row}>
-        <Pressable accessibilityLabel={`Menos ${label}`} style={s.btn} onPress={() => set(value - step)}><Text style={s.btnText}>−</Text></Pressable>
+        <Pressable accessibilityLabel={tx('Menos {label}', { label: tx(label) })} style={s.btn} onPress={() => set(value - step)}><Text style={s.btnText}>−</Text></Pressable>
         <Text style={s.value}>{value.toFixed(decimals)}{unit ? ` ${unit}` : ''}</Text>
-        <Pressable accessibilityLabel={`Más ${label}`} style={s.btn} onPress={() => set(value + step)}><Text style={s.btnText}>+</Text></Pressable>
+        <Pressable accessibilityLabel={tx('Más {label}', { label: tx(label) })} style={s.btn} onPress={() => set(value + step)}><Text style={s.btnText}>+</Text></Pressable>
       </View>
     </View>
   );

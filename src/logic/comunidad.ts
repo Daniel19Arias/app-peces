@@ -6,6 +6,7 @@ import { crearAcuario } from './aquariums';
 import type { Aquarium } from './aquariums';
 import { clamp01 } from './mapa';
 import type { Colocado } from './mapa';
+import { txAhora } from '../i18n/strings';
 
 /** Lo que se publica de un acuario: solo la configuración. Nunca diario, fotos ni recordatorios. */
 export interface AcuarioCompartido {
@@ -71,7 +72,7 @@ export function validaCompartido(raw: unknown): AcuarioCompartido | null {
 }
 
 /** Copia un acuario de la comunidad a los del usuario (id nuevo; sin diario ni fotos). */
-export function importarCompartido(c: AcuarioCompartido, sufijo = ' (de la comunidad)'): Aquarium {
+export function importarCompartido(c: AcuarioCompartido, sufijo = txAhora(' (de la comunidad)')): Aquarium {
   const base = crearAcuario(`${c.nombre}${sufijo}`.slice(0, 70), c.tipo);
   return { ...base, id: nuevoId(), litros: c.litros, temperatura: c.temperatura, ph: c.ph, gh: c.gh, peces: c.peces, plantas: c.plantas, mapa: c.mapa };
 }

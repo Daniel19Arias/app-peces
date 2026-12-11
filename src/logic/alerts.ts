@@ -1,5 +1,6 @@
 import { paramInfo, rangoIdeal, serie } from './diary';
 import type { Entry, ParamId } from './diary';
+import { txAhora } from '../i18n/strings';
 
 export type Gravedad = 'aviso' | 'peligro';
 export interface Alerta { param: ParamId; gravedad: Gravedad; titulo: string; detalle: string }
@@ -21,12 +22,13 @@ export function alertas(entries: readonly Entry[], especiesIds: readonly string[
     if (!pts.length) continue;
     const info = paramInfo(param);
     const ult = pts[pts.length - 1];
+    const nombre = txAhora(info.nombre);
     const f = (v: number) => `${v.toFixed(info.decimales)}${info.unidad ? ' ' + info.unidad : ''}`;
     const abs = PELIGRO_ABS[param];
     let hecho = false;
 
     if (abs !== undefined && ult.v >= abs) {
-      out.push({ param, gravedad: 'peligro', titulo: `${info.nombre} peligroso`, detalle: `Última medición: ${f(ult.v)}. Haz un cambio de agua parcial y vuelve a medir.` });
+      out.push({ param, gravedad: 'peligro', titulo: txAhora('{nombre}: nivel peligroso', { nombre }), detalle: txAhora('Última medición: {v}. Haz un cambio de agua parcial y vuelve a medir.', { v: f(ult.v) }) });
       hecho = true;
     }
 
@@ -41,8 +43,8 @@ export function alertas(entries: readonly Entry[], especiesIds: readonly string[
       if (!hecho && (brusco || critico) && Math.abs(dif) >= info.paso) {
         out.push({
           param, gravedad: critico ? 'peligro' : 'aviso',
-          titulo: `${info.nombre} ${dif > 0 ? 'sube' : 'baja'} de golpe`,
-          detalle: `Ahora ${f(ult.v)}, antes rondaba ${f(media)}. Los cambios rápidos estresan a los peces: confirma la medición.`,
+          titulo: txAhora(dif > 0 ? '{nombre} sube de golpe' : '{nombre} baja de golpe', { nombre }),
+          detalle: txAhora('Ahora {v}, antes rondaba {media}. Los cambios rápidos estresan a los peces: confirma la medición.', { v: f(ult.v), media: f(media) }),
         });
         hecho = true;
       }
@@ -50,7 +52,7 @@ export function alertas(entries: readonly Entry[], especiesIds: readonly string[
       if (!hecho && (param === 'amoniaco' || param === 'nitritos') && pts.length >= 3) {
         const [a, b, c] = pts.slice(-3).map((p) => p.v);
         if (c > b && b > a && c > 0) {
-          out.push({ param, gravedad: 'aviso', titulo: `${info.nombre} subiendo`, detalle: `Tres mediciones seguidas al alza (${f(a)} → ${f(c)}). Vigila y cambia agua si sigue.` });
+          out.push({ param, gravedad: 'aviso', titulo: txAhora('{nombre} subiendo', { nombre }), detalle: txAhora('Tres mediciones seguidas al alza ({a} → {c}). Vigila y cambia agua si sigue.', { a: f(a), c: f(c) }) });
           hecho = true;
         }
       }
@@ -59,7 +61,7 @@ export function alertas(entries: readonly Entry[], especiesIds: readonly string[
     if (!hecho) {
       const r = rangoIdeal(param, especiesIds);
       if (r && (ult.v < r[0] || ult.v > r[1]) && !PELIGRO_ABS[param]) {
-        out.push({ param, gravedad: 'aviso', titulo: `${info.nombre} fuera de rango`, detalle: `${f(ult.v)}; tus peces están cómodos entre ${r[0]} y ${r[1]}.` });
+        out.push({ param, gravedad: 'aviso', titulo: txAhora('{nombre} fuera de rango', { nombre }), detalle: txAhora('{v}; tus peces están cómodos entre {r} y {r2}.', { v: f(ult.v), r: r[0], r2: r[1] }) });
       }
     }
   }

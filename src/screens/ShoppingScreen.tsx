@@ -5,9 +5,11 @@ import type { ItemCompra, ListaCompra } from '../logic';
 import { Button, Card, Chip, SectionTitle, Segmented } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import { useI18n } from '../i18n';
 
 /** Lista de deseos y lista de compra con coste total estimado. */
 export default function ShoppingScreen({ tank }: { tank: TankState }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const [lista, setLista] = useState<ListaCompra>('compra');
   const [nombre, setNombre] = useState('');
@@ -46,30 +48,30 @@ export default function ShoppingScreen({ tank }: { tank: TankState }) {
   return (
     <View>
       <Card tone="accent">
-        <SectionTitle>🛒 Compras de «{tank.nombre}»</SectionTitle>
-        <Segmented value={lista} onChange={setLista} options={[{ value: 'compra', label: '🛒 Lista de compra' }, { value: 'deseo', label: '⭐ Deseos' }]} />
-        <Text style={[s.sub, { marginTop: 10 }]}>{lista === 'compra' ? 'Coste estimado de lo que falta por comprar' : 'Coste estimado de tus deseos'}:</Text>
+        <SectionTitle>{tx('🛒 Compras de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
+        <Segmented value={lista} onChange={setLista} options={[{ value: 'compra', label: tx('🛒 Lista de compra') }, { value: 'deseo', label: tx('⭐ Deseos') }]} />
+        <Text style={[s.sub, { marginTop: 10 }]}>{lista === 'compra' ? tx('Coste estimado de lo que falta por comprar:') : tx('Coste estimado de tus deseos:')}</Text>
         <Text style={s.big}>{formatoEuro(total)}</Text>
-        <Text style={s.sub}>Ya comprado en total: {formatoEuro(totalComprado(tank.compras))}. Los precios son los que tú escribes, no se consultan en tiendas.</Text>
+        <Text style={s.sub}>{tx('Ya comprado en total: {compras}. Los precios son los que tú escribes, no se consultan en tiendas.', { compras: formatoEuro(totalComprado(tank.compras)) })}</Text>
       </Card>
 
       <Card>
-        <SectionTitle>{lista === 'compra' ? 'Por comprar' : 'Mis deseos'}</SectionTitle>
-        {pendientes.length === 0 && <Text style={s.sub}>{lista === 'compra' ? 'Nada pendiente. Añade lo que necesitas: alimento, acondicionador, un filtro…' : 'Apunta aquí los peces, plantas o equipo que te gustaría tener.'}</Text>}
+        <SectionTitle>{lista === 'compra' ? tx('Por comprar') : tx('Mis deseos')}</SectionTitle>
+        {pendientes.length === 0 && <Text style={s.sub}>{lista === 'compra' ? tx('Nada pendiente. Añade lo que necesitas: alimento, acondicionador, un filtro…') : tx('Apunta aquí los peces, plantas o equipo que te gustaría tener.')}</Text>}
         {pendientes.map(fila)}
-        {hechos.length > 0 && <Text style={[s.sub, { marginTop: 12, fontWeight: '700' }]}>Comprado</Text>}
+        {hechos.length > 0 && <Text style={[s.sub, { marginTop: 12, fontWeight: '700' }]}>{tx('Comprado')}</Text>}
         {hechos.map(fila)}
       </Card>
 
       <Card>
-        <SectionTitle>Añadir a {lista === 'compra' ? 'la compra' : 'deseos'}</SectionTitle>
-        <TextInput value={nombre} onChangeText={setNombre} placeholder="Nombre (p. ej. Calentador 100 W)" placeholderTextColor={t.muted} style={s.input} maxLength={60} accessibilityLabel="Nombre del producto" />
-        <TextInput value={precio} onChangeText={setPrecio} placeholder="Precio por unidad en € (p. ej. 12,50)" placeholderTextColor={t.muted} style={s.input} keyboardType="decimal-pad" accessibilityLabel="Precio por unidad" />
+        <SectionTitle>{lista === 'compra' ? tx('Añadir a la compra') : tx('Añadir a deseos')}</SectionTitle>
+        <TextInput value={nombre} onChangeText={setNombre} placeholder={tx('Nombre (p. ej. Calentador 100 W)')} placeholderTextColor={t.muted} style={s.input} maxLength={60} accessibilityLabel={tx('Nombre del producto')} />
+        <TextInput value={precio} onChangeText={setPrecio} placeholder={tx('Precio por unidad en € (p. ej. 12,50)')} placeholderTextColor={t.muted} style={s.input} keyboardType="decimal-pad" accessibilityLabel={tx('Precio por unidad')} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-          <Text style={[s.sub, { marginRight: 8 }]}>Cantidad:</Text>
+          <Text style={[s.sub, { marginRight: 8 }]}>{tx('Cantidad:')}</Text>
           {[1, 2, 3, 5, 10].map((n) => <Chip key={n} label={String(n)} selected={cant === n} onPress={() => setCant(n)} />)}
         </View>
-        <Button label="+ Añadir" onPress={anadir} />
+        <Button label={tx('+ Añadir')} onPress={anadir} />
       </Card>
     </View>
   );

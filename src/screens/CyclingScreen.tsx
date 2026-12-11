@@ -5,10 +5,12 @@ import type { ParamId } from '../logic';
 import { Button, Card, Chip, SectionTitle, Stepper } from '../components/ui';
 import { useStyles, useTheme } from '../theme';
 import type { TankState } from './tankState';
+import { localeActual, useI18n } from '../i18n';
 
 const CLAVES: ParamId[] = ['amoniaco', 'nitritos', 'nitratos'];
 
 export default function CyclingScreen({ tank, goTo }: { tank: TankState; goTo: (t: 'diario') => void }) {
+  const { tx } = useI18n();
   const t = useTheme();
   const c = tank.ciclado;
   const [form, setForm] = useState(false);
@@ -30,12 +32,12 @@ export default function CyclingScreen({ tank, goTo }: { tank: TankState; goTo: (
   if (c.inicio === null) {
     return (
       <Card tone="accent">
-        <SectionTitle>🌱 Ciclar un acuario nuevo</SectionTitle>
-        <Text style={s.sub}>Un acuario nuevo no tiene aún las bacterias buenas que transforman el amoníaco (venenoso) en nitratos. Ciclarlo lleva de 3 a 6 semanas, <Text style={{ fontWeight: '800' }}>antes de poner peces</Text>.</Text>
-        <Text style={[s.sub, { marginTop: 8 }]}>Te guío paso a paso y, con las mediciones del Diario de «{tank.nombre}», te digo en qué fase vas.</Text>
+        <SectionTitle>{tx('🌱 Ciclar un acuario nuevo')}</SectionTitle>
+        <Text style={s.sub}>{tx('Un acuario nuevo no tiene aún las bacterias buenas que transforman el amoníaco (venenoso) en nitratos. Ciclarlo lleva de 3 a 6 semanas,')} <Text style={{ fontWeight: '800' }}>{tx('antes de poner peces')}</Text>.</Text>
+        <Text style={[s.sub, { marginTop: 8 }]}>{tx('Te guío paso a paso y, con las mediciones del Diario de «{nombre}», te digo en qué fase vas.', { nombre: tank.nombre })}</Text>
         <View style={{ height: 12 }} />
-        <Button label="Empezar ciclado hoy" onPress={() => tank.setCiclado({ inicio: Date.now(), hechos: [] })} />
-        <Text style={[s.sub, { marginTop: 10 }]}>Si ya tienes peces en el acuario, no hace falta esta guía: usa el Diario para vigilar el agua.</Text>
+        <Button label={tx('Empezar ciclado hoy')} onPress={() => tank.setCiclado({ inicio: Date.now(), hechos: [] })} />
+        <Text style={[s.sub, { marginTop: 10 }]}>{tx('Si ya tienes peces en el acuario, no hace falta esta guía: usa el Diario para vigilar el agua.')}</Text>
       </Card>
     );
   }
@@ -55,35 +57,35 @@ export default function CyclingScreen({ tank, goTo }: { tank: TankState; goTo: (
   return (
     <View>
       <Card tone="accent">
-        <SectionTitle>🌱 Ciclado de «{tank.nombre}»</SectionTitle>
-        <Text style={s.sub}>Día {dias + 1} · empezado el {new Date(c.inicio).toLocaleDateString('es-ES')}</Text>
+        <SectionTitle>{tx('🌱 Ciclado de «{nombre}»', { nombre: tank.nombre })}</SectionTitle>
+        <Text style={s.sub}>{tx('Día {dias} · empezado el {fecha}', { dias: dias + 1, fecha: new Date(c.inicio).toLocaleDateString(localeActual()) })}</Text>
         <Text style={[s.big, { marginTop: 8 }]}>{est.titulo}</Text>
         <View style={s.bar}><View style={{ width: `${Math.round(est.progreso * 100)}%`, height: 12, backgroundColor: est.fase === 'ciclado' ? t.ok.fg : t.primary, borderRadius: 6 }} /></View>
         <Text style={s.sub}>{est.consejo}</Text>
         <View style={[s.row, { marginTop: 10 }]}>
-          {CLAVES.map((k) => <Chip key={k} label={`${paramInfo(k).emoji} ${paramInfo(k).nombre}: ${fmt(est[k as 'amoniaco' | 'nitritos' | 'nitratos'])}`} tone="muted" />)}
+          {CLAVES.map((k) => <Chip key={k} label={`${paramInfo(k).emoji} ${tx(paramInfo(k).nombre)}: ${fmt(est[k as 'amoniaco' | 'nitritos' | 'nitratos'])}`} tone="muted" />)}
         </View>
-        <Text style={s.sub}>Objetivo: amoníaco 0, nitritos 0 y algo de nitratos.</Text>
+        <Text style={s.sub}>{tx('Objetivo: amoníaco 0, nitritos 0 y algo de nitratos.')}</Text>
       </Card>
 
       <Card>
-        <SectionTitle>📝 Apuntar medición</SectionTitle>
+        <SectionTitle>{tx('📝 Apuntar medición')}</SectionTitle>
         {!form ? (
           <View style={{ rowGap: 8 }}>
-            <Button label="+ Apuntar amoníaco, nitritos y nitratos" onPress={() => setForm(true)} />
-            <Button label="Ver gráficas en el Diario" kind="ghost" onPress={() => goTo('diario')} />
+            <Button label={tx('+ Apuntar amoníaco, nitritos y nitratos')} onPress={() => setForm(true)} />
+            <Button label={tx('Ver gráficas en el Diario')} kind="ghost" onPress={() => goTo('diario')} />
           </View>
         ) : (
           <View>
             <View style={s.row}>
               {CLAVES.map((k) => {
                 const p = paramInfo(k);
-                return <Stepper key={k} label={p.nombre} value={vals[k]} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setVals((o) => ({ ...o, [k]: v }))} />;
+                return <Stepper key={k} label={tx(p.nombre)} value={vals[k]} unit={p.unidad} step={p.paso} min={p.min} max={p.max} decimals={p.decimales} onChange={(v) => setVals((o) => ({ ...o, [k]: v }))} />;
               })}
             </View>
             <View style={{ flexDirection: 'row', columnGap: 10 }}>
-              <View style={{ flex: 1 }}><Button label="Guardar en el Diario" onPress={apuntar} /></View>
-              <View style={{ flex: 1 }}><Button label="Cancelar" kind="ghost" onPress={() => setForm(false)} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Guardar en el Diario')} onPress={apuntar} /></View>
+              <View style={{ flex: 1 }}><Button label={tx('Cancelar')} kind="ghost" onPress={() => setForm(false)} /></View>
             </View>
           </View>
         )}
@@ -95,24 +97,24 @@ export default function CyclingScreen({ tank, goTo }: { tank: TankState; goTo: (
           const on = hecho(p.id);
           return (
             <View key={p.id} style={s.paso}>
-              <Text accessibilityRole="button" accessibilityLabel={`Marcar ${p.titulo}`} onPress={() => alternar(p.id)} style={[s.box, on && s.boxOn, { textAlign: 'center', textAlignVertical: 'center', color: t.onPrimary, fontWeight: '900', lineHeight: 24 }]}>{on ? '✓' : ''}</Text>
+              <Text accessibilityRole="button" accessibilityLabel={tx('Marcar {titulo}', { titulo: tx(p.titulo) })} onPress={() => alternar(p.id)} style={[s.box, on && s.boxOn, { textAlign: 'center', textAlignVertical: 'center', color: t.onPrimary, fontWeight: '900', lineHeight: 24 }]}>{on ? '✓' : ''}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={s.pt}>{p.emoji} {p.titulo}</Text>
-                {p.dias ? <Text style={[s.sub, { fontSize: 12 }]}>{p.dias}</Text> : null}
-                <Text style={s.sub}>{p.texto}</Text>
+                <Text style={s.pt}>{p.emoji} {tx(p.titulo)}</Text>
+                {p.dias ? <Text style={[s.sub, { fontSize: 12 }]}>{tx(p.dias)}</Text> : null}
+                <Text style={s.sub}>{tx(p.texto)}</Text>
               </View>
             </View>
           );
         })}
-        <Text style={[s.sub, { marginTop: 8 }]}>Los pasos con medición se marcan solos al apuntar los valores en el Diario.</Text>
+        <Text style={[s.sub, { marginTop: 8 }]}>{tx('Los pasos con medición se marcan solos al apuntar los valores en el Diario.')}</Text>
         <View style={{ height: 10 }} />
         {reiniciar ? (
           <View style={{ flexDirection: 'row', columnGap: 10 }}>
-            <Button label="Sí, empezar de nuevo" small onPress={() => { setReiniciar(false); tank.setCiclado(cicladoVacio()); }} />
-            <Button label="No" kind="ghost" small onPress={() => setReiniciar(false)} />
+            <Button label={tx('Sí, empezar de nuevo')} small onPress={() => { setReiniciar(false); tank.setCiclado(cicladoVacio()); }} />
+            <Button label={tx('No')} kind="ghost" small onPress={() => setReiniciar(false)} />
           </View>
         ) : (
-          <Button label="Reiniciar guía" kind="ghost" small onPress={() => setReiniciar(true)} />
+          <Button label={tx('Reiniciar guía')} kind="ghost" small onPress={() => setReiniciar(true)} />
         )}
       </Card>
     </View>

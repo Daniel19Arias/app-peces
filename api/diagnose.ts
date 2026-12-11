@@ -1,5 +1,6 @@
 import { validaPeticion } from '../src/logic/identify';
 import { construyePromptDiagnostico, validaDiagnostico } from '../src/logic/photoDiagnosis';
+import type { Idioma } from '../src/i18n/strings';
 
 /** Función serverless (Vercel): diagnóstico orientativo por foto. Usa la misma clave GEMINI_API_KEY (gratis) o ANTHROPIC_API_KEY que /api/identify. */
 const MODELO = process.env.IDENTIFY_MODEL || 'claude-haiku-5-5';
@@ -24,6 +25,8 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: Request) {
+  // El idioma llega en la URL (?idioma=en) y también en el cuerpo; el modelo escribe sus textos libres en él.
+  const idiomaUrl: Idioma = new URL(request.url).searchParams.get('idioma') === 'en' ? 'en' : 'es';
   const gemini = process.env.GEMINI_API_KEY;
   const clave = process.env.ANTHROPIC_API_KEY;
   if (!gemini && !clave) return json({ error: 'no_configurado' }, 503);
@@ -34,9 +37,10 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: 'invalida' }, 400); }
-  if (validaPeticion(body)) return json({ error: 'invalida' }, 400);
+  const idioma: Idioma = (body as { idioma?: unknown } | null)?.idioma === 'en' || idiomaUrl === 'en' ? 'en' : 'es';
+  if (validaPeticion(body, idioma)) return json({ error: 'invalida' }, 400);
   const { imagen, tipo } = body as { imagen: string; tipo: string };
-  const PROMPT = construyePromptDiagnostico();
+  const PROMPT = construyePromptDiagnostico(idioma);
 
   try {
     let texto = '';

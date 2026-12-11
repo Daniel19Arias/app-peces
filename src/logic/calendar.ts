@@ -1,6 +1,7 @@
 import { aHora, sumaDias, tipoInfo, TIPOS_RECORDATORIO } from './reminders';
 import type { Recordatorio, TipoRecordatorio } from './reminders';
 import { nuevoId } from './diary';
+import { getIdiomaActual } from '../i18n/strings';
 
 /** Una tarea marcada como hecha (el historial del acuario). */
 export interface Hecho {
@@ -89,8 +90,11 @@ export function calendarioMes(anio: number, mes: number, recs: readonly Recordat
   return semanas;
 }
 
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-export const nombreMes = (anio: number, mes: number) => `${MESES_LARGOS[((mes % 12) + 12) % 12]} ${anio + Math.floor(mes / 12)}`;
+const MESES_LARGOS = {
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+export const nombreMes = (anio: number, mes: number) => `${MESES_LARGOS[getIdiomaActual()][((mes % 12) + 12) % 12]} ${anio + Math.floor(mes / 12)}`;
 
 /** Desplaza (anio, mes) `delta` meses. */
 export function sumaMeses(anio: number, mes: number, delta: number): { anio: number; mes: number } {

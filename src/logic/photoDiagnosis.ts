@@ -1,5 +1,6 @@
 import { PROBLEMAS, type Problema } from './diagnosis';
-import { nivelConfianza } from './identify';
+import { INSTRUCCION_IDIOMA, limpiaObservacion, nivelConfianza } from './identify';
+import type { Idioma } from '../i18n/strings';
 
 /** Problemas que se reconocen a simple vista en una foto. El modelo SOLO puede elegir entre estos. */
 export const IDS_FOTO = ['punto-blanco', 'terciopelo', 'hongos', 'podredumbre-aletas', 'ojos-saltones', 'hidropesia'] as const;
@@ -18,7 +19,7 @@ const DESCRIPCION: Record<IdFoto, string> = {
 export const CONFIANZA_MIN_DIAG = 45;
 const CONFIANZA_RUIDO_DIAG = 15;
 
-export function construyePromptDiagnostico(): string {
+export function construyePromptDiagnostico(idioma: Idioma = 'es'): string {
   const lista = IDS_FOTO.map((id) => `- "${id}": ${DESCRIPCION[id]}`).join('\n');
   return `Eres un acuarista experto en enfermedades de peces. Mira la foto de un pez y detecta SOLO señales visibles de enfermedad.
 SOLO puedes elegir entre estos problemas (usa el id EXACTO):
@@ -30,18 +31,22 @@ Reglas estrictas:
 3. Si ves señales de la lista, responde estado="enfermo" con máximo 3 candidatas, de más a menos probable.
 4. "confianza" es tu certeza real de 0 a 100 (80+ solo si las señales se ven claramente). No inventes ids.
 5. No diagnostiques problemas del agua ni internos que no se vean en la foto.
-Responde SOLO con JSON: {"estado": "enfermo"|"sano"|"no_seguro", "candidatas": [{"id": "...", "confianza": 0-100}]}`;
+6. "observacion": una frase corta (máx. 200 caracteres) con lo que ves en la foto, o por qué no estás seguro.
+${INSTRUCCION_IDIOMA[idioma]}
+Responde SOLO con JSON: {"estado": "enfermo"|"sano"|"no_seguro", "observacion": "...", "candidatas": [{"id": "...", "confianza": 0-100}]}`;
 }
 
 export interface CandidataDiag { id: IdFoto; confianza: number }
-export interface RespuestaDiag { estado: 'enfermo' | 'sano' | 'no_seguro'; candidatas: CandidataDiag[] }
+export interface RespuestaDiag { estado: 'enfermo' | 'sano' | 'no_seguro'; candidatas: CandidataDiag[]; observacion?: string }
 
 /** Valida la respuesta del modelo: descarta ids inventados y, si la mejor no llega al mínimo, responde «no seguro». */
 export function validaDiagnostico(parsed: unknown): RespuestaDiag {
   const NO: RespuestaDiag = { estado: 'no_seguro', candidatas: [] };
-  const p = (parsed && typeof parsed === 'object' ? parsed : {}) as { estado?: unknown; candidatas?: unknown };
-  if (p.estado === 'sano') return { estado: 'sano', candidatas: [] };
-  if (p.estado !== 'enfermo' || !Array.isArray(p.candidatas)) return NO;
+  const p = (parsed && typeof parsed === 'object' ? parsed : {}) as { estado?: unknown; candidatas?: unknown; observacion?: unknown };
+  const observacion = limpiaObservacion(p.observacion);
+  const con = <R extends RespuestaDiag>(r: R): R => (observacion ? { ...r, observacion } : r);
+  if (p.estado === 'sano') return con({ estado: 'sano', candidatas: [] });
+  if (p.estado !== 'enfermo' || !Array.isArray(p.candidatas)) return con(NO);
   const vistos = new Set<string>();
   const out: CandidataDiag[] = [];
   for (const c of p.candidatas) {
@@ -54,8 +59,8 @@ export function validaDiagnostico(parsed: unknown): RespuestaDiag {
     out.push({ id: id as IdFoto, confianza: conf });
   }
   out.sort((a, b) => b.confianza - a.confianza);
-  if (!out.length || out[0].confianza < CONFIANZA_MIN_DIAG) return NO;
-  return { estado: 'enfermo', candidatas: out.slice(0, 3) };
+  if (!out.length || out[0].confianza < CONFIANZA_MIN_DIAG) return con(NO);
+  return con({ estado: 'enfermo', candidatas: out.slice(0, 3) });
 }
 
 export interface ResultadoFoto extends CandidataDiag { problema: Problema; nivel: ReturnType<typeof nivelConfianza> }
