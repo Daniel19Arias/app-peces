@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { PLANTS, plantFit } from '..';
 import type { Luz, Plant } from '../types';
+import { PlantPhoto, FotoCredito } from '../components/FishPhoto';
 import { Button, Card, Chip, Fact, SearchBar, UnverifiedNote } from '../components/ui';
 import { useStyles } from '../theme';
 import type { TankState } from './tankState';
@@ -25,7 +26,7 @@ function PlantCard({ p, tank }: { p: Plant; tank: TankState }) {
   return (
     <Card>
       <Pressable style={s.head} onPress={() => setOpen((o) => !o)} accessibilityRole="button">
-        <View style={s.icon}><Text style={{ fontSize: 24 }}>🌿</Text></View>
+        <View style={{ marginRight: 12 }}><PlantPhoto plant={p} size={56} radius={14} ampliable /></View>
         <View style={{ flex: 1 }}>
           <Text style={s.name}>{p.nombreComun}</Text>
           <Text style={s.sci}>{p.nombreCientifico}</Text>
@@ -58,6 +59,7 @@ function PlantCard({ p, tank }: { p: Plant; tank: TankState }) {
             <Fact label="CO₂" value={p.co2 ? 'Recomendado' : 'No necesario'} />
           </View>
           <Text style={s.notes}>{p.notas}</Text>
+          <FotoCredito id={p.id} planta />
           <UnverifiedNote revisar={p.revisar} />
         </View>
       )}

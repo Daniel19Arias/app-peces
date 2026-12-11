@@ -29,7 +29,7 @@ export function SpeciesCard({ sp, added, onAdd, tank }: { sp: Species; added: bo
     <Card>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={`Detalles de ${sp.nombreComun}`}>
         <View style={s.head}>
-          <View style={{ marginRight: 12 }}><FishPhoto sp={sp} size={56} radius={14} /></View>
+          <View style={{ marginRight: 12 }}><FishPhoto sp={sp} size={56} radius={14} ampliable /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.name}>{sp.nombreComun}</Text>
             <Text style={s.sci}>{sp.nombreCientifico}</Text>

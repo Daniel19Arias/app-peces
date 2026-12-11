@@ -78,3 +78,45 @@ describe('fotos de especies', () => {
     }
   });
 });
+
+import { fotoPlantaDe, TOTAL_PLANTAS_CON_FOTO } from '../data/imagenesPlantas';
+import { limitaZoom, zoomPellizco, distancia, maxDesplazamiento, limitaDesplazamiento, ZOOM_MAX } from '../logic/zoom';
+describe('fotos de plantas', () => {
+  it('la mayoría tiene foto con autor, licencia abierta y enlace; el resto usa marcador', () => {
+    expect(TOTAL_PLANTAS_CON_FOTO).toBeGreaterThanOrEqual(24);
+    expect(PLANTS.filter((p) => !fotoPlantaDe(p.id)).length).toBeLessThanOrEqual(7);
+    for (const p of PLANTS) {
+      const f = fotoPlantaDe(p.id);
+      if (!f) continue;
+      expect(f.url).toMatch(/^https:\/\/upload\.wikimedia\.org|^https:\/\/thumb\.wikimedia\.org/);
+      expect(f.autor.length).toBeGreaterThan(0);
+      expect(f.licencia).toMatch(/CC0|Public domain|CC BY/i);
+      expect(f.licencia).not.toMatch(/NC|ND/);
+      expect(f.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org/);
+    }
+  });
+  it('no hay fotos para ids que no son plantas', () => {
+    expect(fotoPlantaDe('no-existe')).toBeUndefined();
+  });
+});
+describe('zoom del visor', () => {
+  it('limita el zoom entre 1 y el máximo', () => {
+    expect(limitaZoom(0.2)).toBe(1);
+    expect(limitaZoom(99)).toBe(ZOOM_MAX);
+    expect(limitaZoom(NaN)).toBe(1);
+  });
+  it('el pellizco escala según la distancia entre dedos', () => {
+    expect(zoomPellizco(1, 100, 200)).toBe(2);
+    expect(zoomPellizco(2, 100, 50)).toBe(1);
+    expect(zoomPellizco(1, 100, 900)).toBe(ZOOM_MAX);
+    expect(zoomPellizco(2, 0, 50)).toBe(2);
+  });
+  it('mide distancias y limita el arrastre para no dejar huecos', () => {
+    expect(distancia({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5);
+    expect(maxDesplazamiento(300, 1)).toBe(0);
+    expect(maxDesplazamiento(300, 2)).toBe(150);
+    expect(limitaDesplazamiento(500, 300, 2)).toBe(150);
+    expect(limitaDesplazamiento(-500, 300, 2)).toBe(-150);
+    expect(limitaDesplazamiento(40, 300, 1)).toBe(0);
+  });
+});
