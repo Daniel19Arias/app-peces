@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkTank, crearAcuario, marcarHecho, nuevoId, posponer } from '../logic';
-import type { Aquarium, Ciclado, Entry, Foto, Recordatorio } from '../logic';
+import type { Aquarium, Ciclado, Colocado, Entry, Foto, Recordatorio } from '../logic';
 import { cancelar, programar } from '../notifications';
 import { borrarFoto, cargar, guardar } from '../storage';
 import { exito, toque } from '../haptics';
@@ -81,6 +81,9 @@ export function useTankState() {
     // Plantas del acuario
     plantas: activo.plantas,
     alternarPlanta: (id: string) => edita((a) => ({ plantas: a.plantas.includes(id) ? a.plantas.filter((x) => x !== id) : [...a.plantas, id] })),
+    // Mapa visual
+    mapa: activo.mapa,
+    setMapa: (m: Colocado[]) => edita(() => ({ mapa: m })),
     // Diario
     registros: activo.registros,
     anadirRegistro: (e: Omit<Entry, 'id'>) => { exito(); edita((a) => ({ registros: [...a.registros, { ...e, id: nuevoId() }] })); },
@@ -107,6 +110,7 @@ export function useTankState() {
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
     acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo,
+    importarAcuario: (a: Aquarium) => { setAcuarios((l) => [...l, a]); setActivoId(a.id); },
     renombrar: (n: string) => edita(() => ({ nombre: n })),
     cambiarAcuario: (id: string) => setActivoId(id),
     nuevoAcuario: (tipo: TipoAgua = 'dulce') => {

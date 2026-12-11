@@ -1,0 +1,80 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Text, View } from 'react-native';
+import { aCompartido, crearApiSupabase, importarCompartido } from '../logic';
+import type { ComunidadApi, PublicacionComunidad } from '../logic';
+import { useSesionNube } from '../sesionNube';
+import { useStyles } from '../theme';
+import type { TankState } from '../screens/tankState';
+import { Button, Card, Chip, SectionTitle } from './ui';
+
+/** Comunidad: comparte tu acuario y copia los de otros. Solo aparece con sesión en la nube. */
+export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: ComunidadApi }) {
+  const sesion = useSesionNube();
+  const api = useMemo(() => apiProp ?? (sesion ? crearApiSupabase(sesion) : null), [apiProp, sesion]);
+  const [lista, setLista] = useState<PublicacionComunidad[]>([]);
+  const [publicados, setPublicados] = useState<string[]>([]);
+  const [likes, setLikes] = useState<string[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
+  const s = useStyles((t) => ({
+    meta: { color: t.muted, fontSize: 13, lineHeight: 18, marginTop: 6 },
+    item: { borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, marginTop: 10 },
+    nombre: { color: t.text, fontWeight: '800', fontSize: 15 },
+    fila: { flexDirection: 'row', alignItems: 'center', marginTop: 8, columnGap: 8, flexWrap: 'wrap' },
+  }));
+
+  const recargar = useCallback(async () => {
+    if (!api) return;
+    setCargando(true);
+    try {
+      const [l, p, k] = await Promise.all([api.listar(), api.misPublicados(), api.misLikes()]);
+      setLista(l); setPublicados(p); setLikes(k); setMsg(null);
+    } catch {
+      setMsg('No se pudo cargar la comunidad. Inténtalo más tarde.');
+    } finally { setCargando(false); }
+  }, [api]);
+  useEffect(() => { recargar(); }, [recargar]);
+
+  if (!api) return null; // sin sesión en la nube: la app sigue igual, sin comunidad
+
+  const compartido = publicados.includes(tank.acuarioActivo.id);
+  const accion = async (f: () => Promise<void>, ok: string) => {
+    try { await f(); setMsg(ok); await recargar(); } catch { setMsg('No se pudo completar la acción.'); }
+  };
+
+  return (
+    <Card>
+      <SectionTitle>👥 Comunidad</SectionTitle>
+      <Text style={s.meta}>Comparte la configuración de «{tank.nombre}» (agua, peces, plantas y mapa). Tu diario, fotos y avisos no se comparten.</Text>
+      <View style={s.fila}>
+        {compartido ? (
+          <>
+            <Button small label="Actualizar lo compartido" onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), 'Actualizado.')} />
+            <Button small kind="ghost" label="Dejar de compartir" onPress={() => accion(() => api.dejarDeCompartir(tank.acuarioActivo.id), 'Ya no está compartido.')} />
+          </>
+        ) : (
+          <Button small label="Compartir mi acuario" onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), 'Compartido con la comunidad.')} />
+        )}
+      </View>
+      {msg && <Text style={s.meta}>{msg}</Text>}
+      {cargando && lista.length === 0 && <Text style={s.meta}>Cargando…</Text>}
+      {lista.map((p) => {
+        const meGusta = likes.includes(p.id);
+        const a = p.acuario;
+        return (
+          <View key={p.id} style={s.item}>
+            <Text style={s.nombre}>{a.nombre}</Text>
+            <Text style={s.meta}>
+              por {p.autor} · {a.tipo === 'marina' ? '🌊 marino' : '💧 dulce'} · {a.litros} L · {a.peces.length} especies · {a.plantas.length} plantas
+            </Text>
+            <View style={s.fila}>
+              <Chip label={`${meGusta ? '❤️' : '🤍'} ${p.likes}`} selected={meGusta} onPress={() => accion(() => (meGusta ? api.quitarLike(p.id) : api.darLike(p.id)), '')} />
+              <Button small kind="ghost" label="Copiar a mis acuarios" onPress={() => { tank.importarAcuario(importarCompartido(a)); setMsg(`«${a.nombre}» copiado a tus acuarios.`); }} />
+            </View>
+          </View>
+        );
+      })}
+      {!cargando && lista.length === 0 && !msg && <Text style={s.meta}>Aún no hay acuarios compartidos.</Text>}
+    </Card>
+  );
+}

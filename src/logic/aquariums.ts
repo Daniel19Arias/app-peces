@@ -5,6 +5,8 @@ import { cicladoVacio, limpiaCiclado } from './cycling';
 import type { Ciclado } from './cycling';
 import { limpiaFotos } from './album';
 import type { Foto } from './album';
+import { clamp01 } from './mapa';
+import type { Colocado } from './mapa';
 import { limpiaRecordatorios } from './reminders';
 import type { Recordatorio } from './reminders';
 
@@ -28,6 +30,8 @@ export interface Aquarium {
   ciclado: Ciclado;
   /** Álbum de fotos (las imágenes se guardan aparte). */
   fotos: Foto[];
+  /** Esquema visual: dónde está cada pez y planta. */
+  mapa: Colocado[];
 }
 
 export interface Saved { version: 1; activoId: string; acuarios: Aquarium[] }
@@ -37,7 +41,7 @@ export function crearAcuario(nombre: string, tipo: TipoAgua = 'dulce'): Aquarium
   return {
     id: nuevoId(), nombre, tipo,
     litros: marino ? 200 : 60, temperatura: 25, ph: marino ? 8.2 : 7, gh: marino ? 10 : 8,
-    peces: [], plantas: [], registros: [], recordatorios: [], ciclado: cicladoVacio(), fotos: [],
+    peces: [], plantas: [], registros: [], recordatorios: [], ciclado: cicladoVacio(), fotos: [], mapa: [],
   };
 }
 
@@ -69,6 +73,10 @@ function limpiaAcuario(x: any): Aquarium | null {
     recordatorios: limpiaRecordatorios(x.recordatorios),
     ciclado: limpiaCiclado(x.ciclado),
     fotos: limpiaFotos(x.fotos),
+    mapa: Array.isArray(x.mapa)
+      ? x.mapa.filter((c: any) => c && typeof c.id === 'string' && typeof c.ref === 'string' && (c.tipo === 'pez' || c.tipo === 'planta'))
+          .map((c: any) => ({ id: c.id, tipo: c.tipo, ref: c.ref, x: clamp01(num(c.x, 0.5)), y: clamp01(num(c.y, 0.5)) }))
+      : [],
   };
 }
 

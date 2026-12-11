@@ -2,6 +2,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { PLANTS, getSpecies, plantFit } from '..';
 import type { TankFish } from '../types';
 import { FadeIn } from '../components/Motion';
+import { ComunidadCard } from '../components/ComunidadCard';
+import { MapaAcuario } from '../components/MapaAcuario';
 import { AquariumSwitcher } from '../components/AquariumSwitcher';
 import { Button, Card, Chip, SectionTitle, Segmented, Stepper, useSeverityStyle } from '../components/ui';
 import { useStyles } from '../theme';
@@ -95,6 +97,8 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
       </View>
       </FadeIn>
 
+      <MapaAcuario tank={tank} />
+
       {vacio ? (
         <Card>
           <View style={s.empty}>
@@ -138,6 +142,7 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
           </View>
         </View>
       )}
+      <ComunidadCard tank={tank} />
     </ScrollView>
   );
 }
