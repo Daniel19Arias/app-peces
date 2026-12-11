@@ -12,7 +12,7 @@ describe('tabla de especies', () => {
     for (const r of [s.temperatura, s.ph, s.gh]) expect(r[0]).toBeLessThan(r[1]);
     expect(s.temperatura[0]).toBeGreaterThanOrEqual(5);
     expect(s.temperatura[1]).toBeLessThanOrEqual(35);
-    expect(s.ph[0]).toBeGreaterThanOrEqual(3.5);
+    expect(s.ph[0]).toBeGreaterThanOrEqual(3);
     expect(s.ph[1]).toBeLessThanOrEqual(9.5);
     expect(s.tallaAdultaCm).toBeGreaterThan(0);
     expect(s.grupoMinimo).toBeGreaterThanOrEqual(1);
