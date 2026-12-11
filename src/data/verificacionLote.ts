@@ -100,4 +100,8 @@ export const FILAS_VERIF: readonly FilaVerif[] = [
   ['midas', 'amphilophus-citrinellus', 21, 26, 6.0, 8.0, 5, 25, 350, null, null],
   ['geofago', 'geophagus-brasiliensis', 18, 28, 6.0, 8.0, 1, 15, 250, 304, null],
   ['zebra-malawi', 'maylandia-zebra', 22, 28, 7.6, 8.6, 10, 25, 152, 205, 4],
+  ['sangre-anisitsi', 'aphyocharax-anisitsi', 18, 28, 6.0, 8.0, 3, 25, 55, 54, 6],
+  ['locha-dojo', 'misgurnus-anguillicaudatus', 18, 23, 6.0, 8.0, 1, 12, 280, 243, null],
+  ['pez-cristal-indio', 'parambassis-ranga', 20, 30, 6.5, 8.0, 8, 20, 80, 72, 6],
+  ['altolamprologus', 'altolamprologus-calvus', 24, 27, 7.5, 9.0, 8, 20, 138, 150, null],
 ];
