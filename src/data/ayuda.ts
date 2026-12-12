@@ -1,4 +1,5 @@
 import { T } from '../i18n/marca';
+import { nubeActiva } from '../config';
 
 /** Guía rápida de cada pantalla y preguntas frecuentes. Los textos pasan por T() para exigir su traducción al inglés. */
 export type PantallaAyuda = 'acuario' | 'peces' | 'plantas' | 'cuidados' | 'diario';
@@ -14,7 +15,9 @@ export const GUIAS: Record<PantallaAyuda, GuiaPantalla> = {
       T('Añade tus peces y plantas desde las pestañas «Especies» y «Plantas».'),
       T('El semáforo te dice si pueden vivir juntos: verde es compatible, amarillo es un aviso y rojo es incompatible.'),
       T('Toca un aviso para ver el motivo y qué hacer.'),
-      T('Con varios acuarios puedes cambiar entre ellos, compartir un resumen o guardar una copia en la nube.'),
+      nubeActiva()
+        ? T('Con varios acuarios puedes cambiar entre ellos, compartir un resumen o guardar una copia en la nube.')
+        : T('Con varios acuarios puedes cambiar entre ellos, compartir un resumen o guardar una copia en un archivo.'),
     ],
   },
   peces: {
@@ -61,8 +64,11 @@ export const ORDEN_AYUDA: readonly PantallaAyuda[] = ['acuario', 'peces', 'plant
 
 export interface Pregunta { p: string; r: string }
 
-export const FAQ: Pregunta[] = [
-  { p: T('¿Necesito internet para usar la app?'), r: T('No. La app funciona sin internet y sincroniza sola al volver la conexión. Solo hace falta para entrar en tu cuenta, identificar fotos y usar la comunidad.') },
+export function construirFaq(nube: boolean): Pregunta[] {
+  return [
+  { p: T('¿Necesito internet para usar la app?'), r: nube
+    ? T('No. La app funciona sin internet y sincroniza sola al volver la conexión. Solo hace falta para entrar en tu cuenta, identificar fotos y usar la comunidad.')
+    : T('No. La app funciona sin internet y sin cuenta. Solo hace falta para identificar fotos y diagnosticar por foto.') },
   { p: T('¿Cómo cambio el idioma?'), r: T('Toca el botón ES/EN de la cabecera. La app también sigue el idioma de tu móvil la primera vez.') },
   { p: T('¿Cómo cambio entre modo claro y oscuro?'), r: T('Abre «Ajustes y ayuda» con el botón ? de la cabecera y elige Automático, Claro u Oscuro. Automático sigue el modo de tu móvil.') },
   { p: T('¿Puedo hacer la letra más grande?'), r: T('Sí. En «Ajustes y ayuda» elige el tamaño de letra: Normal, Grande o Muy grande. La app también respeta el tamaño de letra de tu móvil.') },
@@ -70,5 +76,9 @@ export const FAQ: Pregunta[] = [
   { p: T('¿Por qué me aparece «Dato sin verificar»?'), r: T('Significa que no hemos podido confirmar esa información con varias fuentes. Úsala como orientación y contrasta con una tienda especializada.') },
   { p: T('¿El diagnóstico sustituye a un veterinario?'), r: T('No. Es solo orientativo. Si tu pez empeora o tienes dudas, pide ayuda a un veterinario o a una tienda especializada.') },
   { p: T('¿Cómo recibo los avisos del cambio de agua?'), r: T('Ve a Cuidados, abre «Avisos» y pulsa «Activar avisos». En la versión web no suenan avisos; en el móvil sí.') },
-  { p: T('¿Se guardan mis datos si cambio de móvil?'), r: T('Si creas una cuenta, tus acuarios se guardan en la nube y puedes recuperarlos al entrar en otro dispositivo.') },
-];
+  { p: T('¿Se guardan mis datos si cambio de móvil?'), r: nube
+    ? T('Si creas una cuenta, tus acuarios se guardan en la nube y puedes recuperarlos al entrar en otro dispositivo.')
+    : T('Sí, con la copia de seguridad: en la pantalla del acuario pulsa «Exportar copia» para guardar un archivo y, en el móvil nuevo, «Importar copia».') },
+  ];
+}
+export const FAQ: Pregunta[] = construirFaq(nubeActiva());

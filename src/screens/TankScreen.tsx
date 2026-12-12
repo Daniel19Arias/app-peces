@@ -5,6 +5,7 @@ import { FadeIn } from '../components/Motion';
 import { ComunidadCard } from '../components/ComunidadCard';
 import { MapaAcuario } from '../components/MapaAcuario';
 import { AlertasCard } from '../components/AlertasCard';
+import { nubeActiva } from '../config';
 import { CuentaCard } from '../components/CuentaCard';
 import { BackupCard } from '../components/BackupCard';
 import { ConsejoCard } from '../components/ConsejoCard';
@@ -49,6 +50,9 @@ function FishRow({ fish, onQty, onRemove }: { fish: TankFish; onQty: (n: number)
     </Card>
   );
 }
+
+/** Interruptor único de la nube: sin variables de Supabase no hay cuenta, sincronización ni comunidad. */
+const NUBE = nubeActiva();
 
 export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab: 'peces' | 'plantas') => void }) {
   const { tx } = useI18n();
@@ -150,10 +154,10 @@ export default function TankScreen({ tank, goTo }: { tank: TankState; goTo: (tab
           </View>
         </View>
       )}
-      <ComunidadCard tank={tank} />
+      {NUBE && <ComunidadCard tank={tank} />}
       <View style={{ marginTop: 18 }}>
         <AlertasCard tank={tank} />
-        <CuentaCard tank={tank} />
+        {NUBE && <CuentaCard tank={tank} />}
         <BackupCard tank={tank} />
       </View>
     </ScrollView>
