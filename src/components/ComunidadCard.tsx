@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { MOTIVOS_DENUNCIA, aCompartido, crearApiSupabase, filtraBloqueados, importarCompartido } from '../logic';
 import type { ComunidadApi, MotivoDenuncia, PublicacionComunidad } from '../logic';
-import { sesionParaComunidad } from '../cloud';
+import { guardarAlias, leerAlias, sesionParaComunidad } from '../cloud';
 import { setSesionNube, useSesionNube } from '../sesionNube';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
@@ -24,6 +24,8 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
   const [publicados, setPublicados] = useState<string[]>([]);
   const [likes, setLikes] = useState<string[]>([]);
   const [bloqueados, setBloqueados] = useState<string[]>([]);
+  const [alias, setAlias] = useState('');
+  useEffect(() => { leerAlias().then(setAlias); }, []);
   const [denunciando, setDenunciando] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -31,6 +33,7 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
     meta: { color: t.muted, fontSize: 13, lineHeight: 18, marginTop: 6 },
     item: { borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, marginTop: 10 },
     nombre: { color: t.text, fontWeight: '800', fontSize: 15 },
+    in: { borderWidth: 1, borderColor: t.border, borderRadius: 12, padding: 8, color: t.text, backgroundColor: t.surfaceAlt, fontSize: 14, minWidth: 160 },
     fila: { flexDirection: 'row', alignItems: 'center', marginTop: 8, columnGap: 8, flexWrap: 'wrap' },
   }));
 
@@ -66,6 +69,10 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
         ) : (
           <Button small label={tx('Compartir mi acuario')} onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), tx('Compartido con la comunidad.'))} />
         )}
+      </View>
+      <View style={s.fila}>
+        <TextInput style={s.in} value={alias} onChangeText={setAlias} maxLength={40} placeholder={tx('Tu alias público')} autoCapitalize="none" />
+        <Button small kind="ghost" label={tx('Guardar alias')} onPress={async () => { await guardarAlias(alias); setSesionNube(await sesionParaComunidad()); setMsg(tx('Alias guardado. Se usará al compartir (tu correo nunca se muestra).')); }} />
       </View>
       <Text style={s.meta}>{tx('Comparte solo contenido apropiado. No se toleran contenidos ofensivos ni abusivos: puedes denunciar o bloquear desde cada publicación y los revisamos en 24 horas.')}</Text>
       {msg && <Text style={s.meta}>{msg}</Text>}

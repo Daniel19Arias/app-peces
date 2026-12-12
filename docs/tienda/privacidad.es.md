@@ -13,7 +13,7 @@ Peces es una app para gestionar acuarios. Funciona sin cuenta y sin internet; la
 **Si creas una cuenta (opcional):**
 - *Correo electrónico y contraseña*, para iniciar sesión. La contraseña la gestiona nuestro proveedor de autenticación (Supabase) y no la vemos en claro.
 - *Copia de seguridad*: tus acuarios y tu diario, para recuperarlos si cambias de móvil.
-- *Comunidad*: si decides compartir un acuario, se publica su configuración (nombre, agua, peces, plantas y mapa) junto con tu **nombre público**, que es la parte de tu correo anterior a la «@». Tu diario, fotos y avisos nunca se comparten. Puedes dejar de compartir cuando quieras.
+- *Comunidad*: si decides compartir un acuario, se publica su configuración (nombre, agua, peces, plantas y mapa) junto con tu **nombre público**, que es el alias que eliges (o «Anónimo»; nunca tu correo). Tu diario, fotos y avisos nunca se comparten. Puedes dejar de compartir cuando quieras.
 - *Denuncias, bloqueos y «me gusta»* que hagas dentro de la comunidad.
 
 **Fotos (identificar peces/plantas, diagnóstico y tira reactiva):** solo cuando tú eliges una foto o haces una con la cámara. La imagen se envía a nuestro servidor y de ahí a un proveedor de inteligencia artificial (Google Gemini) únicamente para analizarla y devolverte el resultado. No la guardamos ni la asociamos a tu cuenta. El proveedor puede tratarla según sus propias condiciones.

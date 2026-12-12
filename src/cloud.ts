@@ -8,6 +8,15 @@ const URL_BASE = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')
 const CLAVE = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 const K_SESION = 'app-peces:sesion:v1';
 const K_META = 'app-peces:sync:v1';
+const K_ALIAS = 'app-peces:alias:v1';
+
+/** Alias público en la comunidad (nunca el correo). */
+export async function leerAlias(): Promise<string> {
+  try { return ((await AsyncStorage.getItem(K_ALIAS)) || '').slice(0, 40); } catch { return ''; }
+}
+export async function guardarAlias(a: string) {
+  try { await AsyncStorage.setItem(K_ALIAS, a.trim().slice(0, 40)); } catch { /* sin disco */ }
+}
 
 export const nubeConfigurada = () => Boolean(URL_BASE && CLAVE);
 
@@ -164,6 +173,6 @@ export async function sesionParaComunidad(): Promise<SesionNube | null> {
   if (!nubeConfigurada()) return null;
   try {
     const s = await sesionValida();
-    return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: String(s.email || '').split('@')[0] || txAhora('Anónimo') } : null;
+    return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: (await leerAlias()) || txAhora('Anónimo') } : null;
   } catch { return null; } // sin red o respuesta rara: se trata como «sin sesión»
 }

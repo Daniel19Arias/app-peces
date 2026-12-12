@@ -17,4 +17,7 @@ export const MODERACION_EN: Record<string, string> = {
   "Spam": "Spam",
   "Información falsa o engañosa": "False or misleading information",
   "Otro motivo": "Other reason",
+  "Tu alias público": "Your public alias",
+  "Guardar alias": "Save alias",
+  "Alias guardado. Se usará al compartir (tu correo nunca se muestra).": "Alias saved. It will be used when sharing (your email is never shown).",
 };

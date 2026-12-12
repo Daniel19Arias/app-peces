@@ -13,7 +13,7 @@ Peces is an app to manage aquariums. It works without an account and offline; th
 **If you create an account (optional):**
 - *Email and password*, to sign in. The password is handled by our authentication provider (Supabase); we never see it in clear text.
 - *Backup*: your tanks and journal, so you can recover them if you change phone.
-- *Community*: if you choose to share a tank, its setup (name, water, fish, plants and map) is published together with your **public name**, which is the part of your email before the “@”. Your journal, photos and reminders are never shared. You can stop sharing at any time.
+- *Community*: if you choose to share a tank, its setup (name, water, fish, plants and map) is published together with your **public name**, which is the alias you choose (or “Anónimo”; never your email). Your journal, photos and reminders are never shared. You can stop sharing at any time.
 - *Reports, blocks and likes* you make inside the community.
 
 **Photos (fish/plant identification, diagnosis and test strip reading):** only when you pick a photo or take one with the camera. The image is sent to our server and from there to an artificial-intelligence provider (Google Gemini) solely to analyse it and return the result. We do not store it or link it to your account. The provider may process it under its own terms.

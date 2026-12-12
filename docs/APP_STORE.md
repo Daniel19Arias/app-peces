@@ -46,7 +46,7 @@ eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --v
 | Cifrado (exportación) | `ITSAppUsesNonExemptEncryption: false` (solo usa HTTPS estándar) |
 
 ## Limitaciones conocidas / a decidir
-- **Nombre público = parte del correo antes de la «@».** Es lo que ven los demás en la comunidad. Es mejor pedir un alias; no lo he cambiado porque altera el producto. La política lo declara.
+- **Nombre público:** es un alias que elige el usuario en la comunidad (por defecto «Anónimo»); el correo no se muestra. Las publicaciones ya existentes conservan su nombre anterior hasta que se actualicen.
 - No he podido probar contra tu Supabase ni compilar un build iOS (no tengo tus cuentas). El SQL y las llamadas están cubiertos por tests de la capa de red con servidor simulado, pero conviene probar en un móvil: crear cuenta → compartir → denunciar con otra cuenta → borrar cuenta y comprobar que `auth.users`, `copias` y `shared_tanks` quedan vacíos para ese usuario.
 - Borrar la cuenta conserva los acuarios del móvil (se avisa en pantalla).
 - No hay `privacyManifests` personalizados: Expo SDK ya incluye los de sus módulos. Si Apple avisa de «required reason API» tras subir el build, se añaden en `app.json` → `ios.privacyManifests`.
