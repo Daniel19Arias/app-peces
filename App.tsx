@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, SafeAreaView, Text, View, useColorScheme } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View, useColorScheme } from 'react-native';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useStyles } from './src/theme';
 import { AquariumBackdrop } from './src/components/Aquarium';
@@ -32,6 +33,7 @@ const TABS = [
 function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggleDark: () => void; ajustes: AjustesAcc; setAjustes: (a: AjustesAcc) => void }) {
   const [tab, setTab] = useState<Tab>('acuario');
   const { t: tr, tx, lang, setLang } = useI18n();
+  const insets = useSafeAreaInsets();
   const tank = useTankState();
   const [bienvenida, setBienvenida] = useState(false);
   const [ayuda, setAyuda] = useState(false);
@@ -39,12 +41,13 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
   const cerrarBienvenida = useCallback(() => { setBienvenida(false); marcarOnboardingVisto(); }, []);
   const s = useStyles((t) => ({
     safe: { flex: 1, backgroundColor: t.header },
+    root: { flex: 1, backgroundColor: t.bg },
     body: { flex: 1, backgroundColor: t.bg },
     header: { backgroundColor: t.header, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
     title: { color: t.onHeader, fontSize: 28, fontWeight: '900', letterSpacing: -0.5 },
     sub: { color: t.onHeader, opacity: 0.75, fontSize: 13.5, marginTop: 2 },
     mode: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-    bar: { flexDirection: 'row', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 8, paddingBottom: 10 },
+    bar: { flexDirection: 'row', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 8, paddingBottom: 10 + insets.bottom },
     tab: { alignItems: 'center', paddingVertical: 4 },
     pill: { paddingHorizontal: 18, paddingVertical: 4, borderRadius: 14 },
     pillOn: { backgroundColor: t.primarySoft },
@@ -53,8 +56,9 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
   }));
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
       <StatusBar style="light" />
+      <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
       <View style={s.header}>
         <AquariumBackdrop />
         <View style={{ flex: 1 }}>
@@ -90,6 +94,7 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
           </View>
         ))}
       </View>
+      </KeyboardAvoidingView>
       {ayuda && <AyudaScreen ajustes={ajustes} onChange={setAjustes} actual={tab} onClose={() => setAyuda(false)} onVerBienvenida={() => { setAyuda(false); setBienvenida(true); }} />}
       {bienvenida && <Onboarding tipo={tank.tipo} setTipo={tank.setTipo} onDone={cerrarBienvenida} />}
     </SafeAreaView>
@@ -107,11 +112,13 @@ export default function App() {
   // Al abrir: busca una actualización y, si la hay, la aplica sola (en silencio si falla).
   useEffect(() => { autoActualizar(cargarUpdates()); }, []);
   return (
+    <SafeAreaProvider>
     <I18nProvider>
       <ThemeProvider dark={dark} fontScale={factorTexto(ajustes.texto)}>
         <Shell dark={dark} toggleDark={() => setAjustes({ ...ajustes, tema: dark ? 'claro' : 'oscuro' })} ajustes={ajustes} setAjustes={setAjustes} />
         {intro && <Splash onDone={fin} />}
       </ThemeProvider>
     </I18nProvider>
+    </SafeAreaProvider>
   );
 }
