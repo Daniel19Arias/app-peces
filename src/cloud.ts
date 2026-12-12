@@ -66,6 +66,25 @@ export async function entrar(email: string, pass: string, crear: boolean): Promi
   } catch { return { ok: false, error: txAhora('Sin conexión. Necesitas internet para entrar la primera vez.') }; }
 }
 
+/**
+ * Borra la cuenta y todos sus datos en la nube (copia, acuarios compartidos, likes, denuncias y bloqueos)
+ * llamando a la función SQL `delete_my_account` (supabase/cuenta_y_moderacion.sql). No toca los datos del móvil.
+ */
+export async function borrarCuenta(): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const s = await sesionValida();
+    if (!s) return { ok: false, error: txAhora('Tu sesión ha caducado. Entra de nuevo para borrar la cuenta.') };
+    const r = await http('/rest/v1/rpc/delete_my_account', { method: 'POST', token: s.access, body: '{}' });
+    if (!r.ok) return { ok: false, error: txAhora('No se pudo borrar la cuenta. Inténtalo de nuevo.') };
+    await guardarSesion(null);
+    await guardarMeta({ modificado: 0, sincronizado: 0 });
+    setSesionNube(null);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof SinRed ? txAhora('Sin conexión. Necesitas internet para borrar la cuenta.') : txAhora('No se pudo borrar la cuenta. Inténtalo de nuevo.') };
+  }
+}
+
 export async function salir() { await guardarSesion(null); setSesionNube(null); }
 
 async function sesionValida(): Promise<Sesion | null> {

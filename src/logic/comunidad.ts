@@ -87,6 +87,20 @@ export interface ComunidadApi {
   darLike(id: string): Promise<void>;
   quitarLike(id: string): Promise<void>;
   misLikes(): Promise<string[]>;
+  /** Denuncia una publicación. El servidor la oculta para quien denuncia y, con varias denuncias, para todos. */
+  denunciar(id: string, motivo: MotivoDenuncia, detalle?: string): Promise<void>;
+  bloquear(userId: string): Promise<void>;
+  desbloquear(userId: string): Promise<void>;
+  misBloqueados(): Promise<string[]>;
+}
+
+export const MOTIVOS_DENUNCIA = ['ofensivo', 'spam', 'falso', 'otro'] as const;
+export type MotivoDenuncia = (typeof MOTIVOS_DENUNCIA)[number];
+
+/** Quita lo de usuarios bloqueados (por si el servidor aún no lo filtra). Lo propio nunca se oculta. */
+export function filtraBloqueados(lista: PublicacionComunidad[], bloqueados: string[], miId: string): PublicacionComunidad[] {
+  const b = new Set(bloqueados);
+  return lista.filter((p) => p.owner === miId || !b.has(p.owner));
 }
 
 type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
@@ -121,6 +135,16 @@ export function crearApiSupabase(s: SesionNube, f: Fetch = fetch as unknown as F
     async misPublicados() { return ((await (await llama(`shared_tanks?select=local_id&owner=eq.${uid}`)).json()) as any[]).map((x) => String(x.local_id)); },
     async darLike(id) { await llama('tank_likes', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ tank_id: id }) }); },
     async quitarLike(id) { await llama(`tank_likes?tank_id=eq.${encodeURIComponent(id)}&user_id=eq.${uid}`, { method: 'DELETE' }); },
+    async denunciar(id, motivo, detalle) {
+      if (!MOTIVOS_DENUNCIA.includes(motivo)) throw new Error('motivo no válido');
+      await llama('reports', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ tank_id: id, reason: motivo, details: detalle?.trim().slice(0, 500) || null }) });
+    },
+    async bloquear(userId) {
+      if (userId === s.userId) throw new Error('no puedes bloquearte');
+      await llama('blocked_users', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ blocked: userId }) });
+    },
+    async desbloquear(userId) { await llama(`blocked_users?blocker=eq.${uid}&blocked=eq.${encodeURIComponent(userId)}`, { method: 'DELETE' }); },
+    async misBloqueados() { return ((await (await llama(`blocked_users?select=blocked&blocker=eq.${uid}`)).json()) as any[]).map((x) => String(x.blocked)); },
     async misLikes() { return ((await (await llama(`tank_likes?select=tank_id&user_id=eq.${uid}`)).json()) as any[]).map((x) => String(x.tank_id)); },
   };
 }

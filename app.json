@@ -8,7 +8,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.daniel19arias.peces"
+      "bundleIdentifier": "com.daniel19arias.peces",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true,
+        "NSCameraUsageDescription": "Peces usa la cámara para identificar peces y plantas, diagnosticar problemas y leer tiras reactivas. / Peces uses the camera to identify fish and plants, diagnose problems and read test strips.",
+        "NSPhotoLibraryUsageDescription": "Peces usa tus fotos para identificar peces y plantas, diagnosticar problemas y leer tiras reactivas. / Peces uses your photos to identify fish and plants, diagnose problems and read test strips."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -34,10 +41,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Peces usa tus fotos para identificar el pez.",
-          "cameraPermission": "Peces usa la cámara para identificar el pez."
+          "photosPermission": "Peces usa tus fotos para identificar peces y plantas. / Peces uses your photos to identify fish and plants.",
+          "cameraPermission": "Peces usa la cámara para identificar peces y plantas. / Peces uses the camera to identify fish and plants."
         }
-      ]
-    ]
+      ],
+      "expo-notifications"
+    ],
+    "description": "Asistente de acuario: compatibilidad de peces, agua y cuidados. / Aquarium assistant: fish compatibility, water and care.",
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    }
   }
 }

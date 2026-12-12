@@ -1,0 +1,20 @@
+/** Textos en inglés de borrado de cuenta y moderación de la comunidad (la clave es la frase en español). */
+export const MODERACION_EN: Record<string, string> = {
+  "Tu sesión ha caducado. Entra de nuevo para borrar la cuenta.": "Your session has expired. Sign in again to delete the account.",
+  "No se pudo borrar la cuenta. Inténtalo de nuevo.": "The account could not be deleted. Please try again.",
+  "Sin conexión. Necesitas internet para borrar la cuenta.": "No connection. You need internet to delete the account.",
+  "Cuenta borrada. Tus datos en la nube se han eliminado.": "Account deleted. Your cloud data has been removed.",
+  "Se borrarán tu cuenta, tu copia en la nube y lo que hayas compartido en la comunidad. No se puede deshacer. Los acuarios de este móvil se conservan.": "Your account, your cloud backup and everything you shared in the community will be deleted. This cannot be undone. The tanks on this phone are kept.",
+  "Sí, borrar mi cuenta": "Yes, delete my account",
+  "🗑️ Borrar mi cuenta": "🗑️ Delete my account",
+  "Comparte solo contenido apropiado. No se toleran contenidos ofensivos ni abusivos: puedes denunciar o bloquear desde cada publicación y los revisamos en 24 horas.": "Share appropriate content only. Offensive or abusive content is not tolerated: you can report or block from each post and we review reports within 24 hours.",
+  "🚩 Denunciar": "🚩 Report",
+  "🚫 Bloquear a {autor}": "🚫 Block {autor}",
+  "Usuario bloqueado. Ya no verás sus publicaciones.": "User blocked. You will no longer see their posts.",
+  "¿Por qué la denuncias?": "Why are you reporting it?",
+  "Gracias. La hemos ocultado para ti y la revisaremos.": "Thank you. We have hidden it for you and will review it.",
+  "Ofensivo o inapropiado": "Offensive or inappropriate",
+  "Spam": "Spam",
+  "Información falsa o engañosa": "False or misleading information",
+  "Otro motivo": "Other reason",
+};

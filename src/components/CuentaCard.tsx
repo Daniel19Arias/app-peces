@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { entrar, leerSesion, nubeConfigurada, salir } from '../cloud';
+import { borrarCuenta, entrar, leerSesion, nubeConfigurada, salir } from '../cloud';
 import { Button, Card, SectionTitle } from './ui';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
@@ -19,6 +19,7 @@ export function CuentaCard({ tank }: { tank: TankState }) {
   const [usuario, setUsuario] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [confirmaBorrar, setConfirmaBorrar] = useState(false);
   useEffect(() => { leerSesion().then((s) => setUsuario(s?.email ?? null)); }, []);
   const s = useStyles((t) => ({
     txt: { color: t.muted, fontSize: 13, lineHeight: 19, marginBottom: 8 },
@@ -33,6 +34,15 @@ export function CuentaCard({ tank }: { tank: TankState }) {
     if (!r.ok) return setMsg(r.error);
     setUsuario(r.sesion.email); setPass('');
     tank.sincronizar();
+  }
+
+  async function borrar() {
+    setOcupado(true); setMsg('');
+    const r = await borrarCuenta();
+    setOcupado(false);
+    if (!r.ok) return setMsg(r.error);
+    setConfirmaBorrar(false); setUsuario(null);
+    setMsg(tx('Cuenta borrada. Tus datos en la nube se han eliminado.'));
   }
 
   if (!nubeConfigurada()) {
@@ -53,6 +63,18 @@ export function CuentaCard({ tank }: { tank: TankState }) {
           <Button label={tx('Sincronizar ahora')} kind="ghost" small onPress={tank.sincronizar} />
           <View style={{ height: 8 }} />
           <Button label={tx('Salir de la cuenta')} kind="ghost" small onPress={async () => { await salir(); setUsuario(null); }} />
+          <View style={{ height: 8 }} />
+          {confirmaBorrar ? (
+            <>
+              <Text style={[s.txt, { color: '#C0392B' }]}>{tx('Se borrarán tu cuenta, tu copia en la nube y lo que hayas compartido en la comunidad. No se puede deshacer. Los acuarios de este móvil se conservan.')}</Text>
+              {msg ? <Text style={[s.txt, { color: '#C0392B' }]}>{msg}</Text> : null}
+              <Button label={ocupado ? tx('Un momento…') : tx('Sí, borrar mi cuenta')} small onPress={borrar} />
+              <View style={{ height: 8 }} />
+              <Button label={tx('Cancelar')} kind="ghost" small onPress={() => { setConfirmaBorrar(false); setMsg(''); }} />
+            </>
+          ) : (
+            <Button label={tx('🗑️ Borrar mi cuenta')} kind="ghost" small onPress={() => setConfirmaBorrar(true)} />
+          )}
         </>
       ) : (
         <>
