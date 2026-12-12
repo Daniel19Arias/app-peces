@@ -46,8 +46,12 @@ export function useTankState() {
   ultimo.current = { activoId, acuarios };
 
   // Sincronizar con la nube (si hay cuenta). Sin internet no pasa nada: se reintenta al guardar o al volver a la app.
+  const enCurso = useRef(false);
   const sync = useCallback(async () => {
-    const r = await sincroniza({ version: 1, ...ultimo.current });
+    if (enCurso.current) return; // evita dos sincronizaciones a la vez (al abrir + al volver a la app)
+    enCurso.current = true;
+    let r: ResultadoSync;
+    try { r = await sincroniza({ version: 1, ...ultimo.current }); } catch { r = { estado: 'error' }; } finally { enCurso.current = false; }
     setNubeEstado(r.estado);
     if (r.estado === 'actualizado') {
       inicial.current = true; // lo traído de la nube ya está guardado: que no cuente como cambio local

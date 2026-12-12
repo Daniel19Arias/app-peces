@@ -200,7 +200,7 @@ export function AlbumCard({ tank }: { tank: TankState }) {
           <View style={s.barra}>
             {seleccion ? (
               <>
-                <Text style={s.txt}>{marcadas.length === 0 ? tx('Toca fotos para elegirlas') : `${marcadas.length} seleccionada${marcadas.length === 1 ? '' : 's'}`}</Text>
+                <Text style={s.txt}>{marcadas.length === 0 ? tx('Toca fotos para elegirlas') : tx(marcadas.length === 1 ? '{n} seleccionada' : '{n} seleccionadas', { n: marcadas.length })}</Text>
                 <Pressable onPress={() => setSeleccion(null)} accessibilityRole="button"><Text style={[s.txt, { color: t.primary }]}>{tx('Cancelar')}</Text></Pressable>
               </>
             ) : (
@@ -242,7 +242,7 @@ export function AlbumCard({ tank }: { tank: TankState }) {
           <View style={{ flexDirection: 'row', columnGap: 10, marginTop: 14 }}>
             {marcadas.length === 2 && <View style={{ flex: 1 }}><Button label={tx('↔️ Comparar')} small kind="ghost" onPress={comparar} /></View>}
             <View style={{ flex: 1 }}>
-              <Pressable onPress={borraSeleccion} accessibilityRole="button" accessibilityLabel={`Borrar ${marcadas.length} fotos`} style={{ backgroundColor: t.incompatible.fg, paddingVertical: 8, borderRadius: 14, alignItems: 'center' }}>
+              <Pressable onPress={borraSeleccion} accessibilityRole="button" accessibilityLabel={tx(marcadas.length === 1 ? 'Borrar {n} foto' : 'Borrar {n} fotos', { n: marcadas.length })} style={{ backgroundColor: t.incompatible.fg, paddingVertical: 8, borderRadius: 14, alignItems: 'center' }}>
                 <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>🗑️ Borrar ({marcadas.length})</Text>
               </Pressable>
             </View>

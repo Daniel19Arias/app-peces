@@ -1,6 +1,12 @@
 /** Textos en inglés (clave = frase en español). Generado a partir de la lista de traducciones. */
 export const PANTALLAS2_EN: Record<string, string> = {
   "Todas": "All",
+  "Anónimo": "Anonymous",
+  "{n} seleccionada": "{n} selected",
+  "{n} seleccionadas": "{n} selected",
+  "Borrar {n} foto": "Delete {n} photo",
+  "Borrar {n} fotos": "Delete {n} photos",
+  "Buscar entre {n} plantas…": "Search {n} plants…",
   "Este año": "This year",
   "Cancelar": "Cancel",
   "Mismo día": "Same day",
