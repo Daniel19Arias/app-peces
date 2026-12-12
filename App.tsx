@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View, useColorScheme } from 'react-native';
+import { Dimensions, KeyboardAvoidingView, Platform, Pressable, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useStyles } from './src/theme';
@@ -34,8 +34,13 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
   const [tab, setTab] = useState<Tab>('acuario');
   const { t: tr, tx, lang, setLang } = useI18n();
   const insets = useSafeAreaInsets();
-  // En Android (edge-to-edge) el inset puede llegar a 0 en algunos lanzadores: margen mínimo para no tocar los botones del sistema.
-  const bottomInset = Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0);
+  // Android edge-to-edge: la app se dibuja bajo la barra de navegación del sistema. Si el inset llega a 0
+  // (pasa en algunos dispositivos/Expo Go) y la ventana ocupa toda la pantalla, reservamos 48dp, la altura
+  // estándar de la navegación por 3 botones, para que las pestañas nunca queden bajo ella.
+  const win = Dimensions.get('window');
+  const scr = Dimensions.get('screen');
+  const bajoBarra = Platform.OS === 'android' && Math.abs(scr.height - win.height) < 1;
+  const bottomInset = insets.bottom > 0 ? insets.bottom : bajoBarra ? 48 : 0;
   const tank = useTankState();
   const [bienvenida, setBienvenida] = useState(false);
   const [ayuda, setAyuda] = useState(false);
