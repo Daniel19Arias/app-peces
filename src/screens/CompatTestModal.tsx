@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { Modal, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NOMBRE_CATEGORIA, testAnadirPez } from '../logic';
 import type { Species } from '../types';
 import { FadeIn, Pop } from '../components/Motion';
