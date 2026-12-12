@@ -25,3 +25,5 @@ export * from './photoDiagnosis';
 export * from './speciesFilter';
 export * from './alerts';
 export * from './sync';
+export * from './backup';
+export * from './tips';

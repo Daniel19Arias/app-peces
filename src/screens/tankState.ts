@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { anadirHecho, checkTank, crearAcuario, marcarHecho, moverItem, nuevoId, posponer, registrarHecho } from '../logic';
-import type { Aquarium, Ciclado, Colocado, Entry, Foto, ItemCompra, Recordatorio } from '../logic';
+import type { Aquarium, Ciclado, Colocado, Entry, Foto, ItemCompra, Recordatorio, Saved } from '../logic';
+import { mezclaCopia } from '../logic';
 import { cancelar, programar } from '../notifications';
-import { borrarFoto, cargar, guardar } from '../storage';
+import { borrarFoto, cargar, guardar, guardarFoto } from '../storage';
 import { sincroniza } from '../cloud';
 import type { ResultadoSync } from '../cloud';
 import { AppState } from 'react-native';
@@ -165,6 +166,20 @@ export function useTankState() {
     setCiclado: (u: Upd<Ciclado>) => edita((a) => ({ ciclado: aplica(u, a.ciclado) })),
     // Varios acuarios
     acuarios, activoId, nombre: activo.nombre, cargado, acuarioActivo: activo, nubeEstado, sincronizar: sync,
+    /** Restaura una copia de seguridad ya validada: imágenes primero, luego los datos. `reemplazar` borra lo actual. */
+    restaurarCopia: async (saved: Saved, fotos: Record<string, string>, reemplazar: boolean) => {
+      for (const [id, uri] of Object.entries(fotos)) await guardarFoto(id, uri);
+      const actual = ultimo.current;
+      const nuevo = reemplazar ? saved : mezclaCopia({ version: 1, ...actual }, saved);
+      if (reemplazar) {
+        const quedan = new Set(nuevo.acuarios.flatMap((a) => a.fotos.map((f) => f.id)));
+        for (const a of actual.acuarios) {
+          a.recordatorios.forEach((r) => cancelar(r).catch(() => {}));
+          a.fotos.filter((f) => !quedan.has(f.id)).forEach((f) => borrarFoto(f.id).catch(() => {}));
+        }
+      }
+      setAcuarios(nuevo.acuarios); setActivoId(nuevo.activoId);
+    },
     importarAcuario: (a: Aquarium) => { setAcuarios((l) => [...l, a]); setActivoId(a.id); },
     renombrar: (n: string) => edita(() => ({ nombre: n })),
     cambiarAcuario: (id: string) => setActivoId(id),
