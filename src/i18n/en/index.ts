@@ -1,6 +1,7 @@
 import { REVISAR_EN } from './fichas';
 import { DIAGNOSTICO_EN } from './diagnostico';
 import { DIAGNOSTICO_FOTO_EN } from './diagnostico_foto';
+import { AYUDA_EN } from './ayuda';
 import { LOGICA_EN } from './logica';
 import { PANTALLAS1_EN } from './pantallas1';
 import { PANTALLAS2_EN } from './pantallas2';
@@ -10,6 +11,7 @@ export const EN_TEXTOS: Record<string, string> = {
   ...REVISAR_EN,
   ...DIAGNOSTICO_EN,
   ...DIAGNOSTICO_FOTO_EN,
+  ...AYUDA_EN,
   ...LOGICA_EN,
   ...PANTALLAS1_EN,
   ...PANTALLAS2_EN,
