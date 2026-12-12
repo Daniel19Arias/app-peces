@@ -1,4 +1,6 @@
-# Ficha de tienda (borrador)
+> **Sustituido por `docs/tienda/ficha_tienda.md` (ES/EN) y `docs/tienda/privacidad.*.md`. Guía de publicación: `docs/APP_STORE.md`.** Este archivo se conserva solo como referencia de capturas.
+
+# Ficha de tienda (borrador antiguo)
 
 **Nombre:** Peces – Asistente de acuario
 **Subtítulo / descripción corta (80):** Compatibilidad de peces, agua y cuidados de tu acuario.

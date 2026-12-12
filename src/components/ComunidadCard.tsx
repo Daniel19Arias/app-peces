@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
-import { aCompartido, crearApiSupabase, importarCompartido } from '../logic';
-import type { ComunidadApi, PublicacionComunidad } from '../logic';
-import { sesionParaComunidad } from '../cloud';
+import { Text, TextInput, View } from 'react-native';
+import { MOTIVOS_DENUNCIA, aCompartido, crearApiSupabase, filtraBloqueados, importarCompartido } from '../logic';
+import type { ComunidadApi, MotivoDenuncia, PublicacionComunidad } from '../logic';
+import { guardarAlias, leerAlias, sesionParaComunidad } from '../cloud';
 import { setSesionNube, useSesionNube } from '../sesionNube';
 import { useStyles } from '../theme';
 import type { TankState } from '../screens/tankState';
 import { Button, Card, Chip, SectionTitle } from './ui';
-import { useI18n } from '../i18n';
+import { T, useI18n } from '../i18n';
+
+const MOTIVO_TXT: Record<MotivoDenuncia, string> = {
+  ofensivo: T('Ofensivo o inapropiado'), spam: T('Spam'), falso: T('Información falsa o engañosa'), otro: T('Otro motivo'),
+};
 
 /** Comunidad: comparte tu acuario y copia los de otros. Solo aparece con sesión en la nube. */
 export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: ComunidadApi }) {
@@ -19,12 +23,17 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
   const [lista, setLista] = useState<PublicacionComunidad[]>([]);
   const [publicados, setPublicados] = useState<string[]>([]);
   const [likes, setLikes] = useState<string[]>([]);
+  const [bloqueados, setBloqueados] = useState<string[]>([]);
+  const [alias, setAlias] = useState('');
+  useEffect(() => { leerAlias().then(setAlias); }, []);
+  const [denunciando, setDenunciando] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const s = useStyles((t) => ({
     meta: { color: t.muted, fontSize: 13, lineHeight: 18, marginTop: 6 },
     item: { borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, marginTop: 10 },
     nombre: { color: t.text, fontWeight: '800', fontSize: 15 },
+    in: { borderWidth: 1, borderColor: t.border, borderRadius: 12, padding: 8, color: t.text, backgroundColor: t.surfaceAlt, fontSize: 14, minWidth: 160 },
     fila: { flexDirection: 'row', alignItems: 'center', marginTop: 8, columnGap: 8, flexWrap: 'wrap' },
   }));
 
@@ -32,12 +41,12 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
     if (!api) return;
     setCargando(true);
     try {
-      const [l, p, k] = await Promise.all([api.listar(), api.misPublicados(), api.misLikes()]);
-      setLista(l); setPublicados(p); setLikes(k); setMsg(null);
+      const [l, p, k, b] = await Promise.all([api.listar(), api.misPublicados(), api.misLikes(), api.misBloqueados()]);
+      setLista(filtraBloqueados(l, b, sesion?.userId ?? '')); setPublicados(p); setLikes(k); setBloqueados(b); setMsg(null);
     } catch {
       setMsg(tx('No se pudo cargar la comunidad. Inténtalo más tarde.'));
     } finally { setCargando(false); }
-  }, [api]);
+  }, [api, sesion?.userId]);
   useEffect(() => { recargar(); }, [recargar]);
 
   if (!api) return null; // sin sesión en la nube: la app sigue igual, sin comunidad
@@ -61,6 +70,11 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
           <Button small label={tx('Compartir mi acuario')} onPress={() => accion(() => api.publicar(tank.acuarioActivo.id, aCompartido(tank.acuarioActivo)), tx('Compartido con la comunidad.'))} />
         )}
       </View>
+      <View style={s.fila}>
+        <TextInput style={s.in} value={alias} onChangeText={setAlias} maxLength={40} placeholder={tx('Tu alias público')} autoCapitalize="none" />
+        <Button small kind="ghost" label={tx('Guardar alias')} onPress={async () => { await guardarAlias(alias); setSesionNube(await sesionParaComunidad()); setMsg(tx('Alias guardado. Se usará al compartir (tu correo nunca se muestra).')); }} />
+      </View>
+      <Text style={s.meta}>{tx('Comparte solo contenido apropiado. No se toleran contenidos ofensivos ni abusivos: puedes denunciar o bloquear desde cada publicación y los revisamos en 24 horas.')}</Text>
       {msg && <Text style={s.meta}>{msg}</Text>}
       {cargando && lista.length === 0 && <Text style={s.meta}>{tx('Cargando…')}</Text>}
       {lista.map((p) => {
@@ -75,7 +89,21 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
             <View style={s.fila}>
               <Chip label={`${meGusta ? '❤️' : '🤍'} ${p.likes}`} selected={meGusta} onPress={() => accion(() => (meGusta ? api.quitarLike(p.id) : api.darLike(p.id)), '')} />
               <Button small kind="ghost" label={tx('Copiar a mis acuarios')} onPress={() => { tank.importarAcuario(importarCompartido(a)); setMsg(tx('«{nombre}» copiado a tus acuarios.', { nombre: a.nombre })); }} />
+              {p.owner !== sesion?.userId && (
+                <>
+                  <Button small kind="ghost" label={tx('🚩 Denunciar')} onPress={() => setDenunciando(denunciando === p.id ? null : p.id)} />
+                  <Button small kind="ghost" label={tx('🚫 Bloquear a {autor}', { autor: p.autor })} onPress={() => accion(() => api.bloquear(p.owner), tx('Usuario bloqueado. Ya no verás sus publicaciones.'))} />
+                </>
+              )}
             </View>
+            {denunciando === p.id && (
+              <View style={s.fila}>
+                <Text style={s.meta}>{tx('¿Por qué la denuncias?')}</Text>
+                {MOTIVOS_DENUNCIA.map((m) => (
+                  <Chip key={m} label={MOTIVO_TXT[m]} onPress={() => { setDenunciando(null); accion(() => api.denunciar(p.id, m), tx('Gracias. La hemos ocultado para ti y la revisaremos.')); }} />
+                ))}
+              </View>
+            )}
           </View>
         );
       })}

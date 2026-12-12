@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Peces",
+    "NSCameraUsageDescription": "Peces usa la cámara para identificar peces y plantas, diagnosticar problemas y leer tiras reactivas. La foto solo se usa para analizarla.",
+    "NSPhotoLibraryUsageDescription": "Peces usa tus fotos para identificar peces y plantas, diagnosticar problemas y leer tiras reactivas. La foto solo se usa para analizarla."
+  }
+}

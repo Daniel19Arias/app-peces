@@ -8,6 +8,15 @@ const URL_BASE = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '')
 const CLAVE = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 const K_SESION = 'app-peces:sesion:v1';
 const K_META = 'app-peces:sync:v1';
+const K_ALIAS = 'app-peces:alias:v1';
+
+/** Alias público en la comunidad (nunca el correo). */
+export async function leerAlias(): Promise<string> {
+  try { return ((await AsyncStorage.getItem(K_ALIAS)) || '').slice(0, 40); } catch { return ''; }
+}
+export async function guardarAlias(a: string) {
+  try { await AsyncStorage.setItem(K_ALIAS, a.trim().slice(0, 40)); } catch { /* sin disco */ }
+}
 
 export const nubeConfigurada = () => Boolean(URL_BASE && CLAVE);
 
@@ -64,6 +73,25 @@ export async function entrar(email: string, pass: string, crear: boolean): Promi
     await guardarSesion(sesion);
     return { ok: true, sesion };
   } catch { return { ok: false, error: txAhora('Sin conexión. Necesitas internet para entrar la primera vez.') }; }
+}
+
+/**
+ * Borra la cuenta y todos sus datos en la nube (copia, acuarios compartidos, likes, denuncias y bloqueos)
+ * llamando a la función SQL `delete_my_account` (supabase/cuenta_y_moderacion.sql). No toca los datos del móvil.
+ */
+export async function borrarCuenta(): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const s = await sesionValida();
+    if (!s) return { ok: false, error: txAhora('Tu sesión ha caducado. Entra de nuevo para borrar la cuenta.') };
+    const r = await http('/rest/v1/rpc/delete_my_account', { method: 'POST', token: s.access, body: '{}' });
+    if (!r.ok) return { ok: false, error: txAhora('No se pudo borrar la cuenta. Inténtalo de nuevo.') };
+    await guardarSesion(null);
+    await guardarMeta({ modificado: 0, sincronizado: 0 });
+    setSesionNube(null);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof SinRed ? txAhora('Sin conexión. Necesitas internet para borrar la cuenta.') : txAhora('No se pudo borrar la cuenta. Inténtalo de nuevo.') };
+  }
 }
 
 export async function salir() { await guardarSesion(null); setSesionNube(null); }
@@ -145,6 +173,6 @@ export async function sesionParaComunidad(): Promise<SesionNube | null> {
   if (!nubeConfigurada()) return null;
   try {
     const s = await sesionValida();
-    return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: String(s.email || '').split('@')[0] || txAhora('Anónimo') } : null;
+    return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: (await leerAlias()) || txAhora('Anónimo') } : null;
   } catch { return null; } // sin red o respuesta rara: se trata como «sin sesión»
 }
