@@ -1,4 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { leerAjustes, AJUSTES_POR_DEFECTO } from './logic/accesibilidad';
+import type { AjustesAcc } from './logic/accesibilidad';
 import { leerGuardado, serializar } from './logic';
 import type { Saved } from './logic';
 
@@ -83,4 +85,23 @@ export async function cargarFotos(ids: readonly string[]): Promise<Record<string
     /* se exporta lo que se haya podido leer */
   }
   return out;
+}
+
+const KEY_ACC = 'app-peces:accesibilidad:v1';
+
+/** Ajustes de tema y tamaño de letra. Si falla la lectura, valores por defecto. */
+export async function cargarAjustesAcc(): Promise<AjustesAcc> {
+  try {
+    return leerAjustes(await AsyncStorage.getItem(KEY_ACC));
+  } catch {
+    return AJUSTES_POR_DEFECTO;
+  }
+}
+
+export async function guardarAjustesAcc(a: AjustesAcc): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KEY_ACC, JSON.stringify(a));
+  } catch {
+    /* sin guardado, se usarán los de por defecto la próxima vez */
+  }
 }
