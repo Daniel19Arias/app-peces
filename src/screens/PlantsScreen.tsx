@@ -52,7 +52,7 @@ export default function PlantsScreen({ tank }: { tank: TankState }) {
       ListHeaderComponent={
         <View>
           <View style={{ marginBottom: 10 }}><Button label={tx('📷 Identificar una planta por foto')} onPress={() => setFoto(true)} /></View>
-          <SearchBar value={q} onChangeText={setQ} placeholder={`Buscar entre ${PLANTS.length} plantas…`} />
+          <SearchBar value={q} onChangeText={setQ} placeholder={tx('Buscar entre {n} plantas…', { n: PLANTS.length })} />
           <Text style={s.note}>{tx('Se comparan con el agua de tu acuario ({temperatura} °C, pH {ph}, GH {gh}).', { temperatura: tank.temperatura, ph: tank.ph.toFixed(1), gh: tank.gh })}</Text>
           <View style={s.row}>
             <Chip label={soloAptas ? tx('✔ Solo las que encajan') : tx('Mostrar todas')} selected={soloAptas} onPress={() => setSoloAptas((v) => !v)} />

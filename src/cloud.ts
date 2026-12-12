@@ -74,7 +74,9 @@ async function sesionValida(): Promise<Sesion | null> {
   if (s.expira > Date.now()) return s;
   const r = await http('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) });
   if (!r.ok) { if (r.status >= 400 && r.status < 500) await guardarSesion(null); return null; }
-  const n = aSesion(await r.json());
+  const j = await r.json().catch(() => null);
+  if (!j?.access_token) return null;
+  const n = aSesion(j);
   await guardarSesion(n);
   return n;
 }
@@ -138,11 +140,11 @@ export async function sincroniza(local: Saved): Promise<ResultadoSync> {
   }
 }
 
-export const sesionActual = leerSesion;
-
 /** Sesión para la comunidad (renueva el token si hace falta). `null` sin nube o sin sesión. */
 export async function sesionParaComunidad(): Promise<SesionNube | null> {
   if (!nubeConfigurada()) return null;
-  const s = await sesionValida();
-  return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: s.email.split('@')[0] } : null;
+  try {
+    const s = await sesionValida();
+    return s ? { url: URL_BASE, anonKey: CLAVE, token: s.access, userId: s.userId, nombre: String(s.email || '').split('@')[0] || txAhora('Anónimo') } : null;
+  } catch { return null; } // sin red o respuesta rara: se trata como «sin sesión»
 }
