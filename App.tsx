@@ -34,6 +34,8 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
   const [tab, setTab] = useState<Tab>('acuario');
   const { t: tr, tx, lang, setLang } = useI18n();
   const insets = useSafeAreaInsets();
+  // En Android (edge-to-edge) el inset puede llegar a 0 en algunos lanzadores: margen mínimo para no tocar los botones del sistema.
+  const bottomInset = Math.max(insets.bottom, Platform.OS === 'android' ? 16 : 0);
   const tank = useTankState();
   const [bienvenida, setBienvenida] = useState(false);
   const [ayuda, setAyuda] = useState(false);
@@ -43,11 +45,12 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
     safe: { flex: 1, backgroundColor: t.header },
     root: { flex: 1, backgroundColor: t.bg },
     body: { flex: 1, backgroundColor: t.bg },
-    header: { backgroundColor: t.header, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
+    header: { backgroundColor: t.header, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', columnGap: 8 },
+    actions: { flexDirection: 'row', alignItems: 'center', columnGap: 8, flexShrink: 0, zIndex: 2, elevation: 2 },
     title: { color: t.onHeader, fontSize: 28, fontWeight: '900', letterSpacing: -0.5 },
     sub: { color: t.onHeader, opacity: 0.75, fontSize: 13.5, marginTop: 2 },
-    mode: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-    bar: { flexDirection: 'row', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 8, paddingBottom: 10 + insets.bottom },
+    mode: { width: 40, height: 40, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+    bar: { flexDirection: 'row', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 8, paddingBottom: 10 + bottomInset },
     tab: { alignItems: 'center', paddingVertical: 4 },
     pill: { paddingHorizontal: 18, paddingVertical: 4, borderRadius: 14 },
     pillOn: { backgroundColor: t.primarySoft },
@@ -61,19 +64,21 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
       <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
       <View style={s.header}>
         <AquariumBackdrop />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text accessibilityRole="header" style={s.title}>Peces 🐠</Text>
           <Text style={s.sub}>{tr('header.sub')}</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('lang.toggle')} style={[s.mode, { marginRight: 8 }]} onPress={() => setLang(lang === 'es' ? 'en' : 'es')}>
+        <View style={s.actions}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('lang.toggle')} style={s.mode} onPress={() => setLang(lang === 'es' ? 'en' : 'es')}>
           <Text style={{ fontSize: 13, fontWeight: '900', color: '#fff' }}>{lang === 'es' ? 'EN' : 'ES'}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={tx('Abrir ajustes y ayuda')} style={[s.mode, { marginRight: 8 }]} onPress={() => setAyuda(true)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tx('Abrir ajustes y ayuda')} style={s.mode} onPress={() => setAyuda(true)}>
           <Text style={{ fontSize: 17, fontWeight: '900', color: '#fff' }}>?</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('theme.toggle')} style={s.mode} onPress={toggleDark}>
           <Text style={{ fontSize: 19 }}>{dark ? '☀️' : '🌙'}</Text>
         </Pressable>
+        </View>
       </View>
       <View style={s.body}>
         <FadeIn key={tab} style={{ flex: 1 }}>
