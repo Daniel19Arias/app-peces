@@ -72,3 +72,15 @@ export async function borrarFoto(id: string): Promise<void> {
     /* nada que borrar */
   }
 }
+
+/** Lee varias imágenes del álbum (para la copia de seguridad). Las que falten se omiten. */
+export async function cargarFotos(ids: readonly string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  try {
+    const pares = await AsyncStorage.multiGet(ids.map((id) => KEY_FOTO + id));
+    for (const [k, v] of pares) if (v) out[k.slice(KEY_FOTO.length)] = v;
+  } catch {
+    /* se exporta lo que se haya podido leer */
+  }
+  return out;
+}

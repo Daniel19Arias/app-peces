@@ -4,6 +4,7 @@ import { DIAGNOSTICO_FOTO_EN } from './diagnostico_foto';
 import { LOGICA_EN } from './logica';
 import { PANTALLAS1_EN } from './pantallas1';
 import { PANTALLAS2_EN } from './pantallas2';
+import { CONSEJOS_EN } from './consejos';
 
 /** Diccionario completo español → inglés (la frase en español es la clave). */
 export const EN_TEXTOS: Record<string, string> = {
@@ -13,4 +14,5 @@ export const EN_TEXTOS: Record<string, string> = {
   ...LOGICA_EN,
   ...PANTALLAS1_EN,
   ...PANTALLAS2_EN,
+  ...CONSEJOS_EN,
 };
