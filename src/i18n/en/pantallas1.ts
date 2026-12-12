@@ -39,7 +39,6 @@ export const PANTALLAS1_EN: Record<string, string> = {
   "⚠️ No se pudo sincronizar, se reintentará": "⚠️ Could not sync, it will retry",
   "Sincronizando…": "Syncing…",
   "☁️ Cuenta en la nube": "☁️ Cloud account",
-  "Todo se guarda en tu móvil y funciona sin internet. La copia en la nube se activará en una próxima versión.": "Everything is stored on your phone and works offline. Cloud backup will be enabled in a future version.",
   "Sesión: {usuario}": "Signed in: {usuario}",
   "La app funciona sin internet y sincroniza sola al volver la conexión.": "The app works offline and syncs by itself when the connection returns.",
   "Sincronizar ahora": "Sync now",

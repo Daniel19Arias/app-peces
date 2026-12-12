@@ -45,14 +45,7 @@ export function CuentaCard({ tank }: { tank: TankState }) {
     setMsg(tx('Cuenta borrada. Tus datos en la nube se han eliminado.'));
   }
 
-  if (!nubeConfigurada()) {
-    return (
-      <Card>
-        <SectionTitle>{tx('☁️ Cuenta en la nube')}</SectionTitle>
-        <Text style={s.txt}>{tx('Todo se guarda en tu móvil y funciona sin internet. La copia en la nube se activará en una próxima versión.')}</Text>
-      </Card>
-    );
-  }
+  if (!nubeConfigurada()) return null; // sin nube configurada no se muestra nada
   return (
     <Card>
       <SectionTitle>{tx('☁️ Cuenta en la nube')}</SectionTitle>

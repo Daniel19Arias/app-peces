@@ -41,6 +41,9 @@ export const AYUDA_EN: Record<string, string> = {
   "Ve a Cuidados, abre «Avisos» y pulsa «Activar avisos». En la versión web no suenan avisos; en el móvil sí.": "Go to Care, open “Reminders” and tap “Enable reminders”. Reminders do not sound on the web version; on the phone they do.",
   "¿Se guardan mis datos si cambio de móvil?": "Is my data kept if I change phone?",
   "Si creas una cuenta, tus acuarios se guardan en la nube y puedes recuperarlos al entrar en otro dispositivo.": "If you create an account, your tanks are saved in the cloud and you can recover them by signing in on another device.",
+  "Con varios acuarios puedes cambiar entre ellos, compartir un resumen o guardar una copia en un archivo.": "With several tanks you can switch between them, share a summary or save a copy to a file.",
+  "No. La app funciona sin internet y sin cuenta. Solo hace falta para identificar fotos y diagnosticar por foto.": "No. The app works without internet and without an account. You only need it to identify or diagnose from a photo.",
+  "Sí, con la copia de seguridad: en la pantalla del acuario pulsa «Exportar copia» para guardar un archivo y, en el móvil nuevo, «Importar copia».": "Yes, with the backup: on the tank screen tap “Export backup” to save a file and, on the new phone, “Import backup”.",
   // Pantalla de ajustes y ayuda
   "Ajustes y ayuda": "Settings and help",
   "Abrir ajustes y ayuda": "Open settings and help",

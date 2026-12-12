@@ -5,6 +5,7 @@ import { mezclaCopia } from '../logic';
 import { cancelar, programar } from '../notifications';
 import { borrarFoto, cargar, guardar, guardarFoto } from '../storage';
 import { sincroniza } from '../cloud';
+import { nubeActiva } from '../config';
 import type { ResultadoSync } from '../cloud';
 import { AppState } from 'react-native';
 import { exito, toque } from '../haptics';
@@ -61,7 +62,7 @@ export function useTankState() {
     }
   }, []);
   useEffect(() => {
-    if (!cargado) return;
+    if (!cargado || !nubeActiva()) return;
     sync();
     const sub = AppState.addEventListener('change', (e) => { if (e === 'active') sync(); });
     return () => sub.remove();

@@ -4,8 +4,7 @@ import type { Copia, Saved, SesionNube } from './logic';
 import { setSesionNube } from './sesionNube';
 import { txAhora } from './i18n/strings';
 
-const URL_BASE = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
-const CLAVE = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+import { SUPABASE_URL as URL_BASE, SUPABASE_KEY as CLAVE, nubeActiva } from './config';
 const K_SESION = 'app-peces:sesion:v1';
 const K_META = 'app-peces:sync:v1';
 const K_ALIAS = 'app-peces:alias:v1';
@@ -18,7 +17,7 @@ export async function guardarAlias(a: string) {
   try { await AsyncStorage.setItem(K_ALIAS, a.trim().slice(0, 40)); } catch { /* sin disco */ }
 }
 
-export const nubeConfigurada = () => Boolean(URL_BASE && CLAVE);
+export const nubeConfigurada = nubeActiva;
 
 export interface Sesion { access: string; refresh: string; expira: number; userId: string; email: string }
 /** modificado: última edición local; sincronizado: valor de `modificado` de la nube la última vez que coincidimos. */
