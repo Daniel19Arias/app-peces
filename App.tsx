@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Dimensions, KeyboardAvoidingView, Platform, Pressable, Text, View, useColorScheme } from 'react-native';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useSystemInsets } from './src/components/SafeView';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useStyles } from './src/theme';
 import { AquariumBackdrop } from './src/components/Aquarium';
@@ -33,21 +35,22 @@ const TABS = [
 function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggleDark: () => void; ajustes: AjustesAcc; setAjustes: (a: AjustesAcc) => void }) {
   const [tab, setTab] = useState<Tab>('acuario');
   const { t: tr, tx, lang, setLang } = useI18n();
-  const insets = useSafeAreaInsets();
-  // Android edge-to-edge: la app se dibuja bajo la barra de navegación del sistema. Si el inset llega a 0
-  // (pasa en algunos dispositivos/Expo Go) y la ventana ocupa toda la pantalla, reservamos 48dp, la altura
-  // estándar de la navegación por 3 botones, para que las pestañas nunca queden bajo ella.
-  const win = Dimensions.get('window');
-  const scr = Dimensions.get('screen');
-  const bajoBarra = Platform.OS === 'android' && Math.abs(scr.height - win.height) < 1;
-  const bottomInset = insets.bottom > 0 ? insets.bottom : bajoBarra ? 48 : 0;
+  // Android edge-to-edge: la app se dibuja bajo las barras del sistema y en Expo Go los insets pueden llegar a 0.
+  // Medimos el hueco real bajo el contenido y combinamos con insets + StatusBar.currentHeight (ver logic/insets).
+  const { height: screenH } = useWindowDimensions();
+  const [gap, setGap] = useState<number | null>(null);
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const medir = useCallback(() => {
+    rootRef.current?.measureInWindow((_x, y, _w, h) => setGap(Math.max(0, Math.round(screenH - (y + h)))));
+  }, [screenH]);
+  const { top: topInset, bottom: bottomInset } = useSystemInsets(gap);
   const tank = useTankState();
   const [bienvenida, setBienvenida] = useState(false);
   const [ayuda, setAyuda] = useState(false);
   useEffect(() => { onboardingVisto().then((v) => { if (!v) setBienvenida(true); }); }, []);
   const cerrarBienvenida = useCallback(() => { setBienvenida(false); marcarOnboardingVisto(); }, []);
   const s = useStyles((t) => ({
-    safe: { flex: 1, backgroundColor: t.header },
+    safe: { flex: 1, backgroundColor: t.header, paddingTop: topInset },
     root: { flex: 1, backgroundColor: t.bg },
     body: { flex: 1, backgroundColor: t.bg },
     header: { backgroundColor: t.header, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', columnGap: 8 },
@@ -57,14 +60,14 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
     mode: { width: 40, height: 40, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
     bar: { flexDirection: 'row', backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 8, paddingBottom: 10 + bottomInset },
     tab: { alignItems: 'center', paddingVertical: 4 },
-    pill: { paddingHorizontal: 18, paddingVertical: 4, borderRadius: 14 },
+    pill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14 },
     pillOn: { backgroundColor: t.primarySoft },
     tabLabel: { fontSize: 12, fontWeight: '700', color: t.muted, marginTop: 2 },
     tabLabelOn: { color: t.primary },
   }));
 
   return (
-    <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
+    <View ref={rootRef} onLayout={medir} style={s.safe}>
       <StatusBar style="light" />
       <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
       <View style={s.header}>
@@ -99,7 +102,7 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
           <View key={x.id} style={{ flex: 1 }}>
             <Squish style={s.tab} onPress={() => { if (tab !== x.id) toque(); setTab(x.id); }} accessibilityRole="tab" accessibilityLabel={tr(`tab.${x.id}`)} accessibilityState={{ selected: tab === x.id }}>
               <Pop active={tab === x.id} style={[s.pill, tab === x.id && s.pillOn]}><Text style={{ fontSize: 22 }}>{x.icon}</Text></Pop>
-              <Text style={[s.tabLabel, tab === x.id && s.tabLabelOn]}>{tr(`tab.${x.id}`)}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[s.tabLabel, tab === x.id && s.tabLabelOn]}>{tr(`tab.${x.id}`)}</Text>
             </Squish>
           </View>
         ))}
@@ -107,7 +110,7 @@ function Shell({ dark, toggleDark, ajustes, setAjustes }: { dark: boolean; toggl
       </KeyboardAvoidingView>
       {ayuda && <AyudaScreen ajustes={ajustes} onChange={setAjustes} actual={tab} onClose={() => setAyuda(false)} onVerBienvenida={() => { setAyuda(false); setBienvenida(true); }} />}
       {bienvenida && <Onboarding tipo={tank.tipo} setTipo={tank.setTipo} onDone={cerrarBienvenida} />}
-    </SafeAreaView>
+    </View>
   );
 }
 

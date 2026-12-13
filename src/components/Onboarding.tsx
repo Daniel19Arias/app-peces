@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from './SafeView';
 import type { TipoAgua } from '../types';
 import { useStyles } from '../theme';
 import { Button, Chip } from './ui';
