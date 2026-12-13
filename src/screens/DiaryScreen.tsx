@@ -46,7 +46,7 @@ export default function DiaryScreen({ tank }: { tank: TankState }) {
     sub: { color: p.muted, fontSize: 13, marginTop: 2 },
     stats: { flexDirection: 'row', marginTop: 12, columnGap: 8 },
     stat: { flex: 1, backgroundColor: p.surfaceAlt, borderRadius: 14, padding: 10 },
-    statL: { color: p.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+    statL: { color: p.muted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
     statV: { color: p.text, fontSize: 15, fontWeight: '800', marginTop: 2 },
     tip: { color: p.muted, fontSize: 13, marginTop: 10, minHeight: 18 },
     empty: { alignItems: 'center', paddingVertical: 26 },

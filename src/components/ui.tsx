@@ -103,7 +103,7 @@ export function Fact({ label, value }: { label: string; value: string }) {
   const { tx } = useI18n();
   const s = useStyles((t) => ({
     box: { backgroundColor: t.surfaceAlt, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, marginRight: 8, marginBottom: 8, minWidth: 88 },
-    l: { color: t.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+    l: { color: t.muted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
     v: { color: t.text, fontSize: 14, fontWeight: '700', marginTop: 2 },
   }));
   return <View style={s.box}><Text style={s.l}>{tx(label)}</Text><Text style={s.v}>{value}</Text></View>;
@@ -125,7 +125,7 @@ export function Stepper({ label, value, unit, step, min, max, onChange, decimals
   onChange: (v: number) => void; decimals?: number;
 }) {
   const s = useStyles((t) => ({
-    box: { flex: 1, minWidth: 150, marginBottom: 10, backgroundColor: t.surfaceAlt, borderRadius: 16, padding: 10 },
+    box: { flex: 1, minWidth: 120, marginBottom: 10, backgroundColor: t.surfaceAlt, borderRadius: 16, padding: 10 },
     label: { color: t.muted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 },
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     btn: { width: 44, height: 44, borderRadius: 22, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' },

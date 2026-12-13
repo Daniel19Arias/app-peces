@@ -122,7 +122,7 @@ export function LineChart({ puntos, color, decimales, unidad, rango, seleccion, 
         </Svg>
       )}
       <Bubbles />
-      {unidad ? <Text style={{ position: 'absolute', top: 4, left: 8, fontSize: 10.5, color: t.muted, fontWeight: '700' }}>{unidad}</Text> : null}
+      {unidad ? <Text style={{ position: 'absolute', top: 4, left: 8, fontSize: 12, color: t.muted, fontWeight: '700' }}>{unidad}</Text> : null}
     </View>
   );
 }

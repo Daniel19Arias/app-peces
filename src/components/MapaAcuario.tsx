@@ -50,7 +50,7 @@ function Marca({ c, ancho, alto, color, borde, cantidad, seleccionado, onSelect,
       <Text style={{ fontSize: 22 }}>{icono}</Text>
       {cantidad && cantidad > 1 ? (
         <View style={{ position: 'absolute', right: -4, bottom: -4, backgroundColor: '#0b3954', borderRadius: 9, paddingHorizontal: 5, minWidth: 18, alignItems: 'center' }}>
-          <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>×{cantidad}</Text>
+          <Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>×{cantidad}</Text>
         </View>
       ) : null}
     </View>

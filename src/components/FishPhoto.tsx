@@ -54,7 +54,7 @@ export function FotoCredito({ id, planta }: { id: string; planta?: boolean }) {
   if (!foto) return null;
   return (
     <Pressable onPress={() => Linking.openURL(foto.fuente)} accessibilityRole="link" style={{ marginTop: 8 }}>
-      <Text style={{ fontSize: 11.5, textDecorationLine: 'underline', color: '#666' }}>
+      <Text style={{ fontSize: 12.5, textDecorationLine: 'underline', color: '#666' }}>
         {creditoTxt(foto)}
       </Text>
     </Pressable>
