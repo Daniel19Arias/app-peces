@@ -25,7 +25,7 @@ function FishRow({ fish, onQty, onRemove }: { fish: TankFish; onQty: (n: number)
     name: { fontSize: 16, fontWeight: '800', color: t.text },
     sci: { fontStyle: 'italic', color: t.muted, fontSize: 12.5 },
     meta: { color: t.muted, fontSize: 13, marginTop: 8, lineHeight: 18 },
-    bottom: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 10 },
+    bottom: { flexDirection: 'row', alignItems: 'flex-end', columnGap: 10, justifyContent: 'space-between', marginTop: 10 },
   }));
   if (!sp) return null;
   return (
@@ -44,7 +44,7 @@ function FishRow({ fish, onQty, onRemove }: { fish: TankFish; onQty: (n: number)
       </Text>
       <Text style={s.meta}>{tx('Mínimo recomendado: {grupoMinimo} ejemplares, {litrosMinimos} L', { grupoMinimo: sp.grupoMinimo, litrosMinimos: sp.litrosMinimos })}</Text>
       <View style={s.bottom}>
-        <View style={{ width: 170 }}><Stepper label={tx('Cantidad')} value={fish.cantidad} unit="" step={1} min={1} max={50} onChange={onQty} /></View>
+        <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 140, maxWidth: 220 }}><Stepper label={tx('Cantidad')} value={fish.cantidad} unit="" step={1} min={1} max={50} onChange={onQty} /></View>
         <Button label={tx('Quitar')} kind="ghost" small onPress={onRemove} />
       </View>
     </Card>

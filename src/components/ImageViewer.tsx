@@ -110,7 +110,7 @@ export function ImageViewer({ foto, onClose, pie, onBorrar, onEditar }: { foto: 
             </Pressable>
           ) : null}
           {pie}
-          <Text style={{ color: '#999', fontSize: 11, textAlign: 'center', marginTop: 4 }}>{tx('Pellizca para ampliar · toca fuera para cerrar')}</Text>
+          <Text style={{ color: '#999', fontSize: 12, textAlign: 'center', marginTop: 4 }}>{tx('Pellizca para ampliar · toca fuera para cerrar')}</Text>
         </View>
         {(onBorrar || onEditar) && (
           <View style={{ position: 'absolute', top: 44, left: 16, flexDirection: 'row', columnGap: 10 }}>

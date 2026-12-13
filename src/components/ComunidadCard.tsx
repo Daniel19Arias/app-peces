@@ -33,7 +33,7 @@ export function ComunidadCard({ tank, api: apiProp }: { tank: TankState; api?: C
     meta: { color: t.muted, fontSize: 13, lineHeight: 18, marginTop: 6 },
     item: { borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, marginTop: 10 },
     nombre: { color: t.text, fontWeight: '800', fontSize: 15 },
-    in: { borderWidth: 1, borderColor: t.border, borderRadius: 12, padding: 8, color: t.text, backgroundColor: t.surfaceAlt, fontSize: 14, minWidth: 160 },
+    in: { borderWidth: 1, borderColor: t.border, borderRadius: 12, padding: 8, color: t.text, backgroundColor: t.surfaceAlt, fontSize: 14, minWidth: 120, flexGrow: 1 },
     fila: { flexDirection: 'row', alignItems: 'center', marginTop: 8, columnGap: 8, flexWrap: 'wrap' },
   }));
 

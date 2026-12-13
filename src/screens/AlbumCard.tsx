@@ -38,8 +38,8 @@ function Miniatura({ foto, seleccionando, marcada, onPress, onLongPress }: { fot
   const s = useStyles((p) => ({
     box: { width: '100%', aspectRatio: 1, borderRadius: 14, overflow: 'hidden', backgroundColor: p.border },
     fecha: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.55)', paddingVertical: 3, paddingHorizontal: 4 },
-    ft: { color: '#fff', fontSize: 10.5, fontWeight: '700', textAlign: 'center' },
-    tt: { color: '#fff', fontSize: 10, textAlign: 'center' },
+    ft: { color: '#fff', fontSize: 12, fontWeight: '700', textAlign: 'center' },
+    tt: { color: '#fff', fontSize: 12, textAlign: 'center' },
     check: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   }));
   return (
@@ -70,7 +70,7 @@ function Lado({ foto, etiqueta }: { foto: Foto; etiqueta: string }) {
         {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : null}
       </View>
       <Text style={{ color: '#ddd', fontSize: 12, textAlign: 'center', marginTop: 6 }}>{fechaFoto(foto.fecha)}</Text>
-      {foto.titulo || foto.nota ? <Text style={{ color: '#aaa', fontSize: 11, textAlign: 'center', marginTop: 2 }} numberOfLines={3}>{foto.titulo ?? foto.nota}</Text> : null}
+      {foto.titulo || foto.nota ? <Text style={{ color: '#aaa', fontSize: 12, textAlign: 'center', marginTop: 2 }} numberOfLines={3}>{foto.titulo ?? foto.nota}</Text> : null}
     </View>
   );
 }
